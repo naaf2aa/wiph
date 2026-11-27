@@ -4,6 +4,7 @@
 export type Release = { version: string; date: string; notes: string[]; breaking?: string[] };
 
 export const CHANGELOG: Release[] = [
+  { version: "0.11.2", date: "2026-11-27", notes: ["원클릭 설치: 설치 코드를 잃어버렸을 때 새로 받기(배포 도우미), 업데이트 알림에서 바로 업데이트 화면으로"] },
   { version: "0.11.1", date: "2026-11-27", notes: ["원클릭 설치: 머리말 로고가 설치 마법사에서 정한 사이트 이름을 따름, 관리 메뉴에 업데이트 탭"] },
   {
     version: "0.11.0", date: "2026-11-27",
