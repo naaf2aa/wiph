@@ -5,7 +5,7 @@
 import { createHash, randomBytes, randomInt } from "node:crypto";
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import { DynamoDBDocumentClient, GetCommand, PutCommand, UpdateCommand } from "@aws-sdk/lib-dynamodb";
-import { S3Client, CopyObjectCommand, GetObjectCommand } from "@aws-sdk/client-s3";
+import { S3Client, CopyObjectCommand, GetObjectCommand, ListObjectsV2Command, DeleteObjectsCommand } from "@aws-sdk/client-s3";
 import { LambdaClient, GetFunctionConfigurationCommand, UpdateFunctionConfigurationCommand, UpdateFunctionCodeCommand, waitUntilFunctionUpdatedV2 } from "@aws-sdk/client-lambda";
 import { CloudFrontClient, CreateInvalidationCommand } from "@aws-sdk/client-cloudfront";
 import { ACMClient, RequestCertificateCommand, DescribeCertificateCommand, DeleteCertificateCommand } from "@aws-sdk/client-acm";
@@ -53,6 +53,18 @@ async function copyAssets(version) {
   };
   await Promise.all(Array.from({ length: 24 }, work));
   return m;
+}
+
+/* 스택을 지울 때: 사이트 버킷(정적 파일·캐시, 다시 만들 수 있는 것)을 비워야 CloudFormation이 버킷을 지울 수 있다.
+   글·사진이 있는 테이블과 사진 버킷은 남긴다(틀에서 Retain) */
+async function emptySiteBucket() {
+  let token;
+  do {
+    const l = await s3.send(new ListObjectsV2Command({ Bucket: E.SITE_BUCKET, ContinuationToken: token }));
+    const keys = (l.Contents ?? []).map((o) => ({ Key: o.Key }));
+    if (keys.length) await s3.send(new DeleteObjectsCommand({ Bucket: E.SITE_BUCKET, Delete: { Objects: keys, Quiet: true } }));
+    token = l.IsTruncated ? l.NextContinuationToken : undefined;
+  } while (token);
 }
 
 /* 서버 환경 변수 하나 바꾸기(나머지는 그대로) */
@@ -227,7 +239,10 @@ async function mailRequest(ev) {
 export async function handler(ev, ctx) {
   if (ev.RequestType) {
     try {
-      if (ev.RequestType === "Delete") return respond(ev, "SUCCESS");
+      if (ev.RequestType === "Delete") {
+        if (ev.ResourceProperties?.Kind === "install") await emptySiteBucket().catch((e) => console.error("empty site bucket", e));
+        return respond(ev, "SUCCESS");
+      }
       const kind = ev.ResourceProperties?.Kind;
       const data = kind === "secrets" ? await secrets() : kind === "install" ? await install(ev) : {};
       return respond(ev, "SUCCESS", data, "", kind === "secrets");

@@ -4,6 +4,7 @@
 export type Release = { version: string; date: string; notes: string[]; breaking?: string[] };
 
 export const CHANGELOG: Release[] = [
+  { version: "0.12.2", date: "2026-11-27", notes: ["원클릭 설치: 스택을 지울 때 사이트 버킷을 먼저 비워서 지우기가 한 번에 끝남(설치 틀 5판)"] },
   { version: "0.12.1", date: "2026-11-27", notes: ["메일 보내기 준비 화면 표시 다듬기"] },
   { version: "0.12.0", date: "2026-11-27", notes: ["관리 > 로그인: Google·카카오·네이버 로그인 키를 관리 화면에서 넣기(단계별 안내, 시크릿 암호화)", "원클릭 설치: 관리 > 구독에서 메일 보내기 준비(도메인 인증, AWS 발송 승인 신청을 화면에서), 시험 메일 받을 주소 넣기 (설치 틀 4판)"] },
   { version: "0.11.4", date: "2026-11-27", notes: ["원클릭 설치: 도메인 연결 스택 갱신의 읽기 권한을 서비스별로 묶어 정리(설치 틀 3판)"] },

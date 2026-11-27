@@ -183,7 +183,9 @@ Resources:
               - { Effect: Allow, Action: [logs:CreateLogStream, logs:PutLogEvents], Resource: !Sub "${DeployerLogs.Arn}:*" }
               - { Effect: Allow, Action: [dynamodb:GetItem, dynamodb:PutItem, dynamodb:UpdateItem], Resource: !Sub "arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${SiteId}" }
               - { Effect: Allow, Action: s3:GetObject, Resource: !Sub ["arn:aws:s3:::${B}/releases/*", { B: !FindInMap [Release, Info, Bucket] }] }
-              - { Effect: Allow, Action: s3:PutObject, Resource: !Sub "arn:aws:s3:::${SiteId}-site-${AWS::AccountId}/*" }
+              - { Effect: Allow, Action: [s3:PutObject, s3:DeleteObject], Resource: !Sub "arn:aws:s3:::${SiteId}-site-${AWS::AccountId}/*" }
+              # 스택을 지울 때 사이트 버킷(정적 파일·캐시)을 비운다
+              - { Effect: Allow, Action: s3:ListBucket, Resource: !Sub "arn:aws:s3:::${SiteId}-site-${AWS::AccountId}" }
               - Effect: Allow
                 Action: [lambda:GetFunction, lambda:GetFunctionConfiguration, lambda:UpdateFunctionCode, lambda:UpdateFunctionConfiguration, lambda:ListTags, lambda:InvokeFunction]
                 Resource: !Sub "arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:${SiteId}-*"
