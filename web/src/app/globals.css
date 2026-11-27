@@ -741,6 +741,9 @@ input[type="file"]::file-selector-button:hover { border-color: var(--fg); }
 .dm-table code { font-size: 12.5px; word-break: break-all; }
 .dm-table td { vertical-align: top; }
 .dm-table td:first-child, .dm-table th:first-child { white-space: nowrap; }
+/* 관리 > 설치 현황(제작자 사이트) */
+.inst { display: grid; gap: 14px; }
+.inst-table tr.ours td { color: var(--muted); }
 /* 관리 > 구독 > 메일 보내기 준비(원클릭 설치) */
 .ms-steps { list-style: none; counter-reset: ms; margin: 0; padding: 0; display: grid; gap: 0; border-top: 1px solid var(--line); }
 .ms-steps > li { counter-increment: ms; position: relative; display: grid; gap: 8px; padding: 18px 0 18px 44px; border-bottom: 1px solid var(--line); }
@@ -1019,7 +1022,7 @@ mark.ai-add { background: color-mix(in srgb, var(--accent) 20%, transparent); co
 .seo-urls code { font-family: var(--font-mono); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .seo-urls .btn { min-height: 32px; padding: 0 12px; }
 .seo-urls p { margin: 4px 0 0; }
-.seo-preview { display: grid; gap: 2px; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--line); font-family: Arial, var(--font-body); max-width: 600px; }
+.seo-preview { display: grid; gap: 2px; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--line); max-width: 600px; }
 .seo-preview .seo-url { font-size: 12px; color: var(--muted); }
 .seo-preview b { font-size: 19px; font-weight: 400; color: #1a0dab; line-height: 1.35; }
 :root[data-theme="dark"] .seo-preview b { color: #99c3ff; }

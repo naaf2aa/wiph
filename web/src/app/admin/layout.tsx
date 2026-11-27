@@ -4,6 +4,7 @@ import { AdminTabs } from "@/components/admin/AdminTabs";
 import { CORE, coreLabel } from "@/core";
 import { UpdateNotice } from "@/components/admin/UpdateNotice";
 import { isOneClick } from "@/lib/deploy";
+import { isMakerSite } from "@/lib/installs";
 import { checkUpdates } from "@/lib/updates";
 import { schemaState } from "@/lib/migrations";
 import { currentUser } from "@/lib/auth/session";
@@ -26,7 +27,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
     <div className="admin">
       {schema?.error && <div className="banner warn"><span><b>데이터 변경이 멈췄어요.</b> {schema.error} 문제를 고친 뒤 다시 배포하면 이어서 실행해요.</span></div>}
       {upd && upd.newer.length > 0 && <UpdateNotice latest={upd.latest} current={CORE.version} releases={upd.newer} oneClick={isOneClick()} />}
-      <AdminTabs oneClick={isOneClick()} />{children}<p className="core-ver num">{coreLabel()}</p>
+      <AdminTabs oneClick={isOneClick()} maker={isMakerSite()} />{children}<p className="core-ver num">{coreLabel()}</p>
     </div>
   );
 }

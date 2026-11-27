@@ -1,7 +1,7 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
 import pkg from "../../package.json";
-import { site } from "@/site";
+import { SITE_HOST } from "@/site";
 import { getSettings, saveSettings } from "./settings";
 
 /* 사용량 보내기(제작자에게). 기본 켜짐, 관리 > 백업에서 끌 수 있다. README와 설치 마법사에서 안내한다.
@@ -17,6 +17,6 @@ export async function sendTelemetry(e: Omit<TelemetryEvent, "installId" | "versi
   if (!s.telemetry) return;
   let installId = s.installId;
   if (!installId) { installId = randomBytes(12).toString("hex"); await saveSettings({ ...s, installId }); }
-  const body: TelemetryEvent = { ...e, installId, version: VERSION, domain: site.domain };
+  const body: TelemetryEvent = { ...e, installId, version: VERSION, domain: SITE_HOST };
   await fetch(TELEMETRY_URL, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(3000) }).catch(() => {});
 }
