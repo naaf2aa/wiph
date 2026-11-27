@@ -1,0 +1,7 @@
+# 이 파일을 local.auto.tfvars로 복사해 채운다(저장소에는 올리지 않는다).
+aws_profile         = "<AWS CLI 프로필>"
+allowed_account_ids = ["<배포할 AWS 계정 번호>"] # 다른 계정에 실수로 배포하지 않게 막는다(선택)
+alert_email         = "<오류 알림을 받을 메일>"   # 선택
+kakao_client_id     = null # 카카오 로그인을 켜면 REST API 키
+naver_client_id     = null # 네이버 로그인을 켜면 Client ID
+mail_route53        = false # 도메인이 이 계정 Route 53에 있으면 true(메일 인증 레코드 자동)

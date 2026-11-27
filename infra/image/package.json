@@ -1,0 +1,18 @@
+{
+  "name": "blog-image",
+  "private": true,
+  "type": "module",
+  "description": "S3에 올린 사진 원본을 웹용 크기로 바꾸는 Lambda(arm64). 설치: npm run install:lambda",
+  "scripts": {
+    "install:lambda": "npm install --omit=dev --os=linux --cpu=arm64 --libc=glibc"
+  },
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.900.0",
+    "@aws-sdk/client-s3": "^3.900.0",
+    "@aws-sdk/lib-dynamodb": "^3.900.0",
+    "exifr": "7.1.3",
+    "sharp": "0.34.5",
+    "heic-decode": "2.1.0",
+    "libheif-js": "1.23.5"
+  }
+}

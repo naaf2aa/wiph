@@ -1,0 +1,614 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  WIPH __VERSION__ - 내 AWS 계정에 설치하는 블로그 겸 작은 커뮤니티.
+  만들고 나면 출력(Outputs)의 SetupUrl로 들어가 SetupCode로 관리자를 만드세요.
+
+# 배포판 빌드(scripts/release.sh)가 __VERSION__, __TEMPLATE_VERSION__, __RELEASE_BUCKET__ 을 채운다.
+# 개발자용 Terraform(infra/app)과 같은 구성이고, 사이트 정보(이름·도메인 등)는 설치 뒤 관리 화면에서 정한다.
+
+Metadata:
+  AWS::CloudFormation::Interface:
+    ParameterGroups:
+      - Label: { default: "사이트" }
+        Parameters: [SiteId, AlertEmail]
+      - Label: { default: "도메인(처음엔 비워 두세요. 관리 > 사이트에서 연결하면 자동으로 채워져요)" }
+        Parameters: [DomainName, CertificateArn]
+    ParameterLabels:
+      SiteId: { default: "사이트 ID(영문 소문자)" }
+      AlertEmail: { default: "오류 알림 받을 메일" }
+      DomainName: { default: "도메인" }
+      CertificateArn: { default: "인증서 ARN" }
+
+Parameters:
+  SiteId:
+    Type: String
+    Default: myblog
+    AllowedPattern: "^[a-z][a-z0-9-]{1,20}$"
+    ConstraintDescription: 영문 소문자로 시작하고 영문 소문자·숫자·하이픈 2~21자
+    Description: AWS 안에서 쓰는 이름이에요(함수·버킷 이름 앞에 붙어요). 한 계정에 사이트를 둘 이상 만들 때만 바꾸세요.
+  AlertEmail:
+    Type: String
+    Default: ""
+    Description: 서버 오류가 나면 이 주소로 메일이 와요. AWS가 보내는 확인 메일에서 Confirm subscription을 눌러야 해요(선택).
+  DomainName:
+    Type: String
+    Default: ""
+  CertificateArn:
+    Type: String
+    Default: ""
+
+Conditions:
+  HasDomain: !Not [!Equals [!Ref DomainName, ""]]
+  HasAlert: !Not [!Equals [!Ref AlertEmail, ""]]
+
+Mappings:
+  Release:
+    Info: { Version: "__VERSION__", Template: "__TEMPLATE_VERSION__", Bucket: "__RELEASE_BUCKET__" }
+
+Resources:
+  # ───────── 데이터 ─────────
+  Table:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      TableName: !Ref SiteId
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: PK, AttributeType: S }
+        - { AttributeName: SK, AttributeType: S }
+        - { AttributeName: GSI1PK, AttributeType: S }
+        - { AttributeName: GSI1SK, AttributeType: S }
+      KeySchema:
+        - { AttributeName: PK, KeyType: HASH }
+        - { AttributeName: SK, KeyType: RANGE }
+      GlobalSecondaryIndexes:
+        - IndexName: GSI1
+          KeySchema:
+            - { AttributeName: GSI1PK, KeyType: HASH }
+            - { AttributeName: GSI1SK, KeyType: RANGE }
+          Projection: { ProjectionType: ALL }
+      StreamSpecification: { StreamViewType: NEW_IMAGE }
+      PointInTimeRecoverySpecification: { PointInTimeRecoveryEnabled: true }
+      TimeToLiveSpecification: { AttributeName: ttl, Enabled: true }
+      SSESpecification: { SSEEnabled: true }
+      DeletionProtectionEnabled: true
+
+  # OTP·AI 키를 암호화하는 키(월 1달러)
+  SecretsKey:
+    Type: AWS::KMS::Key
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      Description: !Sub "${SiteId}: OTP·AI key secrets"
+      EnableKeyRotation: true
+      PendingWindowInDays: 30
+      KeyPolicy:
+        Version: "2012-10-17"
+        Statement:
+          - { Sid: Account, Effect: Allow, Principal: { AWS: !Sub "arn:aws:iam::${AWS::AccountId}:root" }, Action: "kms:*", Resource: "*" }
+
+  # ───────── 버킷 ─────────
+  SiteBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub "${SiteId}-site-${AWS::AccountId}"
+      OwnershipControls: { Rules: [{ ObjectOwnership: BucketOwnerEnforced }] }
+      PublicAccessBlockConfiguration: { BlockPublicAcls: true, BlockPublicPolicy: true, IgnorePublicAcls: true, RestrictPublicBuckets: true }
+      BucketEncryption: { ServerSideEncryptionConfiguration: [{ ServerSideEncryptionByDefault: { SSEAlgorithm: AES256 } }] }
+
+  SiteBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref SiteBucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: CloudFrontReadAssets
+            Effect: Allow
+            Principal: { Service: cloudfront.amazonaws.com }
+            Action: s3:GetObject
+            Resource: !Sub "${SiteBucket.Arn}/_assets/*"
+            Condition: { StringEquals: { "AWS:SourceArn": !Sub "arn:aws:cloudfront::${AWS::AccountId}:distribution/${Distribution}" } }
+          - Sid: DenyInsecureTransport
+            Effect: Deny
+            Principal: "*"
+            Action: "s3:*"
+            Resource: [!GetAtt SiteBucket.Arn, !Sub "${SiteBucket.Arn}/*"]
+            Condition: { Bool: { "aws:SecureTransport": "false" } }
+
+  MediaBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    DependsOn: ImageS3Permission
+    Properties:
+      BucketName: !Sub "${SiteId}-media-${AWS::AccountId}"
+      OwnershipControls: { Rules: [{ ObjectOwnership: BucketOwnerEnforced }] }
+      PublicAccessBlockConfiguration: { BlockPublicAcls: true, BlockPublicPolicy: true, IgnorePublicAcls: true, RestrictPublicBuckets: true }
+      BucketEncryption: { ServerSideEncryptionConfiguration: [{ ServerSideEncryptionByDefault: { SSEAlgorithm: AES256 } }] }
+      VersioningConfiguration: { Status: Enabled }
+      LifecycleConfiguration:
+        Rules:
+          - { Id: originals-to-glacier-ir, Status: Enabled, Prefix: originals/, Transitions: [{ StorageClass: GLACIER_IR, TransitionInDays: 90 }] }
+          - { Id: expire-backups, Status: Enabled, Prefix: backup/, ExpirationInDays: 7 }
+          - { Id: expire-ai-manage, Status: Enabled, Prefix: work/manage/, ExpirationInDays: 1 }
+          - { Id: expire-noncurrent, Status: Enabled, NoncurrentVersionExpiration: { NoncurrentDays: 30 } }
+      # 브라우저에서 바로 올리기(서명한 POST만 통과한다). 도메인이 바뀌어도 되게 출처는 열어 둔다
+      CorsConfiguration:
+        CorsRules: [{ AllowedMethods: [POST], AllowedOrigins: ["*"], AllowedHeaders: ["*"], MaxAge: 3600 }]
+      NotificationConfiguration:
+        LambdaConfigurations:
+          - Event: "s3:ObjectCreated:*"
+            Function: !GetAtt ImageFunction.Arn
+            Filter: { S3Key: { Rules: [{ Name: prefix, Value: originals/ }] } }
+
+  MediaBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref MediaBucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: CloudFrontReadWeb
+            Effect: Allow
+            Principal: { Service: cloudfront.amazonaws.com }
+            Action: s3:GetObject
+            Resource: !Sub "${MediaBucket.Arn}/web/*"
+            Condition: { StringEquals: { "AWS:SourceArn": !Sub "arn:aws:cloudfront::${AWS::AccountId}:distribution/${Distribution}" } }
+          - Sid: DenyInsecureTransport
+            Effect: Deny
+            Principal: "*"
+            Action: "s3:*"
+            Resource: [!GetAtt MediaBucket.Arn, !Sub "${MediaBucket.Arn}/*"]
+            Condition: { Bool: { "aws:SecureTransport": "false" } }
+
+  # ───────── 배포 도우미(설치·업데이트·도메인) ─────────
+  DeployerLogs:
+    Type: AWS::Logs::LogGroup
+    Properties: { LogGroupName: !Sub "/aws/lambda/${SiteId}-deployer", RetentionInDays: 30 }
+
+  DeployerRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub "${SiteId}-deployer"
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement: [{ Effect: Allow, Principal: { Service: lambda.amazonaws.com }, Action: sts:AssumeRole }]
+      Policies:
+        - PolicyName: deployer
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - { Effect: Allow, Action: [logs:CreateLogStream, logs:PutLogEvents], Resource: !Sub "${DeployerLogs.Arn}:*" }
+              - { Effect: Allow, Action: [dynamodb:GetItem, dynamodb:PutItem, dynamodb:UpdateItem], Resource: !Sub "arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${SiteId}" }
+              - { Effect: Allow, Action: s3:GetObject, Resource: !Sub ["arn:aws:s3:::${B}/releases/*", { B: !FindInMap [Release, Info, Bucket] }] }
+              - { Effect: Allow, Action: s3:PutObject, Resource: !Sub "arn:aws:s3:::${SiteId}-site-${AWS::AccountId}/*" }
+              - Effect: Allow
+                Action: [lambda:GetFunction, lambda:GetFunctionConfiguration, lambda:UpdateFunctionCode, lambda:UpdateFunctionConfiguration, lambda:ListTags, lambda:InvokeFunction]
+                Resource: !Sub "arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:${SiteId}-*"
+              - Effect: Allow
+                Action: [cloudfront:CreateInvalidation, cloudfront:GetDistribution, cloudfront:GetDistributionConfig, cloudfront:UpdateDistribution, cloudfront:ListTagsForResource, cloudfront:TagResource]
+                Resource: !Sub "arn:aws:cloudfront::${AWS::AccountId}:distribution/*"
+              - { Effect: Allow, Action: [acm:RequestCertificate, acm:DescribeCertificate, acm:DeleteCertificate, acm:AddTagsToCertificate, acm:ListCertificates], Resource: "*" }
+              # 도메인 연결: 이 스택의 매개변수(DomainName, CertificateArn)만 바꿔 다시 적용한다(틀은 그대로)
+              - { Effect: Allow, Action: [cloudformation:DescribeStacks, cloudformation:UpdateStack], Resource: !Ref AWS::StackId }
+              - { Effect: Allow, Action: iam:PassRole, Resource: !Sub "arn:aws:iam::${AWS::AccountId}:role/${SiteId}-server" }
+
+  DeployerFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: !Sub "${SiteId}-deployer"
+      Role: !GetAtt DeployerRole.Arn
+      Runtime: nodejs22.x
+      Architectures: [arm64]
+      Handler: index.handler
+      Code: { S3Bucket: !FindInMap [Release, Info, Bucket], S3Key: !Sub ["releases/${V}/deployer.zip", { V: !FindInMap [Release, Info, Version] }] }
+      MemorySize: 512
+      Timeout: 900
+      LoggingConfig: { LogFormat: Text, LogGroup: !Ref DeployerLogs }
+      Environment:
+        Variables:
+          TABLE_NAME: !Ref SiteId
+          SITE_BUCKET: !Sub "${SiteId}-site-${AWS::AccountId}"
+          RELEASE_BUCKET: !FindInMap [Release, Info, Bucket]
+          SERVER_FN: !Sub "${SiteId}-server"
+          IMAGE_FN: !Sub "${SiteId}-image"
+          AI_FN: !Sub "${SiteId}-ai"
+
+  # 서버 비밀값(CloudFront 확인 헤더, 예약 작업 키). 도우미가 만들어 DB에 두고 매번 같은 값을 준다
+  Secrets:
+    Type: Custom::WiphSecrets
+    DependsOn: Table
+    Properties:
+      ServiceToken: !GetAtt DeployerFunction.Arn
+      Kind: secrets
+
+  # ───────── 사이트 서버(Next.js) ─────────
+  ServerLogs:
+    Type: AWS::Logs::LogGroup
+    Properties: { LogGroupName: !Sub "/aws/lambda/${SiteId}-server", RetentionInDays: 90 }
+
+  ServerRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub "${SiteId}-server"
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement: [{ Effect: Allow, Principal: { Service: lambda.amazonaws.com }, Action: sts:AssumeRole }]
+      Policies:
+        - PolicyName: server
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - { Effect: Allow, Action: [logs:CreateLogStream, logs:PutLogEvents], Resource: !Sub "${ServerLogs.Arn}:*" }
+              - { Effect: Allow, Action: [s3:GetObject, s3:PutObject, s3:DeleteObject], Resource: !Sub "${SiteBucket.Arn}/_cache/*" }
+              - { Effect: Allow, Action: s3:ListBucket, Resource: !GetAtt SiteBucket.Arn, Condition: { StringLike: { "s3:prefix": ["_cache/*"] } } }
+              - Effect: Allow
+                Action: [dynamodb:GetItem, dynamodb:PutItem, dynamodb:UpdateItem, dynamodb:DeleteItem, dynamodb:Query, dynamodb:BatchGetItem, dynamodb:BatchWriteItem, dynamodb:TransactWriteItems, dynamodb:Scan]
+                Resource: [!GetAtt Table.Arn, !Sub "${Table.Arn}/index/*"]
+              - { Effect: Allow, Action: s3:PutObject, Resource: [!Sub "arn:aws:s3:::${SiteId}-media-${AWS::AccountId}/originals/*", !Sub "arn:aws:s3:::${SiteId}-media-${AWS::AccountId}/web/files/*"] }
+              - Effect: Allow
+                Action: [s3:GetObject, s3:PutObject, s3:DeleteObject]
+                Resource:
+                  - !Sub "arn:aws:s3:::${SiteId}-media-${AWS::AccountId}/backup/*"
+                  - !Sub "arn:aws:s3:::${SiteId}-media-${AWS::AccountId}/export/*"
+                  - !Sub "arn:aws:s3:::${SiteId}-media-${AWS::AccountId}/work/*"
+                  - !Sub "arn:aws:s3:::${SiteId}-media-${AWS::AccountId}/skins/*"
+              - { Effect: Allow, Action: s3:ListBucket, Resource: !Sub "arn:aws:s3:::${SiteId}-media-${AWS::AccountId}", Condition: { StringLike: { "s3:prefix": ["skins/*"] } } }
+              - { Effect: Allow, Action: ssm:GetParameter, Resource: !Sub "arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/${SiteId}/*" }
+              - { Effect: Allow, Action: kms:Decrypt, Resource: "*", Condition: { StringEquals: { "kms:ViaService": !Sub "ssm.${AWS::Region}.amazonaws.com" } } }
+              - { Effect: Allow, Action: [kms:Encrypt, kms:Decrypt], Resource: !GetAtt SecretsKey.Arn }
+              - { Effect: Allow, Action: [ses:SendEmail], Resource: !Sub "arn:aws:ses:${AWS::Region}:${AWS::AccountId}:identity/*" }
+              - { Effect: Allow, Action: [ses:GetAccount, ses:GetEmailIdentity], Resource: "*" }
+              # 관리 화면의 업데이트·도메인 연결은 배포 도우미에게 맡긴다
+              - { Effect: Allow, Action: lambda:InvokeFunction, Resource: !GetAtt DeployerFunction.Arn }
+
+  ServerFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: !Sub "${SiteId}-server"
+      Role: !GetAtt ServerRole.Arn
+      Runtime: nodejs22.x
+      Architectures: [arm64]
+      Handler: index.handler
+      Code: { S3Bucket: !FindInMap [Release, Info, Bucket], S3Key: !Sub ["releases/${V}/server.zip", { V: !FindInMap [Release, Info, Version] }] }
+      MemorySize: 1024
+      Timeout: 29
+      LoggingConfig: { LogFormat: Text, LogGroup: !Ref ServerLogs }
+      Environment:
+        Variables:
+          ORIGIN_VERIFY: !GetAtt Secrets.OriginVerify
+          CRON_KEY: !GetAtt Secrets.CronKey
+          CACHE_BUCKET_NAME: !Ref SiteBucket
+          CACHE_BUCKET_KEY_PREFIX: _cache
+          CACHE_BUCKET_REGION: !Ref AWS::Region
+          TABLE_NAME: !Ref Table
+          # 도메인이 없으면 비워 두고, 설치 단계가 CloudFront 기본 주소를 넣는다
+          SITE_URL: !If [HasDomain, !Sub "https://${DomainName}", ""]
+          OTP_KMS_KEY_ID: !GetAtt SecretsKey.Arn
+          MEDIA_BUCKET: !Ref MediaBucket
+          DEPLOYER_FN: !Ref DeployerFunction
+          WIPH_STACK: !Ref AWS::StackName
+          WIPH_RELEASE_BUCKET: !FindInMap [Release, Info, Bucket]
+
+  ServerUrl:
+    Type: AWS::Lambda::Url
+    Properties: { TargetFunctionArn: !GetAtt ServerFunction.Arn, AuthType: NONE, InvokeMode: RESPONSE_STREAM }
+
+  # 함수 URL은 누구나 부를 수 있지만 서버가 X-Origin-Verify를 확인해 CloudFront 밖의 요청은 막는다
+  ServerUrlPublic:
+    Type: AWS::Lambda::Permission
+    Properties: { FunctionName: !Ref ServerFunction, Action: lambda:InvokeFunctionUrl, Principal: "*", FunctionUrlAuthType: NONE }
+  ServerUrlInvoke:
+    Type: AWS::Lambda::Permission
+    Properties: { FunctionName: !Ref ServerFunction, Action: lambda:InvokeFunction, Principal: "*", InvokedViaFunctionUrl: true }
+
+  # ───────── CloudFront ─────────
+  SiteOac:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig: { Name: !Sub "${SiteId}-site", OriginAccessControlOriginType: s3, SigningBehavior: always, SigningProtocol: sigv4 }
+  MediaOac:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig: { Name: !Sub "${SiteId}-media", OriginAccessControlOriginType: s3, SigningBehavior: always, SigningProtocol: sigv4 }
+
+  # Next.js가 원래 주소를 알 수 있게 Host를 x-forwarded-host로 넘긴다
+  ForwardedHost:
+    Type: AWS::CloudFront::Function
+    Properties:
+      Name: !Sub "${SiteId}-forwarded-host"
+      AutoPublish: true
+      FunctionConfig: { Comment: forwarded host, Runtime: cloudfront-js-2.0 }
+      FunctionCode: |
+        function handler(event) {
+          var request = event.request;
+          request.headers['x-forwarded-host'] = { value: request.headers.host.value };
+          return request;
+        }
+
+  Headers:
+    Type: AWS::CloudFront::ResponseHeadersPolicy
+    Properties:
+      ResponseHeadersPolicyConfig:
+        Name: !Sub "${SiteId}-headers"
+        SecurityHeadersConfig:
+          ContentTypeOptions: { Override: true }
+          FrameOptions: { FrameOption: DENY, Override: true }
+          ReferrerPolicy: { ReferrerPolicy: strict-origin-when-cross-origin, Override: true }
+          StrictTransportSecurity: { AccessControlMaxAgeSec: 31536000, IncludeSubdomains: false, Override: true }
+
+  Distribution:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        IPV6Enabled: true
+        Comment: !Sub "${SiteId} site"
+        HttpVersion: http2and3
+        PriceClass: PriceClass_200
+        Aliases: !If [HasDomain, [!Ref DomainName], !Ref AWS::NoValue]
+        ViewerCertificate: !If
+          - HasDomain
+          - { AcmCertificateArn: !Ref CertificateArn, SslSupportMethod: sni-only, MinimumProtocolVersion: TLSv1.2_2021 }
+          - { CloudFrontDefaultCertificate: true }
+        Origins:
+          - { Id: s3, DomainName: !GetAtt SiteBucket.RegionalDomainName, OriginPath: /_assets, OriginAccessControlId: !GetAtt SiteOac.Id, S3OriginConfig: { OriginAccessIdentity: "" } }
+          - { Id: media, DomainName: !GetAtt MediaBucket.RegionalDomainName, OriginPath: /web, OriginAccessControlId: !GetAtt MediaOac.Id, S3OriginConfig: { OriginAccessIdentity: "" } }
+          - Id: server
+            DomainName: !Select [2, !Split ["/", !GetAtt ServerUrl.FunctionUrl]]
+            CustomOriginConfig: { HTTPPort: 80, HTTPSPort: 443, OriginProtocolPolicy: https-only, OriginSSLProtocols: [TLSv1.2] }
+            OriginCustomHeaders: [{ HeaderName: X-Origin-Verify, HeaderValue: !GetAtt Secrets.OriginVerify }]
+        DefaultCacheBehavior:
+          TargetOriginId: server
+          ViewerProtocolPolicy: redirect-to-https
+          AllowedMethods: [GET, HEAD, OPTIONS, PUT, POST, PATCH, DELETE]
+          CachedMethods: [GET, HEAD]
+          CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad         # Managed-CachingDisabled
+          OriginRequestPolicyId: b689b0a8-53d0-40ab-baf2-68738e2966ac # Managed-AllViewerExceptHostHeader
+          ResponseHeadersPolicyId: !Ref Headers
+          Compress: true
+          FunctionAssociations: [{ EventType: viewer-request, FunctionARN: !GetAtt ForwardedHost.FunctionMetadata.FunctionARN }]
+        CacheBehaviors:
+          - { PathPattern: "_next/static/*", TargetOriginId: s3, ViewerProtocolPolicy: redirect-to-https, AllowedMethods: [GET, HEAD], CachedMethods: [GET, HEAD], CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6, ResponseHeadersPolicyId: !Ref Headers, Compress: true }
+          - { PathPattern: "BUILD_ID", TargetOriginId: s3, ViewerProtocolPolicy: redirect-to-https, AllowedMethods: [GET, HEAD], CachedMethods: [GET, HEAD], CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6, ResponseHeadersPolicyId: !Ref Headers, Compress: true }
+          - { PathPattern: "media/*", TargetOriginId: media, ViewerProtocolPolicy: redirect-to-https, AllowedMethods: [GET, HEAD], CachedMethods: [GET, HEAD], CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6, ResponseHeadersPolicyId: !Ref Headers, Compress: true }
+          - { PathPattern: "files/*", TargetOriginId: media, ViewerProtocolPolicy: redirect-to-https, AllowedMethods: [GET, HEAD], CachedMethods: [GET, HEAD], CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6, ResponseHeadersPolicyId: !Ref Headers, Compress: true }
+        Restrictions: { GeoRestriction: { RestrictionType: none } }
+
+  # ───────── 사진 변환 ─────────
+  ImageLogs:
+    Type: AWS::Logs::LogGroup
+    Properties: { LogGroupName: !Sub "/aws/lambda/${SiteId}-image", RetentionInDays: 30 }
+  ImageRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub "${SiteId}-image"
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement: [{ Effect: Allow, Principal: { Service: lambda.amazonaws.com }, Action: sts:AssumeRole }]
+      Policies:
+        - PolicyName: image
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - { Effect: Allow, Action: [logs:CreateLogStream, logs:PutLogEvents], Resource: !Sub "${ImageLogs.Arn}:*" }
+              - { Effect: Allow, Action: s3:GetObject, Resource: !Sub "arn:aws:s3:::${SiteId}-media-${AWS::AccountId}/originals/*" }
+              - { Effect: Allow, Action: s3:PutObject, Resource: !Sub "arn:aws:s3:::${SiteId}-media-${AWS::AccountId}/web/media/*" }
+              - { Effect: Allow, Action: dynamodb:UpdateItem, Resource: !GetAtt Table.Arn }
+  ImageFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: !Sub "${SiteId}-image"
+      Role: !GetAtt ImageRole.Arn
+      Runtime: nodejs22.x
+      Architectures: [arm64]
+      Handler: index.handler
+      Code: { S3Bucket: !FindInMap [Release, Info, Bucket], S3Key: !Sub ["releases/${V}/image.zip", { V: !FindInMap [Release, Info, Version] }] }
+      MemorySize: 3008
+      Timeout: 120
+      LoggingConfig: { LogFormat: Text, LogGroup: !Ref ImageLogs }
+      Environment: { Variables: { TABLE_NAME: !Ref Table } }
+  ImageS3Permission:
+    Type: AWS::Lambda::Permission
+    Properties: { FunctionName: !Ref ImageFunction, Action: lambda:InvokeFunction, Principal: s3.amazonaws.com, SourceArn: !Sub "arn:aws:s3:::${SiteId}-media-${AWS::AccountId}", SourceAccount: !Ref AWS::AccountId }
+  ImageNoRetry:
+    Type: AWS::Lambda::EventInvokeConfig
+    Properties: { FunctionName: !Ref ImageFunction, Qualifier: $LATEST, MaximumRetryAttempts: 0 }
+
+  # ───────── AI 글쓰기 ─────────
+  AiLogs:
+    Type: AWS::Logs::LogGroup
+    Properties: { LogGroupName: !Sub "/aws/lambda/${SiteId}-ai", RetentionInDays: 30 }
+  AiRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub "${SiteId}-ai"
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement: [{ Effect: Allow, Principal: { Service: lambda.amazonaws.com }, Action: sts:AssumeRole }]
+      Policies:
+        - PolicyName: ai
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - { Effect: Allow, Action: [logs:CreateLogStream, logs:PutLogEvents], Resource: !Sub "${AiLogs.Arn}:*" }
+              - { Effect: Allow, Action: [dynamodb:GetItem, dynamodb:UpdateItem], Resource: !GetAtt Table.Arn }
+              - { Effect: Allow, Action: [dynamodb:GetRecords, dynamodb:GetShardIterator, dynamodb:DescribeStream, dynamodb:ListStreams], Resource: !GetAtt Table.StreamArn }
+              - { Effect: Allow, Action: s3:GetObject, Resource: [!Sub "arn:aws:s3:::${SiteId}-media-${AWS::AccountId}/work/*", !Sub "arn:aws:s3:::${SiteId}-media-${AWS::AccountId}/web/media/*"] }
+              - { Effect: Allow, Action: kms:Decrypt, Resource: !GetAtt SecretsKey.Arn, Condition: { StringEquals: { "kms:EncryptionContext:user": ai-api-key } } }
+  AiFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: !Sub "${SiteId}-ai"
+      Role: !GetAtt AiRole.Arn
+      Runtime: nodejs22.x
+      Architectures: [arm64]
+      Handler: index.handler
+      Code: { S3Bucket: !FindInMap [Release, Info, Bucket], S3Key: !Sub ["releases/${V}/ai.zip", { V: !FindInMap [Release, Info, Version] }] }
+      MemorySize: 512
+      Timeout: 300
+      LoggingConfig: { LogFormat: Text, LogGroup: !Ref AiLogs }
+      Environment: { Variables: { TABLE_NAME: !Ref Table, MEDIA_BUCKET: !Ref MediaBucket } }
+  AiStream:
+    Type: AWS::Lambda::EventSourceMapping
+    Properties:
+      EventSourceArn: !GetAtt Table.StreamArn
+      FunctionName: !Ref AiFunction
+      StartingPosition: LATEST
+      BatchSize: 1
+      MaximumRetryAttempts: 0
+      FilterCriteria: { Filters: [{ Pattern: '{"eventName":["INSERT"],"dynamodb":{"Keys":{"PK":{"S":[{"prefix":"AIJOB#"}]}}}}' }] }
+
+  # ───────── 예약 작업(서버 깨우기, 새 글 알림, AI 회원, 볼트 내보내기) ─────────
+  SchedulerRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub "${SiteId}-scheduler"
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement: [{ Effect: Allow, Principal: { Service: scheduler.amazonaws.com }, Action: sts:AssumeRole, Condition: { StringEquals: { "aws:SourceAccount": !Ref AWS::AccountId } } }]
+      Policies:
+        - PolicyName: invoke
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement: [{ Effect: Allow, Action: lambda:InvokeFunction, Resource: !GetAtt ServerFunction.Arn }]
+  Warmer:
+    Type: AWS::Scheduler::Schedule
+    Properties:
+      Name: !Sub "${SiteId}-warmer"
+      ScheduleExpression: rate(5 minutes)
+      FlexibleTimeWindow: { Mode: "OFF" }
+      Target:
+        Arn: !GetAtt ServerFunction.Arn
+        RoleArn: !GetAtt SchedulerRole.Arn
+        RetryPolicy: { MaximumRetryAttempts: 0 }
+        Input: !Sub
+          - '{"version":"2.0","routeKey":"$default","rawPath":"/api/health","rawQueryString":"","headers":{"host":"${SiteId}.invalid","x-forwarded-host":"${SiteId}.invalid","x-origin-verify":"${V}","user-agent":"${SiteId}-warmer"},"requestContext":{"http":{"method":"GET","path":"/api/health","protocol":"HTTP/1.1","sourceIp":"127.0.0.1","userAgent":"${SiteId}-warmer"},"domainName":"${SiteId}.invalid","stage":"$default"},"isBase64Encoded":false}'
+          - { V: !GetAtt Secrets.OriginVerify }
+  Broadcast:
+    Type: AWS::Scheduler::Schedule
+    Properties:
+      Name: !Sub "${SiteId}-broadcast"
+      ScheduleExpression: rate(5 minutes)
+      FlexibleTimeWindow: { Mode: "OFF" }
+      Target:
+        Arn: !GetAtt ServerFunction.Arn
+        RoleArn: !GetAtt SchedulerRole.Arn
+        RetryPolicy: { MaximumRetryAttempts: 0 }
+        Input: !Sub
+          - '{"version":"2.0","routeKey":"$default","rawPath":"/api/cron/broadcast","rawQueryString":"","headers":{"host":"${SiteId}.invalid","x-forwarded-host":"${SiteId}.invalid","x-origin-verify":"${V}","x-cron-key":"${K}","content-type":"application/json","user-agent":"${SiteId}-cron"},"requestContext":{"http":{"method":"POST","path":"/api/cron/broadcast","protocol":"HTTP/1.1","sourceIp":"127.0.0.1","userAgent":"${SiteId}-cron"},"domainName":"${SiteId}.invalid","stage":"$default"},"body":"{}","isBase64Encoded":false}'
+          - { V: !GetAtt Secrets.OriginVerify, K: !GetAtt Secrets.CronKey }
+  Bots:
+    Type: AWS::Scheduler::Schedule
+    Properties:
+      Name: !Sub "${SiteId}-bots"
+      ScheduleExpression: rate(30 minutes)
+      FlexibleTimeWindow: { Mode: "OFF" }
+      Target:
+        Arn: !GetAtt ServerFunction.Arn
+        RoleArn: !GetAtt SchedulerRole.Arn
+        RetryPolicy: { MaximumRetryAttempts: 0 }
+        Input: !Sub
+          - '{"version":"2.0","routeKey":"$default","rawPath":"/api/cron/bots","rawQueryString":"","headers":{"host":"${SiteId}.invalid","x-forwarded-host":"${SiteId}.invalid","x-origin-verify":"${V}","x-cron-key":"${K}","content-type":"application/json","user-agent":"${SiteId}-cron"},"requestContext":{"http":{"method":"POST","path":"/api/cron/bots","protocol":"HTTP/1.1","sourceIp":"127.0.0.1","userAgent":"${SiteId}-cron"},"domainName":"${SiteId}.invalid","stage":"$default"},"body":"{}","isBase64Encoded":false}'
+          - { V: !GetAtt Secrets.OriginVerify, K: !GetAtt Secrets.CronKey }
+  VaultExport:
+    Type: AWS::Scheduler::Schedule
+    Properties:
+      Name: !Sub "${SiteId}-vault-export"
+      ScheduleExpression: cron(0 4 * * ? *)
+      ScheduleExpressionTimezone: Asia/Seoul
+      FlexibleTimeWindow: { Mode: "OFF" }
+      Target:
+        Arn: !GetAtt ServerFunction.Arn
+        RoleArn: !GetAtt SchedulerRole.Arn
+        RetryPolicy: { MaximumRetryAttempts: 2 }
+        Input: !Sub
+          - '{"version":"2.0","routeKey":"$default","rawPath":"/api/cron/export","rawQueryString":"","headers":{"host":"${SiteId}.invalid","x-forwarded-host":"${SiteId}.invalid","x-origin-verify":"${V}","x-cron-key":"${K}","content-type":"application/json","user-agent":"${SiteId}-cron"},"requestContext":{"http":{"method":"POST","path":"/api/cron/export","protocol":"HTTP/1.1","sourceIp":"127.0.0.1","userAgent":"${SiteId}-cron"},"domainName":"${SiteId}.invalid","stage":"$default"},"body":"{}","isBase64Encoded":false}'
+          - { V: !GetAtt Secrets.OriginVerify, K: !GetAtt Secrets.CronKey }
+
+  # ───────── 오류 알림 ─────────
+  Alarms:
+    Type: AWS::SNS::Topic
+    Properties: { TopicName: !Sub "${SiteId}-alarms" }
+  AlarmsEmail:
+    Type: AWS::SNS::Subscription
+    Condition: HasAlert
+    Properties: { TopicArn: !Ref Alarms, Protocol: email, Endpoint: !Ref AlertEmail }
+  ServerErrors:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub "${SiteId}-server-errors"
+      AlarmDescription: 사이트 서버(Lambda) 오류가 5분 동안 5번 이상
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions: [{ Name: FunctionName, Value: !Ref ServerFunction }]
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 5
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref Alarms]
+      OKActions: [!Ref Alarms]
+  ImageErrors:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub "${SiteId}-image-errors"
+      AlarmDescription: 사진 변환 Lambda 실패
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions: [{ Name: FunctionName, Value: !Ref ImageFunction }]
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref Alarms]
+  ServerSlow:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub "${SiteId}-server-slow"
+      AlarmDescription: 사이트 서버 응답이 10초를 넘김(최대값)
+      Namespace: AWS/Lambda
+      MetricName: Duration
+      Dimensions: [{ Name: FunctionName, Value: !Ref ServerFunction }]
+      Statistic: Maximum
+      Period: 300
+      EvaluationPeriods: 2
+      Threshold: 10000
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref Alarms]
+
+  # ───────── 마무리: 정적 파일, 주소, 설치 코드 ─────────
+  Install:
+    Type: Custom::WiphInstall
+    DependsOn: [SiteBucketPolicy, ServerUrlInvoke, ServerUrlPublic]
+    Properties:
+      ServiceToken: !GetAtt DeployerFunction.Arn
+      Kind: install
+      Version: !FindInMap [Release, Info, Version]
+      TemplateVersion: !FindInMap [Release, Info, Template]
+      DomainName: !Ref DomainName
+      DistributionId: !Ref Distribution
+      DistributionDomain: !GetAtt Distribution.DomainName
+      ServerFn: !Ref ServerFunction
+
+Outputs:
+  SetupUrl:
+    Description: 이 주소로 들어가 설치 코드로 관리자를 만드세요
+    Value: !Sub ["${U}/join", { U: !GetAtt Install.SiteUrl }]
+  SetupCode:
+    Description: 설치 코드(한 번만 써요)
+    Value: !GetAtt Install.SetupCode
+  SiteUrl:
+    Description: 사이트 주소
+    Value: !GetAtt Install.SiteUrl
+  CloudFrontDomain:
+    Description: 도메인을 연결할 때 CNAME으로 가리킬 주소
+    Value: !GetAtt Distribution.DomainName
+  Version:
+    Value: !FindInMap [Release, Info, Version]

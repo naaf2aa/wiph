@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Obsidian 볼트로 매일 받아 오기(macOS launchd). 저장소 경로와 사이트 이름(SITE)을 내 것으로 바꿔 쓴다.
+     설치: cp scripts/vault-sync.plist.example ~/Library/LaunchAgents/local.wiph.vault-sync.plist && launchctl load ~/Library/LaunchAgents/local.wiph.vault-sync.plist
+     Mac이 그 시각에 잠자기면 깨어날 때 실행된다. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>local.wiph.vault-sync</string>
+  <key>ProgramArguments</key>
+  <array><string>/bin/sh</string><string>-c</string><string>SITE=example "$HOME/dev/wiph/scripts/vault-sync.sh"</string></array>
+  <key>StartCalendarInterval</key>
+  <dict><key>Hour</key><integer>4</integer><key>Minute</key><integer>30</integer></dict>
+  <key>StandardOutPath</key><string>/tmp/wiph-vault-sync.log</string>
+  <key>StandardErrorPath</key><string>/tmp/wiph-vault-sync.log</string>
+</dict>
+</plist>

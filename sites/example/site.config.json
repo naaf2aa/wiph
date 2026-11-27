@@ -1,0 +1,19 @@
+{
+  "name": "내 블로그",
+  "altNames": [],
+  "domain": "blog.example.com",
+  "description": "글과 사진을 올리는 곳",
+  "about": "",
+  "locale": "ko_KR",
+  "since": 2026,
+  "operator": "운영자",
+  "contact": { "privacy": "privacy@example.com" },
+  "privacyEffective": "2026-12-01",
+  "logo": { "type": "text", "text": "" },
+  "intro": { "enabled": false, "bootLines": [] },
+  "footerLinks": [],
+  "vault": { "folder": "blog" },
+  "theme": {},
+  "skin": "default",
+  "infra": { "name": "myblog", "region": "ap-northeast-2", "workspace": "default" }
+}

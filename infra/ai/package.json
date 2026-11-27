@@ -1,0 +1,16 @@
+{
+  "name": "blog-ai",
+  "private": true,
+  "type": "module",
+  "description": "관리 화면의 AI 글쓰기 작업을 처리하는 Lambda(arm64). AWS SDK는 Lambda 런타임에 든 것을 쓴다. 설치: npm run install:lambda",
+  "scripts": {
+    "install:lambda": "npm install --omit=dev"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.8.0"
+  },
+  "overrides": {
+    "@babel/runtime": "7.29.13",
+    "standardwebhooks": "1.1.1"
+  }
+}

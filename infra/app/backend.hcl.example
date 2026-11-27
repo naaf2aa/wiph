@@ -1,0 +1,5 @@
+# terraform -chdir=infra/app init -backend-config=backend.hcl
+# bucket은 bootstrap 스택의 출력 state_bucket 값
+bucket  = "<이름>-tfstate-<계정 번호>"
+region  = "ap-northeast-2"
+profile = "<AWS CLI 프로필>"

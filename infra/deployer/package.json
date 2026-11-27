@@ -1,0 +1,6 @@
+{
+  "name": "wiph-deployer",
+  "private": true,
+  "type": "module",
+  "description": "원클릭 설치의 배포 도우미 Lambda. AWS SDK는 Lambda 런타임에 들어 있는 것을 쓴다(의존성 없음)."
+}

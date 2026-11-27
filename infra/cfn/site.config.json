@@ -1,0 +1,20 @@
+{
+  "$comment": "배포판(원클릭 설치) 빌드용 중립 설정. 이름·운영자·연락처·주소는 설치 뒤 설치 마법사와 관리 > 사이트에서 정한다(scripts/release.sh가 쓴다).",
+  "name": "내 블로그",
+  "altNames": [],
+  "domain": "example.invalid",
+  "description": "글과 사진을 올리는 곳",
+  "about": "",
+  "locale": "ko_KR",
+  "since": 2026,
+  "operator": "",
+  "contact": { "privacy": "" },
+  "privacyEffective": "2026-12-01",
+  "logo": { "type": "text", "text": "" },
+  "intro": { "enabled": false, "bootLines": [] },
+  "footerLinks": [],
+  "vault": { "folder": "blog" },
+  "theme": {},
+  "skin": "default",
+  "infra": { "name": "wiph", "region": "ap-northeast-2" }
+}

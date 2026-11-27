@@ -1,0 +1,197 @@
+// 배포 도우미(원클릭 설치용). 두 가지로 불린다.
+// 1) CloudFormation 사용자 지정 리소스: Kind=secrets(서버 비밀값 만들기·유지), Kind=install(정적 파일 복사, 주소 설정, 설치 코드)
+// 2) 사이트 서버가 직접 부름: update(새 버전으로 코드·정적 파일 교체), domain-*(도메인 인증서·연결), status
+// 배포판 파일은 공개 배포판 버킷 releases/<버전>/ 에 있다(manifest.json, server.zip, image.zip, ai.zip, deployer.zip, assets/…).
+import { createHash, randomBytes, randomInt } from "node:crypto";
+import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
+import { DynamoDBDocumentClient, GetCommand, PutCommand, UpdateCommand } from "@aws-sdk/lib-dynamodb";
+import { S3Client, CopyObjectCommand, GetObjectCommand } from "@aws-sdk/client-s3";
+import { LambdaClient, GetFunctionConfigurationCommand, UpdateFunctionConfigurationCommand, UpdateFunctionCodeCommand, waitUntilFunctionUpdatedV2 } from "@aws-sdk/client-lambda";
+import { CloudFrontClient, CreateInvalidationCommand } from "@aws-sdk/client-cloudfront";
+import { ACMClient, RequestCertificateCommand, DescribeCertificateCommand, DeleteCertificateCommand } from "@aws-sdk/client-acm";
+import { CloudFormationClient, DescribeStacksCommand, UpdateStackCommand } from "@aws-sdk/client-cloudformation";
+
+const E = process.env;
+const region = E.AWS_REGION;
+const ddb = DynamoDBDocumentClient.from(new DynamoDBClient({ region }), { marshallOptions: { removeUndefinedValues: true } });
+const s3 = new S3Client({ region });
+const lambda = new LambdaClient({ region });
+const cf = new CloudFrontClient({ region: "us-east-1" });
+const acm = new ACMClient({ region: "us-east-1" }); // CloudFront 인증서는 us-east-1에만
+const cfn = new CloudFormationClient({ region });
+
+const get = async (SK) => (await ddb.send(new GetCommand({ TableName: E.TABLE_NAME, Key: { PK: "SITE", SK } }))).Item;
+const put = (SK, item) => ddb.send(new PutCommand({ TableName: E.TABLE_NAME, Item: { PK: "SITE", SK, ...item } }));
+const rand = (n = 40) => randomBytes(n).toString("base64url").slice(0, n);
+const json = async (Bucket, Key) => JSON.parse(await (await s3.send(new GetObjectCommand({ Bucket, Key }))).Body.transformToString());
+
+/* ───────── CloudFormation 응답 ───────── */
+async function respond(ev, status, data = {}, reason = "", noEcho = false) {
+  const body = JSON.stringify({ Status: status, Reason: (reason || "자세한 내용은 CloudWatch 로그를 봐 주세요").slice(0, 900), PhysicalResourceId: ev.PhysicalResourceId || `${ev.LogicalResourceId}-${ev.StackId.split("/").pop()}`, StackId: ev.StackId, RequestId: ev.RequestId, LogicalResourceId: ev.LogicalResourceId, NoEcho: noEcho, Data: data });
+  await fetch(ev.ResponseURL, { method: "PUT", headers: { "content-type": "", "content-length": String(Buffer.byteLength(body)) }, body });
+}
+
+/* 서버 비밀값(CloudFront 확인 헤더, 예약 작업 키). 한 번 만들면 DB에 두고 다시 쓴다 */
+async function secrets() {
+  let it = await get("INFRA");
+  if (!it?.originVerify) { it = { ...(it ?? {}), originVerify: rand(), cronKey: rand() }; await put("INFRA", it); }
+  return { OriginVerify: it.originVerify, CronKey: it.cronKey };
+}
+
+/* 정적 파일: 배포판 버킷 → 사이트 버킷(서버끼리 복사, 내려받지 않는다) */
+async function copyAssets(version) {
+  const m = await json(E.RELEASE_BUCKET, `releases/${version}/manifest.json`);
+  const files = m.files ?? [];
+  let i = 0;
+  const work = async () => {
+    while (i < files.length) {
+      const f = files[i++];
+      await s3.send(new CopyObjectCommand({ Bucket: E.SITE_BUCKET, Key: f.key, CopySource: encodeURI(`${E.RELEASE_BUCKET}/releases/${version}/assets/${f.key}`), MetadataDirective: "REPLACE", CacheControl: f.cc, ContentType: f.ct }));
+    }
+  };
+  await Promise.all(Array.from({ length: 24 }, work));
+  return m;
+}
+
+/* 서버 환경 변수 하나 바꾸기(나머지는 그대로) */
+async function setEnv(fn, vars) {
+  const c = await lambda.send(new GetFunctionConfigurationCommand({ FunctionName: fn }));
+  const cur = c.Environment?.Variables ?? {};
+  if (Object.entries(vars).every(([k, v]) => cur[k] === v)) return;
+  await lambda.send(new UpdateFunctionConfigurationCommand({ FunctionName: fn, Environment: { Variables: { ...cur, ...vars } } }));
+  await waitUntilFunctionUpdatedV2({ client: lambda, maxWaitTime: 120 }, { FunctionName: fn });
+}
+
+const invalidate = async (id) => cf.send(new CreateInvalidationCommand({ DistributionId: id ?? (await get("INFRA"))?.distributionId, InvalidationBatch: { CallerReference: `wiph-${Date.now()}`, Paths: { Quantity: 1, Items: ["/*"] } } }));
+const ALPHA = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+/* 설치: 정적 파일, 주소(도메인이 없으면 CloudFront 기본 주소), 설치 코드(처음 한 번) */
+async function install(ev) {
+  const p = ev.ResourceProperties;
+  await copyAssets(p.Version);
+  const url = p.DomainName ? `https://${p.DomainName}` : `https://${p.DistributionDomain}`;
+  await setEnv(E.SERVER_FN, { SITE_URL: url });
+  const infra = (await get("INFRA")) ?? {};
+  await put("INFRA", { ...infra, version: p.Version, template: Number(p.TemplateVersion), stackId: ev.StackId, siteUrl: url, defaultDomain: p.DistributionDomain, distributionId: p.DistributionId });
+  let code = "(이미 만들었어요. 잃어버렸다면 설치 안내의 '설치 코드를 잃어버렸을 때'를 봐 주세요)";
+  const setup = await get("SETUP");
+  if (!setup?.codeHash) {
+    const raw = Array.from({ length: 12 }, () => ALPHA[randomInt(ALPHA.length)]).join("");
+    code = `${raw.slice(0, 4)}-${raw.slice(4, 8)}-${raw.slice(8)}`;
+    await put("SETUP", { codeHash: createHash("sha256").update(raw).digest("base64url"), createdAt: new Date().toISOString() });
+  }
+  if (ev.RequestType === "Update") await invalidate(p.DistributionId);
+  return { SetupCode: code, SiteUrl: url };
+}
+
+/* 설치 코드를 잃어버렸을 때(아직 아무도 관리자가 되지 않았으면): Lambda 콘솔에서 {"action":"setup-code"}로 테스트 실행 */
+async function newSetupCode() {
+  const setup = await get("SETUP");
+  if (setup?.usedAt) return { error: "이미 설치 코드로 관리자를 만들었어요. 관리자는 복구 코드로 들어올 수 있어요." };
+  const raw = Array.from({ length: 12 }, () => ALPHA[randomInt(ALPHA.length)]).join("");
+  await put("SETUP", { codeHash: createHash("sha256").update(raw).digest("base64url"), createdAt: new Date().toISOString() });
+  return { setupCode: `${raw.slice(0, 4)}-${raw.slice(4, 8)}-${raw.slice(8)}` };
+}
+
+/* ───────── 업데이트(관리 화면 버튼) ───────── */
+async function progress(fields) { await ddb.send(new UpdateCommand({ TableName: E.TABLE_NAME, Key: { PK: "SITE", SK: "DEPLOY" }, UpdateExpression: "SET " + Object.keys(fields).map((k, i) => `#k${i} = :v${i}`).join(", "), ExpressionAttributeNames: Object.fromEntries(Object.keys(fields).map((k, i) => [`#k${i}`, k])), ExpressionAttributeValues: Object.fromEntries(Object.values(fields).map((v, i) => [`:v${i}`, v])) })); }
+async function code(fn, key) {
+  await lambda.send(new UpdateFunctionCodeCommand({ FunctionName: fn, S3Bucket: E.RELEASE_BUCKET, S3Key: key }));
+  await waitUntilFunctionUpdatedV2({ client: lambda, maxWaitTime: 300 }, { FunctionName: fn });
+}
+async function update(version, self) {
+  if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error("버전 형식이 맞지 않아요.");
+  const infra = (await get("INFRA")) ?? {};
+  const m = await json(E.RELEASE_BUCKET, `releases/${version}/manifest.json`);
+  if (Number(m.template) > Number(infra.template ?? 0)) throw new Error(`이 버전은 설치 틀(템플릿 ${m.template}판)도 바뀌어요. AWS 콘솔에서 스택 업데이트로 올려 주세요.`);
+  await progress({ state: "running", version, step: "정적 파일 올리는 중", startedAt: new Date().toISOString(), error: null });
+  await copyAssets(version);
+  await progress({ step: "사진·AI 함수 바꾸는 중" });
+  await code(E.IMAGE_FN, `releases/${version}/image.zip`);
+  await code(E.AI_FN, `releases/${version}/ai.zip`);
+  await progress({ step: "사이트 서버 바꾸는 중" });
+  await code(E.SERVER_FN, `releases/${version}/server.zip`);
+  await invalidate();
+  await put("INFRA", { ...infra, version });
+  await progress({ state: "done", step: "끝", finishedAt: new Date().toISOString() });
+  // 마지막에 자기 자신(다음 업데이트부터 새 코드)
+  await lambda.send(new UpdateFunctionCodeCommand({ FunctionName: self, S3Bucket: E.RELEASE_BUCKET, S3Key: `releases/${version}/deployer.zip` })).catch((e) => console.error("self update", e));
+}
+
+/* ───────── 도메인 ───────── */
+async function domainRequest(domain) {
+  if (!/^(?=.{4,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(domain)) throw new Error("도메인 형식이 맞지 않아요(예: blog.example.com).");
+  const old = await get("DOMAIN");
+  if (old?.pending && old.pending !== domain && old.certArn && old.certArn !== old.activeCert) await acm.send(new DeleteCertificateCommand({ CertificateArn: old.certArn })).catch(() => {});
+  const r = await acm.send(new RequestCertificateCommand({ DomainName: domain, ValidationMethod: "DNS", IdempotencyToken: createHash("sha1").update(domain).digest("hex").slice(0, 32), Tags: [{ Key: "wiph", Value: "site" }] }));
+  await put("DOMAIN", { ...(old ?? {}), pending: domain, certArn: r.CertificateArn, requestedAt: new Date().toISOString() });
+  return domainStatus();
+}
+async function domainStatus() {
+  const d = (await get("DOMAIN")) ?? {};
+  const infra = (await get("INFRA")) ?? {};
+  const out = { active: d.active ?? null, pending: d.pending ?? null, target: infra.defaultDomain ?? null, cert: null, records: [], stack: null };
+  if (d.certArn && d.pending) {
+    for (let i = 0; i < 6; i++) { // 확인용 레코드는 요청 뒤 몇 초 있어야 나온다
+      const c = (await acm.send(new DescribeCertificateCommand({ CertificateArn: d.certArn }))).Certificate;
+      out.cert = c.Status;
+      out.records = (c.DomainValidationOptions ?? []).filter((o) => o.ResourceRecord).map((o) => ({ name: o.ResourceRecord.Name, type: o.ResourceRecord.Type, value: o.ResourceRecord.Value }));
+      if (out.records.length || c.Status !== "PENDING_VALIDATION") break;
+      await new Promise((ok) => setTimeout(ok, 2000));
+    }
+  }
+  if (infra.stackId) {
+    const s = (await cfn.send(new DescribeStacksCommand({ StackName: infra.stackId }))).Stacks?.[0];
+    out.stack = s?.StackStatus ?? null;
+    // 스택 갱신이 끝났고 매개변수가 새 도메인이면 연결 완료로 적는다
+    const param = s?.Parameters?.find((p) => p.ParameterKey === "DomainName")?.ParameterValue;
+    if (d.applying && s?.StackStatus === "UPDATE_COMPLETE" && param === d.applying) {
+      await put("DOMAIN", { active: d.applying, activeCert: d.certArn, connectedAt: new Date().toISOString() });
+      Object.assign(out, { active: d.applying, pending: null, cert: "ISSUED", records: [] });
+    }
+    out.applying = d.applying && out.active !== d.applying ? d.applying : null;
+  }
+  return out;
+}
+/* 인증서가 나오면 스택 매개변수(DomainName, CertificateArn)를 바꿔 CloudFront와 서버 주소를 CloudFormation이 바꾸게 한다(틀은 그대로) */
+async function domainApply() {
+  const d = (await get("DOMAIN")) ?? {};
+  const infra = (await get("INFRA")) ?? {};
+  if (!d.pending || !d.certArn) throw new Error("먼저 도메인을 넣어 인증서를 요청해 주세요.");
+  const c = (await acm.send(new DescribeCertificateCommand({ CertificateArn: d.certArn }))).Certificate;
+  if (c.Status !== "ISSUED") throw new Error("인증서가 아직 발급되지 않았어요. DNS 레코드를 넣고 몇 분 기다려 주세요.");
+  const stack = (await cfn.send(new DescribeStacksCommand({ StackName: infra.stackId }))).Stacks[0];
+  const params = stack.Parameters.map((p) => p.ParameterKey === "DomainName" ? { ParameterKey: "DomainName", ParameterValue: d.pending } : p.ParameterKey === "CertificateArn" ? { ParameterKey: "CertificateArn", ParameterValue: d.certArn } : { ParameterKey: p.ParameterKey, UsePreviousValue: true });
+  await cfn.send(new UpdateStackCommand({ StackName: infra.stackId, UsePreviousTemplate: true, Parameters: params, Capabilities: ["CAPABILITY_NAMED_IAM"] }));
+  await put("DOMAIN", { ...d, applying: d.pending, applyingAt: new Date().toISOString() });
+  return { ok: true };
+}
+
+/* ───────── 들어온 요청 나누기 ───────── */
+export async function handler(ev, ctx) {
+  if (ev.RequestType) {
+    try {
+      if (ev.RequestType === "Delete") return respond(ev, "SUCCESS");
+      const kind = ev.ResourceProperties?.Kind;
+      const data = kind === "secrets" ? await secrets() : kind === "install" ? await install(ev) : {};
+      return respond(ev, "SUCCESS", data, "", kind === "secrets");
+    } catch (e) {
+      console.error(e);
+      return respond(ev, "FAILED", {}, e.message);
+    }
+  }
+  try {
+    switch (ev.action) {
+      case "update": await update(String(ev.version), ctx.functionName); return { ok: true };
+      case "domain-request": return await domainRequest(String(ev.domain ?? "").trim().toLowerCase());
+      case "domain-status": return await domainStatus();
+      case "setup-code": return await newSetupCode();
+      case "domain-apply": return await domainApply();
+      default: return { error: "알 수 없는 요청이에요." };
+    }
+  } catch (e) {
+    console.error(e);
+    if (ev.action === "update") await progress({ state: "error", error: e.message, finishedAt: new Date().toISOString() }).catch(() => {});
+    return { error: e.message };
+  }
+}

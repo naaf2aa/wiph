@@ -1,0 +1,6 @@
+# 이 파일을 local.auto.tfvars로 복사해 채운다(저장소에는 올리지 않는다).
+aws_profile         = "<AWS CLI 프로필>"
+allowed_account_ids = ["<AWS 계정 번호>"] # 선택
+alert_email         = "<예산 알림을 받을 메일>"
+mail_forwarding     = false # ImprovMX로 메일을 받으면 true
+site                = "<사이트 이름: sites/ 아래 폴더>"

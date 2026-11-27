@@ -1,0 +1,14 @@
+{
+  "name": "import-wordpress",
+  "private": true,
+  "type": "module",
+  "description": "워드프레스 내보내기(WXR XML)를 블로그 백업 JSON으로 바꾼다",
+  "bin": "./index.mjs",
+  "dependencies": {
+    "fast-xml-parser": "5.12.0",
+    "turndown": "7.2.5"
+  },
+  "overrides": {
+    "fast-xml-builder": "1.3.1"
+  }
+}
