@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "개인정보처리방침" };
 // 내용을 바꾸면 시행일을 새로 적고 7일 전에 공지한다.
 // 이 문서는 개인 블로그·소규모 커뮤니티용 기본 틀이다. 운영 형태에 맞는지 설치하는 사람이 직접 확인해야 한다.
 export default async function PrivacyPage() {
-  const providers = enabledProviders();
+  const providers = await enabledProviders();
   const sv = await getSite();
   const effective = krDate(sv.privacyEffective);
   const ads = adsLive(await getAds().catch(() => ({})));

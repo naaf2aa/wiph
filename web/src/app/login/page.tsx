@@ -18,7 +18,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   if (await currentUser()) redirect("/me");
   if (await setupPending()) redirect("/join");
   const error = typeof sp.error === "string" ? sp.error : "";
-  const providers = enabledProviders();
+  const providers = await enabledProviders();
   const names = providers.map((p) => PROVIDER_NAME[p]).join("·");
   return (
     <div className="auth">

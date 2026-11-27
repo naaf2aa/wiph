@@ -85,10 +85,11 @@ export async function ListPage({ category, home }: { category: string; home?: bo
 /* 첫 화면 소개. 로그인 서비스(Google OAuth 브랜드 인증 등)의 홈페이지 요건(앱 이름, 하는 일, 사용자 데이터를 받는 목적)을 겸한다. */
 export async function About() {
   const site = await getSite();
+  const names = (await enabledProviders()).map((p) => PROVIDER_NAME[p]).join("·");
   return (
     <p className="site-about">
       {site.about} 글은 누구나 로그인 없이 볼 수 있어요.
-      댓글과 게시판을 쓰려면 {enabledProviders().map((p) => PROVIDER_NAME[p]).join("·")} 계정으로 가입해요. 이때 받는 정보는 계정 고유 번호와 이메일 주소뿐이고, 회원 확인과 부정 이용 방지에만 써요.{" "}
+      댓글과 게시판을 쓰려면 {names ? `패스키나 ${names} 계정으로` : "패스키로"} 가입해요. {names ? "로그인 서비스에서 받는 정보는 계정 고유 번호와 이메일 주소뿐이고, 회원 확인과 부정 이용 방지에만 써요." : "비밀번호는 저장하지 않아요."}{" "}
       <Link href="/privacy">개인정보처리방침</Link>{cfg.footerLinks.map((l) => <Fragment key={l.href}> · <Link href={l.href}>{l.label}</Link></Fragment>)}
     </p>
   );

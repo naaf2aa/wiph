@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 type Rec = { name: string; type: string; value: string };
-type St = { active: string | null; pending: string | null; applying?: string | null; target: string | null; cert: string | null; records: Rec[]; stack: string | null; error?: string };
+type St = { active: string | null; pending: string | null; applying?: string | null; lastError?: string | null; target: string | null; cert: string | null; records: Rec[]; stack: string | null; error?: string };
 const CERT: Record<string, string> = { PENDING_VALIDATION: "DNS 확인 기다리는 중", ISSUED: "발급됨", FAILED: "실패", VALIDATION_TIMED_OUT: "시간 초과(72시간 안에 확인 못 함)" };
 
 /* 관리 > 사이트 > 도메인(원클릭 설치): ① 도메인 넣기 → ② DNS 레코드 두 개 넣기 → ③ 연결 → ④ 새 주소로 로그인 넘기기 */
@@ -35,6 +35,7 @@ export function DomainAdmin() {
       <h2>도메인</h2>
       <p className="hint">지금 주소: <b>{st.active ?? st.target}</b>{!st.active && " (CloudFront 기본 주소)"}</p>
       {applying && <p className="banner" role="status"><span>{st.applying} 연결하는 중이에요(10~20분). 끝나면 여기에 새 주소로 넘어가는 단추가 나와요. 상태: {st.stack}</span></p>}
+      {st.lastError && !applying && <p className="err" role="alert">지난 연결이 되돌려졌어요: {st.lastError}</p>}
       {st.active && !applying && (
         <div className="dm-done">
           <p>도메인 <b>{st.active}</b>에 연결했어요. 패스키는 주소마다 따로라서, 새 주소로 넘어가 그 자리에서 패스키를 만들어 주세요.</p>

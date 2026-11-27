@@ -740,6 +740,27 @@ input[type="file"]::file-selector-button:hover { border-color: var(--fg); }
 .dm-table th, .dm-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); }
 .dm-table code { font-size: 12.5px; word-break: break-all; }
 .dm-table td { vertical-align: top; }
+.dm-table td:first-child, .dm-table th:first-child { white-space: nowrap; }
+/* 관리 > 구독 > 메일 보내기 준비(원클릭 설치) */
+.ms-steps { list-style: none; counter-reset: ms; margin: 0; padding: 0; display: grid; gap: 0; border-top: 1px solid var(--line); }
+.ms-steps > li { counter-increment: ms; position: relative; display: grid; gap: 8px; padding: 18px 0 18px 44px; border-bottom: 1px solid var(--line); }
+.ms-steps > li::before { content: counter(ms); position: absolute; left: 0; top: 16px; width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--line); display: grid; place-items: center; font-size: 13px; font-weight: 700; color: var(--muted); }
+.ms-steps > li.done::before { content: "✓"; border-color: var(--accent); color: var(--accent); }
+.ms-steps p { margin: 0; }
+.ms-tips { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; font-size: 13.5px; color: var(--muted); }
+.ms-wait { display: grid; gap: 8px; }
+.ms-letter > summary { cursor: pointer; font-size: 14px; }
+/* 관리 > 로그인: 수단별 안내와 키 넣기 */
+.lk { display: grid; gap: 16px; }
+.lk-card h2 { display: flex; align-items: center; gap: 10px; }
+.lk-card .state.off { color: var(--muted); }
+.lk-guide { border: 1px solid var(--line); border-radius: 12px; background: var(--bg); padding: 12px 16px; }
+.lk-guide > summary { cursor: pointer; font-weight: 600; }
+.lk-steps { margin: 12px 0 0; padding-left: 1.4em; display: grid; gap: 12px; line-height: 1.7; font-size: 14.5px; }
+.lk-steps ul { margin: 6px 0 0; padding-left: 1.2em; display: grid; gap: 4px; }
+.lk-copy { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; max-width: 100%; margin-top: 2px; }
+.lk-copy code { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 2px 8px; font-size: 13px; word-break: break-all; }
+.lk-copy .btn { min-height: 28px; padding: 0 10px; font-size: 12.5px; }
 .setup-info { display: grid; gap: 12px; margin: 8px 0 28px; }
 .setup-h2 { font-size: 20px; margin: 0 0 4px; }
 /* AI로 다듬기(관리 글쓰기·게시판 다듬기): 바뀐 문단마다 원래/다듬은 글 */

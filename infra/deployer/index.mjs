@@ -9,7 +9,8 @@ import { S3Client, CopyObjectCommand, GetObjectCommand } from "@aws-sdk/client-s
 import { LambdaClient, GetFunctionConfigurationCommand, UpdateFunctionConfigurationCommand, UpdateFunctionCodeCommand, waitUntilFunctionUpdatedV2 } from "@aws-sdk/client-lambda";
 import { CloudFrontClient, CreateInvalidationCommand } from "@aws-sdk/client-cloudfront";
 import { ACMClient, RequestCertificateCommand, DescribeCertificateCommand, DeleteCertificateCommand } from "@aws-sdk/client-acm";
-import { CloudFormationClient, DescribeStacksCommand, UpdateStackCommand } from "@aws-sdk/client-cloudformation";
+import { SESv2Client, CreateEmailIdentityCommand, GetEmailIdentityCommand, GetAccountCommand, PutAccountDetailsCommand, PutAccountSuppressionAttributesCommand } from "@aws-sdk/client-sesv2";
+import { CloudFormationClient, DescribeStackEventsCommand, DescribeStacksCommand, UpdateStackCommand } from "@aws-sdk/client-cloudformation";
 
 const E = process.env;
 const region = E.AWS_REGION;
@@ -19,6 +20,7 @@ const lambda = new LambdaClient({ region });
 const cf = new CloudFrontClient({ region: "us-east-1" });
 const acm = new ACMClient({ region: "us-east-1" }); // CloudFront 인증서는 us-east-1에만
 const cfn = new CloudFormationClient({ region });
+const ses = new SESv2Client({ region });
 
 const get = async (SK) => (await ddb.send(new GetCommand({ TableName: E.TABLE_NAME, Key: { PK: "SITE", SK } }))).Item;
 const put = (SK, item) => ddb.send(new PutCommand({ TableName: E.TABLE_NAME, Item: { PK: "SITE", SK, ...item } }));
@@ -149,7 +151,17 @@ async function domainStatus() {
       await put("DOMAIN", { active: d.applying, activeCert: d.certArn, connectedAt: new Date().toISOString() });
       Object.assign(out, { active: d.applying, pending: null, cert: "ISSUED", records: [] });
     }
+    // 갱신이 되돌려졌으면(권한·인증서 문제 등) 연결 중 표시를 풀고 첫 실패 이유를 보여 준다
+    if (d.applying && /ROLLBACK_COMPLETE$|_FAILED$/.test(s?.StackStatus ?? "") && param !== d.applying) {
+      const ev = (await cfn.send(new DescribeStackEventsCommand({ StackName: infra.stackId }))).StackEvents ?? [];
+      const since = Date.parse(d.applyingAt ?? 0);
+      const fail = ev.filter((e) => /FAILED/.test(e.ResourceStatus ?? "") && Date.parse(e.Timestamp) >= since).pop();
+      await put("DOMAIN", { ...d, applying: null, lastError: fail ? `${fail.LogicalResourceId}: ${fail.ResourceStatusReason}`.slice(0, 400) : "스택 갱신이 되돌려졌어요." });
+      Object.assign(out, { lastError: fail ? `${fail.LogicalResourceId}: ${fail.ResourceStatusReason}`.slice(0, 400) : "스택 갱신이 되돌려졌어요." });
+      d.applying = null;
+    }
     out.applying = d.applying && out.active !== d.applying ? d.applying : null;
+    if (!out.lastError && d.lastError && !out.applying && !out.active) out.lastError = d.lastError;
   }
   return out;
 }
@@ -163,8 +175,52 @@ async function domainApply() {
   const stack = (await cfn.send(new DescribeStacksCommand({ StackName: infra.stackId }))).Stacks[0];
   const params = stack.Parameters.map((p) => p.ParameterKey === "DomainName" ? { ParameterKey: "DomainName", ParameterValue: d.pending } : p.ParameterKey === "CertificateArn" ? { ParameterKey: "CertificateArn", ParameterValue: d.certArn } : { ParameterKey: p.ParameterKey, UsePreviousValue: true });
   await cfn.send(new UpdateStackCommand({ StackName: infra.stackId, UsePreviousTemplate: true, Parameters: params, Capabilities: ["CAPABILITY_NAMED_IAM"] }));
-  await put("DOMAIN", { ...d, applying: d.pending, applyingAt: new Date().toISOString() });
+  await put("DOMAIN", { ...d, applying: d.pending, applyingAt: new Date().toISOString(), lastError: null });
   return { ok: true };
+}
+
+/* ───────── 이메일 발송(SES): 도메인 인증 → 발송 승인 신청 ───────── */
+async function mailDomain() {
+  const d = (await get("DOMAIN")) ?? {};
+  if (!d.active) throw new Error("먼저 관리 > 사이트에서 도메인을 연결해 주세요. 메일은 내 도메인 이름으로 보내요.");
+  return d.active;
+}
+async function mailStatus() {
+  const domain = (await get("DOMAIN"))?.active ?? null;
+  const a = await ses.send(new GetAccountCommand({}));
+  const out = { domain, production: !!a.ProductionAccessEnabled, review: a.Details?.ReviewDetails?.Status ?? null, reviewCase: a.Details?.ReviewDetails?.CaseId ?? null, quota: a.SendQuota?.Max24HourSend ?? null, identity: false, verified: false, dkim: null, records: [] };
+  if (domain) {
+    try {
+      const i = await ses.send(new GetEmailIdentityCommand({ EmailIdentity: domain }));
+      Object.assign(out, { identity: true, verified: !!i.VerifiedForSendingStatus, dkim: i.DkimAttributes?.Status ?? null, records: (i.DkimAttributes?.Tokens ?? []).map((t) => ({ name: `${t}._domainkey.${domain}`, type: "CNAME", value: `${t}.dkim.amazonses.com` })) });
+    } catch (e) { if (e.name !== "NotFoundException") throw e; }
+  }
+  return out;
+}
+async function mailSetup() {
+  const domain = await mailDomain();
+  try { await ses.send(new CreateEmailIdentityCommand({ EmailIdentity: domain })); }
+  catch (e) { if (e.name !== "AlreadyExistsException") throw e; }
+  // 반송·스팸 신고가 난 주소는 다시 보내지 않는다(계정 평판 보호)
+  await ses.send(new PutAccountSuppressionAttributesCommand({ SuppressedReasons: ["BOUNCE", "COMPLAINT"] })).catch((e) => console.error("suppression", e));
+  return mailStatus();
+}
+async function mailRequest(ev) {
+  const domain = await mailDomain();
+  const email = String(ev.email ?? "").trim(), volume = Math.max(1, Math.min(10000, Number(ev.volume) || 50));
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("연락받을 메일 주소를 확인해 주세요.");
+  const desc = [
+    `This is a personal blog at https://${domain} (self-hosted on our own AWS account).`,
+    "We only send two kinds of email from this domain:",
+    "1) A double opt-in confirmation email when a visitor enters their address in the subscribe form on a post. Nothing else is sent until they click the confirmation link.",
+    "2) A notification email when a new blog post is published, only to confirmed subscribers.",
+    "Every email includes a one-click unsubscribe link (RFC 8058 List-Unsubscribe header) and an unsubscribe link in the footer. Unconfirmed addresses are deleted after 3 days.",
+    "Bounces and complaints are handled by the SES account-level suppression list (BOUNCE, COMPLAINT), so we never resend to those addresses.",
+    "We do not buy, rent or import email lists.",
+    `Expected volume: about ${volume} emails per day at most.`,
+  ].join("\n");
+  await ses.send(new PutAccountDetailsCommand({ MailType: "MARKETING", WebsiteURL: `https://${domain}`, ContactLanguage: "EN", UseCaseDescription: desc, AdditionalContactEmailAddresses: [email], ProductionAccessEnabled: true }));
+  return mailStatus();
 }
 
 /* ───────── 들어온 요청 나누기 ───────── */
@@ -186,6 +242,9 @@ export async function handler(ev, ctx) {
       case "domain-request": return await domainRequest(String(ev.domain ?? "").trim().toLowerCase());
       case "domain-status": return await domainStatus();
       case "setup-code": return await newSetupCode();
+      case "mail-status": return await mailStatus();
+      case "mail-setup": return await mailSetup();
+      case "mail-request": return await mailRequest(ev);
       case "domain-apply": return await domainApply();
       default: return { error: "알 수 없는 요청이에요." };
     }

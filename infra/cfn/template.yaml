@@ -193,7 +193,21 @@ Resources:
               - { Effect: Allow, Action: [acm:RequestCertificate, acm:DescribeCertificate, acm:DeleteCertificate, acm:AddTagsToCertificate, acm:ListCertificates], Resource: "*" }
               # 도메인 연결: 이 스택의 매개변수(DomainName, CertificateArn)만 바꿔 다시 적용한다(틀은 그대로)
               - { Effect: Allow, Action: [cloudformation:DescribeStacks, cloudformation:UpdateStack], Resource: !Ref AWS::StackId }
+              - { Effect: Allow, Action: [cloudformation:DescribeStackEvents], Resource: !Ref AWS::StackId }
+              # 이메일 발송: 도메인 인증 만들기, 발송 승인 신청, 반송 차단 목록(관리 > 구독에서 운영자가 누를 때만)
+              - { Effect: Allow, Action: [ses:CreateEmailIdentity, ses:GetEmailIdentity, ses:GetAccount, ses:PutAccountDetails, ses:PutAccountSuppressionAttributes, ses:TagResource], Resource: "*" }
               - { Effect: Allow, Action: iam:PassRole, Resource: !Sub "arn:aws:iam::${AWS::AccountId}:role/${SiteId}-server" }
+              # 스택 매개변수를 바꿔 다시 적용할 때 CloudFormation이 자원의 설정·태그를 읽는다.
+              # 설정(메타데이터) 읽기만 주고 내용(S3 객체, DynamoDB 항목)은 읽지 못한다. IAM·S3·KMS·DynamoDB는 이 사이트 자원으로 한정
+              - Effect: Allow
+                Action: ["cloudfront:Get*", "cloudfront:List*", "cloudfront:Describe*", "lambda:Get*", "lambda:List*", "logs:Describe*", "logs:ListTagsForResource", "logs:ListTagsLogGroup", "sns:GetTopicAttributes", "sns:GetSubscriptionAttributes", "sns:ListTagsForResource", "sns:ListSubscriptionsByTopic", "scheduler:GetSchedule", "scheduler:ListTagsForResource", "cloudwatch:DescribeAlarms", "cloudwatch:ListTagsForResource"]
+                Resource: "*"
+              - { Effect: Allow, Action: ["iam:GetRole", "iam:GetRolePolicy", "iam:ListRolePolicies", "iam:ListAttachedRolePolicies", "iam:ListRoleTags"], Resource: !Sub "arn:aws:iam::${AWS::AccountId}:role/${SiteId}-*" }
+              - { Effect: Allow, Action: ["kms:Describe*", "kms:Get*", "kms:List*"], Resource: !GetAtt SecretsKey.Arn }
+              - Effect: Allow
+                Action: ["s3:GetBucket*", "s3:GetEncryptionConfiguration", "s3:GetLifecycleConfiguration", "s3:GetReplicationConfiguration", "s3:GetAccelerateConfiguration", "s3:GetAnalyticsConfiguration", "s3:GetIntelligentTieringConfiguration", "s3:GetInventoryConfiguration", "s3:GetMetricsConfiguration"]
+                Resource: [!Sub "arn:aws:s3:::${SiteId}-site-${AWS::AccountId}", !Sub "arn:aws:s3:::${SiteId}-media-${AWS::AccountId}"]
+              - { Effect: Allow, Action: ["dynamodb:Describe*", "dynamodb:ListTagsOfResource"], Resource: !Sub "arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${SiteId}" }
 
   DeployerFunction:
     Type: AWS::Lambda::Function
