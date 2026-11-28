@@ -2,6 +2,7 @@ import "server-only";
 import { InvokeCommand, LambdaClient } from "@aws-sdk/client-lambda";
 import { GetCommand, PutCommand } from "@aws-sdk/lib-dynamodb";
 import { ddb, TABLE } from "./aws";
+import { getLang, getT } from "@/i18n/server";
 
 /* 원클릭 설치(CloudFormation)로 세운 사이트: 배포 도우미 함수에게 업데이트·도메인 연결을 맡긴다.
    개발자용 Terraform 설치에는 DEPLOYER_FN이 없어서 이 기능이 나오지 않는다(터미널 명령으로 한다). */
@@ -16,13 +17,14 @@ const lambda = () => (client ??= new LambdaClient({ region: process.env.AWS_REGI
 
 /** 기다려서 결과를 받는다(도메인 상태 확인 등, 몇 초) */
 export async function callDeployer<T = Record<string, unknown>>(payload: Record<string, unknown>): Promise<T & { error?: string }> {
-  const r = await lambda().send(new InvokeCommand({ FunctionName: DEPLOYER, Payload: new TextEncoder().encode(JSON.stringify(payload)) }));
-  if (r.FunctionError) throw new Error("배포 도우미가 실패했어요. 잠시 뒤 다시 해 주세요.");
+  const t = await getT("public");
+  const r = await lambda().send(new InvokeCommand({ FunctionName: DEPLOYER, Payload: new TextEncoder().encode(JSON.stringify({ lang: await getLang(), ...payload })) }));
+  if (r.FunctionError) throw new Error(t("deploy.theDeployHelperFailed"));
   return JSON.parse(new TextDecoder().decode(r.Payload ?? new Uint8Array())) as T & { error?: string };
 }
 /** 맡기고 바로 돌아온다(업데이트, 몇 분) */
 export async function startDeployer(payload: Record<string, unknown>): Promise<void> {
-  await lambda().send(new InvokeCommand({ FunctionName: DEPLOYER, InvocationType: "Event", Payload: new TextEncoder().encode(JSON.stringify(payload)) }));
+  await lambda().send(new InvokeCommand({ FunctionName: DEPLOYER, InvocationType: "Event", Payload: new TextEncoder().encode(JSON.stringify({ lang: await getLang(), ...payload })) }));
 }
 
 export type DeployState = { state?: "queued" | "running" | "done" | "error"; version?: string; step?: string; error?: string | null; startedAt?: string; finishedAt?: string };
@@ -33,7 +35,8 @@ export async function infraState(): Promise<{ version?: string; template?: numbe
   return ((await ddb().send(new GetCommand({ TableName: TABLE, Key: { PK: "SITE", SK: "INFRA" } }))).Item ?? {}) as never;
 }
 export async function queueUpdate(version: string) {
-  await ddb().send(new PutCommand({ TableName: TABLE, Item: { PK: "SITE", SK: "DEPLOY", state: "queued", version, step: "시작하는 중", startedAt: new Date().toISOString() } }));
+  const t = await getT("public");
+  await ddb().send(new PutCommand({ TableName: TABLE, Item: { PK: "SITE", SK: "DEPLOY", state: "queued", version, step: t("deploy.starting"), startedAt: new Date().toISOString() } }));
   await startDeployer({ action: "update", version });
 }
 /** AWS 콘솔에서 이 스택을 새 틀로 갱신하는 화면 */

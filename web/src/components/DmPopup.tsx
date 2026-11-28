@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { DmThread } from "./DmThread";
+import { useT } from "@/i18n/client";
 
 type Row = { nick: string; last: string; at: string; unread: number; gone: boolean };
 
@@ -12,6 +13,7 @@ export const openDm = (nick?: string) => window.dispatchEvent(new CustomEvent("d
 /* 쪽지함 팝업. 화면 안에서 열려 지금 보던 글을 떠나지 않는다.
    /messages 로 가는 링크를 누르면(새 탭 열기 제외) 이 팝업이 대신 열린다. 주소로 바로 들어오면 /messages 화면이 그대로 보인다 */
 export function DmPopup() {
+  const t = useT("public");
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [nick, setNick] = useState<string | null>(null);
@@ -23,11 +25,11 @@ export function DmPopup() {
   const loadList = useCallback(async () => {
     setErr("");
     const r = await fetch("/api/messages", { cache: "no-store" });
-    const j = await r.json().catch(() => ({ error: "서버 응답을 읽지 못했어요." }));
+    const j = await r.json().catch(() => ({ error: t("follow.couldntReadTheServer") }));
     if (r.status === 401) { router.push(`/login?next=${encodeURIComponent(location.pathname)}`); return; }
-    if (!r.ok) { setErr(j.error ?? "쪽지함을 불러오지 못했어요."); return; }
+    if (!r.ok) { setErr(j.error ?? t("dmPopup.couldntLoadYourMessages")); return; }
     setList(j.list);
-  }, [router]);
+  }, [router, t]);
   const show = useCallback((n?: string | null) => {
     opener.current = document.activeElement;
     setNick(n || null); setOpen(true);
@@ -67,13 +69,13 @@ export function DmPopup() {
   if (!open) return null;
   return (
     <div className="dm-pop-wrap" onClick={(e) => { if (e.target === e.currentTarget) close(); }}>
-      <div className="dm-pop" role="dialog" aria-modal="true" aria-label="쪽지함" tabIndex={-1} ref={panel}>
-        <button type="button" className="dm-close" onClick={close} aria-label="쪽지함 닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+      <div className="dm-pop" role="dialog" aria-modal="true" aria-label={t("shell.dms")} tabIndex={-1} ref={panel}>
+        <button type="button" className="dm-close" onClick={close} aria-label={t("dmPopup.closeMessages")}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
         {nick ? <DmThread key={nick} nick={nick} onBack={() => { setNick(null); loadList(); }} /> : (
           <div className="dm-view">
-            <div className="dm-head"><h2>쪽지함</h2></div>
+            <div className="dm-head"><h2>{t("shell.dms")}</h2></div>
             <div className="dm-body">
-              {err ? <p className="err" role="alert">{err}</p> : !list ? <p className="hint">불러오는 중…</p> : list.length ? (
+              {err ? <p className="err" role="alert">{err}</p> : !list ? <p className="hint">{t("dmThread.loading")}</p> : list.length ? (
                 <ul className="dm-list">
                   {list.map((x, i) => (
                     <li key={`${x.nick}-${i}`} className={x.unread ? "unread" : ""}>
@@ -85,7 +87,7 @@ export function DmPopup() {
                     </li>
                   ))}
                 </ul>
-              ) : <p className="hint dm-empty">아직 주고받은 쪽지가 없어요. 댓글이나 글쓴이 이름 옆 &ldquo;쪽지&rdquo;로 보낼 수 있어요.</p>}
+              ) : <p className="hint dm-empty">{t("dmPopup.noMessagesYetSend")}</p>}
             </div>
           </div>
         )}

@@ -11,6 +11,13 @@ import { CloudFrontClient, CreateInvalidationCommand } from "@aws-sdk/client-clo
 import { ACMClient, RequestCertificateCommand, DescribeCertificateCommand, DeleteCertificateCommand } from "@aws-sdk/client-acm";
 import { SESv2Client, CreateEmailIdentityCommand, GetEmailIdentityCommand, GetAccountCommand, PutAccountDetailsCommand, PutAccountSuppressionAttributesCommand } from "@aws-sdk/client-sesv2";
 import { CloudFormationClient, DescribeStackEventsCommand, DescribeStacksCommand, UpdateStackCommand } from "@aws-sdk/client-cloudformation";
+/* 화면에 보이는 문구(사이트 언어). 웹이 부를 때 lang을 넘긴다(없으면 ko) */
+const MSG = { ko: {"setupUsed": "이미 설치 코드로 관리자를 만들었어요. 관리자는 복구 코드로 들어올 수 있어요.", "badVersion": "버전 형식이 맞지 않아요.", "badDomain": "도메인 형식이 맞지 않아요(예: blog.example.com).", "rolledBack": "스택 갱신이 되돌려졌어요.", "needDomainFirst": "먼저 도메인을 넣어 인증서를 요청해 주세요.", "certPending": "인증서가 아직 발급되지 않았어요. DNS 레코드를 넣고 몇 분 기다려 주세요.", "needDomainMail": "먼저 관리 > 사이트에서 도메인을 연결해 주세요. 메일은 내 도메인 이름으로 보내요.", "badEmail": "연락받을 메일 주소를 확인해 주세요.", "unknown": "알 수 없는 요청이에요."}, en: {"setupUsed": "The admin was already created with the setup code. The admin can sign in with a recovery code.", "badVersion": "The version format isn't valid.", "badDomain": "The domain format isn't valid (e.g. blog.example.com).", "rolledBack": "The stack update was rolled back.", "needDomainFirst": "Enter a domain and request a certificate first.", "certPending": "The certificate hasn't been issued yet. Add the DNS records and wait a few minutes.", "needDomainMail": "Connect a domain in Admin > Site first. Mail is sent from your own domain.", "badEmail": "Please check the contact email address.", "unknown": "Unknown request."}, zh: {"setupUsed": "已经用安装码创建了管理员。管理员可以用恢复码登录。", "badVersion": "版本格式不正确。", "badDomain": "域名格式不正确(例如 blog.example.com)。", "rolledBack": "堆栈更新已回滚。", "needDomainFirst": "请先填写域名并申请证书。", "certPending": "证书尚未签发。请添加 DNS 记录后等待几分钟。", "needDomainMail": "请先在“管理 > 站点”中连接域名。邮件会以你的域名发送。", "badEmail": "请检查联系邮箱地址。", "unknown": "未知的请求。"}, ja: {"setupUsed": "設定コードで管理者はすでに作成されています。管理者は復旧コードでログインできます。", "badVersion": "バージョンの形式が正しくありません。", "badDomain": "ドメインの形式が正しくありません(例: blog.example.com)。", "rolledBack": "スタックの更新がロールバックされました。", "needDomainFirst": "先にドメインを入力して証明書をリクエストしてください。", "certPending": "証明書はまだ発行されていません。DNS レコードを追加して数分お待ちください。", "needDomainMail": "先に管理 > サイトでドメインを接続してください。メールはご自身のドメイン名で送信されます。", "badEmail": "連絡先メールアドレスを確認してください。", "unknown": "不明なリクエストです。"}, fr: {"setupUsed": "L'administrateur a déjà été créé avec le code d'installation. Il peut se connecter avec un code de récupération.", "badVersion": "Le format de version n'est pas valide.", "badDomain": "Le format du domaine n'est pas valide (ex. blog.example.com).", "rolledBack": "La mise à jour de la pile a été annulée.", "needDomainFirst": "Saisissez d'abord un domaine et demandez un certificat.", "certPending": "Le certificat n'est pas encore émis. Ajoutez les enregistrements DNS et patientez quelques minutes.", "needDomainMail": "Connectez d'abord un domaine dans Administration > Site. Les e-mails sont envoyés depuis votre domaine.", "badEmail": "Vérifiez l'adresse e-mail de contact.", "unknown": "Demande inconnue."}, es: {"setupUsed": "El administrador ya se creó con el código de instalación. Puede iniciar sesión con un código de recuperación.", "badVersion": "El formato de la versión no es válido.", "badDomain": "El formato del dominio no es válido (p. ej. blog.example.com).", "rolledBack": "Se revirtió la actualización de la pila.", "needDomainFirst": "Primero introduce un dominio y solicita un certificado.", "certPending": "El certificado aún no se ha emitido. Añade los registros DNS y espera unos minutos.", "needDomainMail": "Primero conecta un dominio en Administración > Sitio. El correo se envía desde tu dominio.", "badEmail": "Revisa la dirección de correo de contacto.", "unknown": "Solicitud desconocida."} };
+const STEP = { ko: {"assets": "정적 파일 올리는 중", "functions": "사진·AI 함수 바꾸는 중", "server": "사이트 서버 바꾸는 중", "done": "끝"}, en: {"assets": "Uploading static files", "functions": "Updating the photo and AI functions", "server": "Updating the site server", "done": "Done"}, zh: {"assets": "正在上传静态文件", "functions": "正在更新图片和 AI 函数", "server": "正在更新站点服务器", "done": "完成"}, ja: {"assets": "静的ファイルをアップロード中", "functions": "写真・AI 関数を更新中", "server": "サイトサーバーを更新中", "done": "完了"}, fr: {"assets": "Envoi des fichiers statiques", "functions": "Mise à jour des fonctions photo et IA", "server": "Mise à jour du serveur du site", "done": "Terminé"}, es: {"assets": "Subiendo archivos estáticos", "functions": "Actualizando las funciones de fotos e IA", "server": "Actualizando el servidor del sitio", "done": "Listo"} };
+let LANG = "ko";
+const msg = (k) => (MSG[LANG] ?? MSG.ko)[k];
+const step = (k) => ({ step: (STEP[LANG] ?? STEP.ko)[k], stepId: k });
+
 
 const E = process.env;
 const region = E.AWS_REGION;
@@ -101,7 +108,7 @@ async function install(ev) {
 /* 설치 코드를 잃어버렸을 때(아직 아무도 관리자가 되지 않았으면): Lambda 콘솔에서 {"action":"setup-code"}로 테스트 실행 */
 async function newSetupCode() {
   const setup = await get("SETUP");
-  if (setup?.usedAt) return { error: "이미 설치 코드로 관리자를 만들었어요. 관리자는 복구 코드로 들어올 수 있어요." };
+  if (setup?.usedAt) return { error: msg("setupUsed") };
   const raw = Array.from({ length: 12 }, () => ALPHA[randomInt(ALPHA.length)]).join("");
   await put("SETUP", { codeHash: createHash("sha256").update(raw).digest("base64url"), createdAt: new Date().toISOString() });
   return { setupCode: `${raw.slice(0, 4)}-${raw.slice(4, 8)}-${raw.slice(8)}` };
@@ -114,27 +121,27 @@ async function code(fn, key) {
   await waitUntilFunctionUpdatedV2({ client: lambda, maxWaitTime: 300 }, { FunctionName: fn });
 }
 async function update(version, self) {
-  if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error("버전 형식이 맞지 않아요.");
+  if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error(msg("badVersion"));
   const infra = (await get("INFRA")) ?? {};
   const m = await json(E.RELEASE_BUCKET, `releases/${version}/manifest.json`);
   if (Number(m.template) > Number(infra.template ?? 0)) throw new Error(`이 버전은 설치 틀(템플릿 ${m.template}판)도 바뀌어요. AWS 콘솔에서 스택 업데이트로 올려 주세요.`);
-  await progress({ state: "running", version, step: "정적 파일 올리는 중", startedAt: new Date().toISOString(), error: null });
+  await progress({ state: "running", version, ...step("assets"), startedAt: new Date().toISOString(), error: null });
   await copyAssets(version);
-  await progress({ step: "사진·AI 함수 바꾸는 중" });
+  await progress(step("functions"));
   await code(E.IMAGE_FN, `releases/${version}/image.zip`);
   await code(E.AI_FN, `releases/${version}/ai.zip`);
-  await progress({ step: "사이트 서버 바꾸는 중" });
+  await progress(step("server"));
   await code(E.SERVER_FN, `releases/${version}/server.zip`);
   await invalidate();
   await put("INFRA", { ...infra, version });
-  await progress({ state: "done", step: "끝", finishedAt: new Date().toISOString() });
+  await progress({ state: "done", ...step("done"), finishedAt: new Date().toISOString() });
   // 마지막에 자기 자신(다음 업데이트부터 새 코드)
   await lambda.send(new UpdateFunctionCodeCommand({ FunctionName: self, S3Bucket: E.RELEASE_BUCKET, S3Key: `releases/${version}/deployer.zip` })).catch((e) => console.error("self update", e));
 }
 
 /* ───────── 도메인 ───────── */
 async function domainRequest(domain) {
-  if (!/^(?=.{4,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(domain)) throw new Error("도메인 형식이 맞지 않아요(예: blog.example.com).");
+  if (!/^(?=.{4,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(domain)) throw new Error(msg("badDomain"));
   const old = await get("DOMAIN");
   if (old?.pending && old.pending !== domain && old.certArn && old.certArn !== old.activeCert) await acm.send(new DeleteCertificateCommand({ CertificateArn: old.certArn })).catch(() => {});
   const r = await acm.send(new RequestCertificateCommand({ DomainName: domain, ValidationMethod: "DNS", IdempotencyToken: createHash("sha1").update(domain).digest("hex").slice(0, 32), Tags: [{ Key: "wiph", Value: "site" }] }));
@@ -168,8 +175,8 @@ async function domainStatus() {
       const ev = (await cfn.send(new DescribeStackEventsCommand({ StackName: infra.stackId }))).StackEvents ?? [];
       const since = Date.parse(d.applyingAt ?? 0);
       const fail = ev.filter((e) => /FAILED/.test(e.ResourceStatus ?? "") && Date.parse(e.Timestamp) >= since).pop();
-      await put("DOMAIN", { ...d, applying: null, lastError: fail ? `${fail.LogicalResourceId}: ${fail.ResourceStatusReason}`.slice(0, 400) : "스택 갱신이 되돌려졌어요." });
-      Object.assign(out, { lastError: fail ? `${fail.LogicalResourceId}: ${fail.ResourceStatusReason}`.slice(0, 400) : "스택 갱신이 되돌려졌어요." });
+      await put("DOMAIN", { ...d, applying: null, lastError: fail ? `${fail.LogicalResourceId}: ${fail.ResourceStatusReason}`.slice(0, 400) : msg("rolledBack") });
+      Object.assign(out, { lastError: fail ? `${fail.LogicalResourceId}: ${fail.ResourceStatusReason}`.slice(0, 400) : msg("rolledBack") });
       d.applying = null;
     }
     out.applying = d.applying && out.active !== d.applying ? d.applying : null;
@@ -181,9 +188,9 @@ async function domainStatus() {
 async function domainApply() {
   const d = (await get("DOMAIN")) ?? {};
   const infra = (await get("INFRA")) ?? {};
-  if (!d.pending || !d.certArn) throw new Error("먼저 도메인을 넣어 인증서를 요청해 주세요.");
+  if (!d.pending || !d.certArn) throw new Error(msg("needDomainFirst"));
   const c = (await acm.send(new DescribeCertificateCommand({ CertificateArn: d.certArn }))).Certificate;
-  if (c.Status !== "ISSUED") throw new Error("인증서가 아직 발급되지 않았어요. DNS 레코드를 넣고 몇 분 기다려 주세요.");
+  if (c.Status !== "ISSUED") throw new Error(msg("certPending"));
   const stack = (await cfn.send(new DescribeStacksCommand({ StackName: infra.stackId }))).Stacks[0];
   const params = stack.Parameters.map((p) => p.ParameterKey === "DomainName" ? { ParameterKey: "DomainName", ParameterValue: d.pending } : p.ParameterKey === "CertificateArn" ? { ParameterKey: "CertificateArn", ParameterValue: d.certArn } : { ParameterKey: p.ParameterKey, UsePreviousValue: true });
   await cfn.send(new UpdateStackCommand({ StackName: infra.stackId, UsePreviousTemplate: true, Parameters: params, Capabilities: ["CAPABILITY_NAMED_IAM"] }));
@@ -194,7 +201,7 @@ async function domainApply() {
 /* ───────── 이메일 발송(SES): 도메인 인증 → 발송 승인 신청 ───────── */
 async function mailDomain() {
   const d = (await get("DOMAIN")) ?? {};
-  if (!d.active) throw new Error("먼저 관리 > 사이트에서 도메인을 연결해 주세요. 메일은 내 도메인 이름으로 보내요.");
+  if (!d.active) throw new Error(msg("needDomainMail"));
   return d.active;
 }
 async function mailStatus() {
@@ -220,7 +227,7 @@ async function mailSetup() {
 async function mailRequest(ev) {
   const domain = await mailDomain();
   const email = String(ev.email ?? "").trim(), volume = Math.max(1, Math.min(10000, Number(ev.volume) || 50));
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("연락받을 메일 주소를 확인해 주세요.");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error(msg("badEmail"));
   const desc = [
     `This is a personal blog at https://${domain} (self-hosted on our own AWS account).`,
     "We only send two kinds of email from this domain:",
@@ -251,6 +258,7 @@ export async function handler(ev, ctx) {
       return respond(ev, "FAILED", {}, e.message);
     }
   }
+  LANG = typeof ev.lang === "string" ? ev.lang : "ko";
   try {
     switch (ev.action) {
       case "update": await update(String(ev.version), ctx.functionName); return { ok: true };
@@ -261,7 +269,7 @@ export async function handler(ev, ctx) {
       case "mail-setup": return await mailSetup();
       case "mail-request": return await mailRequest(ev);
       case "domain-apply": return await domainApply();
-      default: return { error: "알 수 없는 요청이에요." };
+      default: return { error: msg("unknown") };
     }
   } catch (e) {
     console.error(e);

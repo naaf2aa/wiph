@@ -7,6 +7,7 @@ import { otpState } from "./auth/users";
 import type { Photo } from "./types";
 import type { Level } from "./access";
 import { bumpContent, memo } from "./content-cache";
+import { getT } from "@/i18n/server";
 
 /* 게시판
    BOARD#<id> / META      : 게시판 설정 + count(글 수) + last(마지막 번호)
@@ -190,12 +191,13 @@ export function canWrite(u: User | null, b: Board): { ok: boolean; why?: string 
 // ── 글쓴이 ──
 export type Author = { nick: string; grade: Grade | null; blinded: boolean };
 export async function authors(subs: string[]): Promise<Map<string, Author>> {
+  const t = await getT("public");
   const m = new Map<string, Author>();
   const uniq = [...new Set(subs.filter(Boolean))];
   for (let i = 0; i < uniq.length; i += 100) {
     const r = await ddb().send(new BatchGetCommand({ RequestItems: { [TABLE]: { Keys: uniq.slice(i, i + 100).map((s) => ({ PK: `USER#${s}`, SK: "META" })) } } }));
     for (const u of (r.Responses?.[TABLE] ?? []) as unknown as User[]) {
-      m.set(u.sub, u.withdrawnAt ? { nick: "탈퇴한 회원", grade: null, blinded: false } : { nick: u.nick ?? "?", grade: u.grade, blinded: otpState(u) === "overdue" });
+      m.set(u.sub, u.withdrawnAt ? { nick: t("comments.formerMember"), grade: null, blinded: false } : { nick: u.nick ?? "?", grade: u.grade, blinded: otpState(u) === "overdue" });
     }
   }
   return m;

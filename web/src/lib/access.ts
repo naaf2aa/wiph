@@ -9,7 +9,6 @@ import type { Grade } from "./auth/users";
    읽기를 막은 곳의 글은 검색엔진·사이트맵·RSS·새 글 알림에서 빠지고, 권한 없는 사람에게는 제목만 보인다. */
 export type Level = "off" | "all" | Grade;
 export const RANK: Record<Grade, number> = { admin: 0, staff: 1, member: 2, new: 3 };
-export const LEVEL_NAME: Record<Level, string> = { all: "누구나", new: "새내기 이상", member: "정회원 이상", staff: "운영진 이상", admin: "관리자만", off: "끔" };
 export const READ_LEVELS: Level[] = ["all", "new", "member", "staff", "admin"];
 export const WRITE_LEVELS: Level[] = ["new", "member", "staff", "admin"];
 export const AI_LEVELS: Level[] = ["off", "new", "member", "staff", "admin"];

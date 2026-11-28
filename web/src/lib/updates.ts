@@ -21,8 +21,8 @@ export async function checkUpdates(): Promise<UpdateInfo | null> {
     checkedAt = new Date().toISOString();
     if (isOneClick()) {
       // 원클릭 설치: 배포판 버킷의 latest.json { version, template, date, notes }
-      const r = await fetch(latestUrl(), { signal: AbortSignal.timeout(3000), cache: "no-store" }).then((x) => (x.ok ? x.json() : null)).catch(() => null) as { version?: string; template?: number; date?: string; notes?: string[] } | null;
-      if (r?.version) { latest = String(r.version).slice(0, 20); template = Number(r.template) || undefined; releases = [{ version: latest, date: String(r.date ?? ""), notes: (r.notes ?? []).slice(0, 30).map(String) }]; }
+      const r = await fetch(latestUrl(), { signal: AbortSignal.timeout(3000), cache: "no-store" }).then((x) => (x.ok ? x.json() : null)).catch(() => null) as { version?: string; template?: number; date?: string; notes?: string[]; en?: string[] } | null;
+      if (r?.version) { latest = String(r.version).slice(0, 20); template = Number(r.template) || undefined; releases = [{ version: latest, date: String(r.date ?? ""), notes: (r.notes ?? []).slice(0, 30).map(String), ...(Array.isArray(r.en) ? { en: r.en.slice(0, 30).map(String) } : {}) }]; }
     } else {
       const r = await fetch(VERSION_URL, { signal: AbortSignal.timeout(3000), cache: "no-store" }).then((x) => (x.ok ? x.json() : null)).catch(() => null) as { latest?: string; releases?: Release[] } | null;
       if (r?.latest && Array.isArray(r.releases)) { latest = String(r.latest).slice(0, 20); releases = r.releases.slice(0, 20); }

@@ -3,6 +3,7 @@ import { randomBytes } from "node:crypto";
 import { DeleteObjectCommand, GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { DeleteCommand, GetCommand, PutCommand, QueryCommand, UpdateCommand } from "@aws-sdk/lib-dynamodb";
 import { ddb, REGION, TABLE } from "./aws";
+import { getT } from "@/i18n/server";
 
 /* 관리 > AI로 작성: 자료(라이브러리)와 작업.
    - 자료: USER#<sub>/EVID#<번호>. 사진은 올린 사진(media/<id>)을 가리키고, 글·코드·메모는 본문을 S3 work/<번호>.txt에 둔다(비공개 버킷).
@@ -15,9 +16,9 @@ const BUCKET = process.env.MEDIA_BUCKET ?? "";
 export type EvKind = "photo" | "text" | "code" | "memo" | "post" | "reply" | "work"; // post·reply·work: 내 기록에서 가져온 것(records.ts)
 export type Evidence = { id: string; kind: EvKind; name: string; chars?: number; preview?: string; photo?: { key: string; w: number; h: number; exif?: string }; source?: string; createdAt: string };
 export type Role = "fact" | "style" | "revise";
-export const ROLE_NAME: Record<Role, string> = { fact: "근거 자료", style: "말투 참고", revise: "고칠 원고" };
+export const ROLES: Role[] = ["fact", "style", "revise"]; // 화면 이름은 사전 admin ws.role.*
 export type Style = "mine" | "pro" | "friendly" | "brief";
-export const STYLE_NAME: Record<Style, string> = { mine: "내 말투 그대로", pro: "전문적인", friendly: "친근한", brief: "간결한" };
+export const STYLES: Style[] = ["mine", "pro", "friendly", "brief"]; // 화면 이름은 사전 admin ws.style.*
 export type WorkRef = { id: string; role: Role; num?: string }; // num: 사진 번호(01, 02…). 초안에서 ![](photo:01)로 쓴다
 export type Work = {
   id: string; title: string; style: Style; refs: WorkRef[]; turns: { prompt: string; at: string }[];
@@ -66,11 +67,12 @@ export async function removeEvidence(sub: string, id: string): Promise<void> {
 }
 
 export async function listWorks(sub: string): Promise<Pick<Work, "id" | "title" | "status" | "slug" | "updatedAt">[]> {
+  const tt = await getT("public");
   const r = await ddb().send(new QueryCommand({
     TableName: TABLE, KeyConditionExpression: "PK = :p AND begins_with(SK, :s)", ExpressionAttributeValues: { ":p": user(sub), ":s": "WORK#" },
     ProjectionExpression: "id, title, #st, slug, updatedAt, suggestedTitle", ExpressionAttributeNames: { "#st": "status" },
   }));
-  return (r.Items ?? []).map((i) => ({ id: i.id, title: i.title || i.suggestedTitle || "제목 없는 작업", status: i.status, slug: i.slug, updatedAt: i.updatedAt }))
+  return (r.Items ?? []).map((i) => ({ id: i.id, title: i.title || i.suggestedTitle || tt("work.untitledWork"), status: i.status, slug: i.slug, updatedAt: i.updatedAt }))
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 }
 

@@ -24,13 +24,35 @@
 
 ## 템플릿에 넘어오는 값
 
-- 어디서나: `site`(name, description, about, operator, logo.type·text·src, since, year, footer_links, rss, privacy, search), `me`(로그인했으면 nick, grade, admin, unread, dms, initial / 아니면 비어 있음), `settings`(skin.json의 설정 값)
+- 어디서나: `site`(name, description, about, operator, logo.type·text·src, icon(파비콘 주소, 없으면 비어 있음), lang(사이트 언어 태그), since, year, footer_links, rss, privacy, search), `me`(로그인했으면 nick, grade, admin, unread, dms, initial / 아니면 비어 있음), `settings`(skin.json의 설정 값)
 - layout: `menu` — [{ label, href, count, children: [{ label, href, count }] }]
 - home·list: `page`(kind, title, description, count, category), `posts` — [{ title, url, excerpt, date, date_long, iso, category, category_url, minutes, cover{src,width,height}, photo_count, series, series_no }], `notices`(pinned, feed), `categories`
 - post: `post`(title, url, date, date_long, iso, minutes, category{name,url}, parent, cover, excerpt, author, series{name, items[{title,url,no,current}]}, older, newer, comment_count, archived)
 - page: `page`(title, url, parent, children)
 
 {{ }} 출력은 모두 이스케이프돼요. 값 안의 HTML을 그대로 쓰는 곳은 없어요(본문은 `{% content %}`).
+
+## 여러 언어(사이트 언어 따라가기)
+
+사이트 언어는 관리 > 사이트 > 언어와 시간대에서 정해요(지금 한국어·영어). 스킨 안의 문구는 `skin.json`의 `strings`에 언어별로 두고, 템플릿에서 `t` 필터로 꺼내요.
+
+```json
+"strings": {
+  "ko": { "menu.open": "메뉴 열기", "list.count": "글 {n}개" },
+  "en": { "menu.open": "Open menu", "list.count": "{n} posts" }
+}
+```
+
+```liquid
+<button aria-label="{{ 'menu.open' | t }}">…</button>
+<p>{{ 'list.count' | t: page.count }}</p>
+```
+
+- 사이트 언어 문구가 없으면 `ko`를, 그것도 없으면 키를 그대로 보여 줘요.
+- `t: 값`으로 값 하나를 `{n}` 자리에 끼울 수 있어요.
+- 키는 영문 소문자·숫자·점·밑줄(40자까지), 언어마다 300개까지예요.
+- `site.lang`에 사이트 언어 태그(`ko-KR`, `en-US`)가 들어 있어요. `<html lang>`은 코어가 맞춰요.
+- 날짜(`date`, `date_long`)는 코어가 사이트 언어·시간대로 만들어 넘겨요.
 
 ## 기능 덩어리(코어가 채움)
 

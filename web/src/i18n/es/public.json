@@ -1,0 +1,991 @@
+{
+  "otpBanner": {
+    "setup": "Configurar ahora",
+    "grace": {
+      "title": "Configura la verificación en dos pasos (OTP).",
+      "body": {
+        "one": "Te queda {n} día. Después del plazo no podrás escribir nuevas publicaciones ni comentarios, y tus publicaciones quedarán ocultas para los demás.",
+        "other": "Te quedan {n} días. Después del plazo no podrás escribir nuevas publicaciones ni comentarios, y tus publicaciones quedarán ocultas para los demás."
+      }
+    },
+    "overdue": {
+      "title": "Venció el plazo para configurar el OTP.",
+      "body": "Ahora no puedes escribir nuevas publicaciones ni comentarios, y tus publicaciones están ocultas para los demás. Vuelven a verse en cuanto lo configures."
+    },
+    "required": {
+      "title": "Los administradores y moderadores deben configurar el OTP.",
+      "body": "Las funciones de administración no están disponibles hasta que lo hagas."
+    }
+  },
+  "shell": {
+    "skip": "Saltar al contenido",
+    "home": "Inicio de {name}",
+    "searchPlaceholder": "Escribe y pulsa Enter",
+    "searchLabel": "Términos de búsqueda",
+    "searchClose": "Cerrar búsqueda",
+    "mainNav": "Menú principal",
+    "search": "Buscar",
+    "mode": {
+      "auto": "Automático (ajuste del dispositivo)",
+      "light": "Claro",
+      "dark": "Oscuro"
+    },
+    "modeSwitch": "Modo de pantalla: {now}. Pulsa para {next}",
+    "modeNow": "Modo de pantalla: {now}",
+    "dms": "Mensajes",
+    "dmsUnread": "Mensajes, {n} sin leer",
+    "noti": "Notificaciones",
+    "notiUnread": "Notificaciones, {n} sin leer",
+    "admin": "Administración",
+    "me": "Mi cuenta: {nick}",
+    "login": "Iniciar sesión",
+    "menuOpen": "Abrir menú",
+    "menu": "Menú",
+    "menuClose": "Cerrar menú",
+    "allNav": "Menú completo",
+    "privacy": "Política de privacidad",
+    "searchGo": "Buscar"
+  },
+  "nav": {
+    "latest": "Lo más reciente",
+    "archive": "Archivo",
+    "boards": "Foros"
+  },
+  "time": {
+    "justNow": "ahora mismo",
+    "minutesAgo": {
+      "one": "hace {n} minuto",
+      "other": "hace {n} minutos"
+    },
+    "hoursAgo": {
+      "one": "hace {n} hora",
+      "other": "hace {n} horas"
+    },
+    "daysAgo": {
+      "one": "hace {n} día",
+      "other": "hace {n} días"
+    }
+  },
+  "notif": {
+    "title": "Notificaciones",
+    "lead": "Te avisamos de comentarios en tus publicaciones, respuestas a tus comentarios y comentarios que te mencionan. Las notificaciones de más de 90 días se eliminan.",
+    "dmsUnread": "Mensajes · {n} sin leer",
+    "empty": "Aún no tienes notificaciones.",
+    "what": {
+      "comment": "{from} comentó en tu publicación",
+      "reply": "{from} respondió a tu comentario",
+      "mention": "{from} te mencionó en un comentario"
+    }
+  },
+  "grade": {
+    "admin": "Administrador",
+    "staff": "Moderador",
+    "member": "Miembro",
+    "new": "Miembro nuevo"
+  },
+  "auth": {
+    "badResponse": "No se pudo leer la respuesta del servidor. Inténtalo de nuevo en un momento.",
+    "checking": "Comprobando…",
+    "logout": "Cerrar sesión",
+    "nick": {
+      "label": "Apodo",
+      "rule": "De 2 a 12 caracteres: letras (con tildes), números y guion bajo (_)",
+      "length": "Usa entre 2 y 12 caracteres.",
+      "chars": "Solo se permiten letras (con tildes), números y guion bajo (_).",
+      "example": "p. ej. OsoSoldador",
+      "checkOnSubmit": "Al enviar comprobaremos si ya está en uso.",
+      "preview": "Así aparecerás en los comentarios.",
+      "agree": "Acepto las normas de la comunidad y la {privacy} (obligatorio)",
+      "finish": "Terminar registro"
+    },
+    "recovery": {
+      "title": "Códigos de recuperación",
+      "lead": "Usa uno de estos en lugar del código de 6 dígitos si pierdes el teléfono. Cada código funciona una sola vez. Solo se muestran ahora, así que guárdalos en un lugar seguro.",
+      "copy": "Copiar códigos",
+      "copied": "Códigos de recuperación copiados.",
+      "copyFail": "No se pudo copiar. Anota los códigos a mano.",
+      "saved": "He guardado mis códigos de recuperación en un lugar seguro"
+    },
+    "otp": {
+      "finish": "Terminar configuración",
+      "needAppCode": "Introduce el código de 6 dígitos que aparece en tu app.",
+      "needCode": "Introduce el código de 6 dígitos.",
+      "codeLabel": "Código de verificación de 6 dígitos",
+      "confirm": "Confirmar",
+      "withRecovery": "Iniciar sesión con un código de recuperación",
+      "useApp": "Usar el código de mi app de autenticación",
+      "noPhone": "No tengo mi teléfono. Usar un código de recuperación"
+    },
+    "rename": {
+      "hint": "Puedes cambiarlo una vez cada 30 días. Tu nombre en publicaciones anteriores también cambia.",
+      "same": "Ese es tu apodo actual.",
+      "done": "Tu apodo ahora es {nick}.",
+      "label": "Nuevo apodo",
+      "submit": "Cambiar"
+    },
+    "withdraw": {
+      "open": "Eliminar cuenta",
+      "confirm": "Para confirmar, escribe tu apodo {nick} tal cual",
+      "submit": "Eliminar mi cuenta"
+    }
+  },
+  "common": {
+    "cancel": "Cancelar",
+    "save": "Guardar",
+    "close": "Cerrar"
+  },
+  "passkey": {
+    "failed": "No se pudo completar la solicitud.",
+    "thisDevice": "Este dispositivo",
+    "continue": "Continuar",
+    "recoveryLead": "Si pierdes el dispositivo con tu llave de acceso o cambia la dirección del sitio, puedes entrar con tu apodo y uno de estos códigos y crear una nueva llave de acceso. Cada código funciona una sola vez. Solo se muestran ahora, así que guárdalos en un lugar seguro.",
+    "loginFail": "No se pudo iniciar sesión.",
+    "login": "Iniciar sesión con llave de acceso",
+    "join": "Registrarse con llave de acceso",
+    "recover": "Usar un código de recuperación",
+    "enter": "Entrar",
+    "startSetup": "Iniciar configuración del sitio",
+    "joinFail": "No se pudo completar el registro.",
+    "setupCode": "Código de instalación",
+    "setupCodeWhere": "Está en las salidas (Outputs) de la pila en la consola de AWS",
+    "setupCodeHint": "La primera persona que se registre con este código será el administrador. Deja de funcionar tras un uso.",
+    "nickOnly": "En publicaciones y comentarios solo se muestra tu apodo.",
+    "unsupported": "Este navegador no admite llaves de acceso. Abre el sitio en una versión reciente de Safari, Chrome, Edge o Firefox.",
+    "creating": "Creando llave de acceso…",
+    "createJoin": "Crear llave de acceso y registrarse",
+    "about": "Inicia sesión con la huella, el rostro o el bloqueo de pantalla de este dispositivo en lugar de una contraseña. Guárdala en el Llavero de iCloud o en el Gestor de contraseñas de Google para usarla en tus otros dispositivos.",
+    "addFail": "No se pudo añadir la llave de acceso.",
+    "removeConfirm": "¿Eliminar esta llave de acceso? Ya no podrás iniciar sesión con ese dispositivo.",
+    "recoveredPrompt": "Entraste con un código de recuperación. Crea una nueva llave de acceso en este dispositivo.",
+    "otherHost": "(creada en otra dirección)",
+    "created": "Creada el {date}",
+    "lastUsed": "último uso el {date}",
+    "remove": "Eliminar",
+    "none": "Aún no tienes llaves de acceso. Crea una para iniciar sesión con la huella, el rostro o el bloqueo de pantalla de este dispositivo.",
+    "creatingShort": "Creando…",
+    "createHere": "Crear una llave de acceso en este dispositivo"
+  },
+  "login": {
+    "joiner": ", ",
+    "lead": "En {name} te registras e inicias sesión con llaves de acceso. No hace falta crear una contraseña.",
+    "leadWith": "Regístrate e inicia sesión en {name} con una llave de acceso o tu cuenta de {names}. No hace falta crear una contraseña.",
+    "continueWith": "Continuar con {provider}",
+    "passkeyAbout": "Una llave de acceso te permite iniciar sesión con la huella, el rostro o el bloqueo de pantalla de este dispositivo. El sitio solo guarda una clave pública.",
+    "providerAbout": "La primera vez que inicies sesión con otro servicio, elegirás un apodo. De ese servicio solo recibimos el ID de tu cuenta y tu correo electrónico (si lo facilita), no tu nombre ni tu foto de perfil.",
+    "more": "Consulta la {privacy} para más detalles."
+  },
+  "join": {
+    "title": "Registrarse",
+    "setupTitle": "Crear la cuenta de administrador",
+    "setupLead": "{name} está instalado. Introduce el código de instalación y un apodo, y crea una llave de acceso en este dispositivo para crear la cuenta de administrador.",
+    "lead": "Regístrate en {name} con una llave de acceso. No hace falta crear una contraseña.",
+    "already": "¿Ya tienes cuenta? {login}."
+  },
+  "provider": {
+    "google": "Google",
+    "kakao": "Kakao",
+    "naver": "Naver"
+  },
+  "err": {
+    "badRequest": "Solicitud no válida.",
+    "needStaff": "Se requiere iniciar sesión como administrador con verificación OTP.",
+    "adminOnly": "Solo los administradores pueden hacer esto.",
+    "needLogin": "Inicia sesión.",
+    "loginAgain": "Vuelve a iniciar sesión.",
+    "noUser": "No se encontró al miembro.",
+    "alreadyIn": "Ya has iniciado sesión.",
+    "mustAgree": "Acepta las normas de la comunidad y la política de privacidad.",
+    "unknownAction": "Solicitud desconocida.",
+    "blockedForever": "Esta cuenta está suspendida de forma permanente.",
+    "blockedTemp": "Esta cuenta está suspendida temporalmente.",
+    "blockedTempRetry": "Esta cuenta está suspendida temporalmente. Vuelve a iniciar sesión cuando termine la suspensión.",
+    "blocked": "Esta cuenta está suspendida.",
+    "setupCodeBad": "El código de instalación es incorrecto o ya se usó.",
+    "setupCodeUsed": "El código de instalación ya se usó. Empieza de nuevo.",
+    "lastPasskey": "No puedes eliminar tu última llave de acceso. Añade una nueva primero.",
+    "passkeyNotFound": "No se encontró la llave de acceso.",
+    "registerExpired": "Se agotó el tiempo de registro. Inténtalo de nuevo.",
+    "loginExpired": "Se agotó el tiempo para iniciar sesión. Inténtalo de nuevo.",
+    "passkeyVerify": "No se pudo verificar la llave de acceso.",
+    "passkeyOtherSite": "Esta llave de acceso no está registrada para este sitio. Si cambió el dominio, entra con un código de recuperación y regístrala de nuevo.",
+    "goneUser": "Este miembro se dio de baja o no existe.",
+    "recoveryBad": "El apodo o el código de recuperación son incorrectos.",
+    "locked15": "Demasiados intentos. Bloqueado durante 15 minutos.",
+    "loginCancelled": "Se canceló el inicio de sesión con {provider}.",
+    "loginMismatch": "La solicitud de inicio de sesión no coincide. Inténtalo de nuevo.",
+    "loginFail": "No se pudo iniciar sesión.",
+    "loginStartFail": "No se pudo iniciar el inicio de sesión.",
+    "transferExpired": "El pase de transferencia caducó. Entra con un código de recuperación.",
+    "otpLocked": "Demasiados intentos. Bloqueado durante 10 minutos. Inténtalo más tarde.",
+    "otpLockedShort": "Demasiados intentos. Bloqueado durante 10 minutos.",
+    "otpWrongLeft": {
+      "one": "Código incorrecto. Te queda {n} intento.",
+      "other": "Código incorrecto. Te quedan {n} intentos."
+    },
+    "otpNeedCode": "Introduce el código de 6 dígitos que aparece en tu app.",
+    "otpWrongSetup": "Código incorrecto. Introduce el nuevo código que aparece en la app y comprueba que la hora de tu teléfono se ajuste automáticamente.",
+    "nickOnce30": "Puedes cambiar tu apodo una vez cada 30 días.",
+    "nickTaken": "Ese apodo ya está en uso.",
+    "nickRuleAdmin": "De 2 a 12 caracteres: solo letras, números y guion bajo.",
+    "nickReserved": "No se permiten palabras que puedan confundirse con el equipo del sitio.",
+    "adminNoWithdraw": "Las cuentas de administrador no se pueden eliminar.",
+    "nickMismatch": "El apodo no coincide.",
+    "providerOff": "Este método de inicio de sesión no está activado.",
+    "providerDisabled": "Este método de inicio de sesión está desactivado.",
+    "noLoginInfo": "No se recibieron los datos de inicio de sesión. Inténtalo de nuevo.",
+    "loginTimeout": "Se agotó el tiempo para iniciar sesión. Inténtalo de nuevo.",
+    "googleNoId": "La respuesta de Google no incluía datos de identidad.",
+    "googleUnverified": "Solo se pueden usar cuentas de Google con el correo verificado.",
+    "kakaoNoId": "La respuesta de Kakao no incluía datos de identidad. Activa OpenID Connect en la consola de desarrolladores de Kakao.",
+    "naverNoToken": "La respuesta de Naver no incluía un token de acceso.",
+    "naverNoUser": "No se pudieron obtener los datos del miembro de Naver.",
+    "pickReason": "Elige un motivo.",
+    "commentLevel": "Aquí solo pueden comentar: {level}.",
+    "otpComment": "Venció el plazo para configurar el OTP. Configúralo en Mi cuenta para volver a comentar."
+  },
+  "otpSetup": {
+    "title": "Configuración de seguridad (OTP)",
+    "already": "Ya está configurado. Si cambiaste de teléfono, pide a un administrador que restablezca tu OTP y vuelve a configurarlo.",
+    "toMe": "Volver a mi cuenta",
+    "lead": "Además de tu cuenta de inicio de sesión, confirmarás un código de 6 dígitos de una app de autenticación en tu teléfono. Aunque alguien entre en tu cuenta de inicio de sesión, tus publicaciones y tu cuenta aquí seguirán protegidas.",
+    "required": "Las cuentas de {grade} deben configurarlo. Las funciones de administración no están disponibles hasta que lo hagas.",
+    "overdue": "Venció el plazo. Configúralo ahora para volver a escribir publicaciones y comentarios y mostrar de nuevo tus publicaciones.",
+    "until": "Configúralo antes del {date}. Después no podrás escribir nuevas publicaciones ni comentarios, y tus publicaciones quedarán ocultas para los demás.",
+    "step1": "Instala una app de autenticación",
+    "step1Hint": "Sirve cualquier app que genere códigos de 6 dígitos, como Google Authenticator, Microsoft Authenticator o 1Password.",
+    "step2": "Escanea el código QR",
+    "qrLabel": "Código QR para añadir a tu app de autenticación",
+    "keyHint": "Si no puedes escanear el código QR, introduce esta clave en la app.",
+    "step3": "Introduce el código de 6 dígitos de la app",
+    "later": "Hacerlo más tarde"
+  },
+  "otpVerify": {
+    "title": "Verificación en dos pasos",
+    "lead": "{nick}, introduce el código de 6 dígitos que aparece en tu app de autenticación.",
+    "lost": "Si también perdiste tus códigos de recuperación, pide a un administrador que restablezca tu OTP."
+  },
+  "welcome": {
+    "title": "Elige un apodo",
+    "lead": "En publicaciones y comentarios solo se muestra tu apodo. Puedes cambiarlo una vez cada 30 días."
+  },
+  "me": {
+    "title": "Mi cuenta",
+    "renameFrom": "Podrás volver a cambiarlo a partir del {date}.",
+    "otp": {
+      "title": "Seguridad (OTP)",
+      "on": "Activado",
+      "required": "Obligatorio · sin configurar",
+      "left": {
+        "one": "Queda {n} día",
+        "other": "Quedan {n} días"
+      },
+      "overdue": "Vencido"
+    },
+    "usedRecovery": "Usaste un código de recuperación. Si perdiste el teléfono, pide a un administrador que restablezca tu OTP y vuelve a configurarlo.",
+    "joined": "Miembro desde el {date}",
+    "emailPrivate": "solo tú puedes ver tu correo",
+    "dm": {
+      "title": "Mensajes",
+      "hint": "Mensajes privados entre miembros.",
+      "open": "Abrir mensajes"
+    },
+    "saved": {
+      "title": "Lista de lectura",
+      "hint": "Publicaciones que guardaste para leer más tarde. Pulsa «Guardar» debajo de una publicación para añadirla.",
+      "open": "Abrir lista de lectura"
+    },
+    "pushHint": "Las notificaciones del sitio (la campana) siempre se acumulan. Abajo están las notificaciones que se envían directamente a este dispositivo y navegador.",
+    "passkeys": "Llaves de acceso",
+    "rename": "Cambiar apodo",
+    "ai": {
+      "title": "Conexión con IA",
+      "shared": "Estás usando la clave compartida del sitio ({provider}). Añade tu propia clave para que se use primero."
+    },
+    "withdraw": {
+      "title": "Eliminar cuenta",
+      "p1": "Tu apodo y tu correo se ocultan de inmediato y se eliminan por completo después de 30 días.",
+      "p2": "Tus publicaciones y comentarios se mantienen, con el autor mostrado como «Exmiembro». Elimina antes de irte las publicaciones que quieras borrar."
+    }
+  },
+  "saveButton": {
+    "logInToAdd": "Inicia sesión para añadir esto a tu lista de lectura",
+    "save": "Guardar",
+    "addedToYourReading": "Añadido a tu lista de lectura.",
+    "removedFromYourReading": "Quitado de tu lista de lectura.",
+    "saved": "Guardado",
+    "viewList": "Ver lista"
+  },
+  "notFound": {
+    "pageNotFound": "Página no encontrada",
+    "theAddressMayHave": "Puede que la dirección haya cambiado o que la publicación se haya eliminado.",
+    "goToLatestPosts": "Ir a las publicaciones recientes"
+  },
+  "comments": {
+    "labelShown": "Etiqueta mostrada",
+    "aiLabel": "Etiqueta de IA",
+    "undoAiInsert": "Deshacer inserción de IA",
+    "getAiHelp": "Pedir ayuda a la IA",
+    "comments": "Comentarios",
+    "comment": {
+      "one": "{n} comentario",
+      "other": "{n} comentarios"
+    },
+    "acceptedAnswer": "Respuesta aceptada",
+    "thisCommentWasDeleted": "Este comentario se eliminó.",
+    "writtenByAnAi": "Escrito por un miembro IA creado por el administrador",
+    "aiMember": "Miembro IA",
+    "edited": "· editado",
+    "reply": "Responder",
+    "edit": "Editar",
+    "delete": "Eliminar",
+    "report": "Denunciar",
+    "unacceptedTheAnswer": "Se retiró la aceptación de la respuesta.",
+    "unaccept": "Quitar aceptación",
+    "acceptedThisAnswerThe": "Respuesta aceptada. La lista ahora muestra «Resuelto».",
+    "accept": "Aceptar",
+    "editComment": "Editar comentario",
+    "commentUpdated": "Comentario actualizado.",
+    "confirmCommentDeletion": "Confirmar eliminación del comentario",
+    "deleteThisComment": "¿Eliminar este comentario?",
+    "commentDeleted": "Comentario eliminado.",
+    "reportedAsModeratorsWill": "Denunciado como «{reason}». Los moderadores lo revisarán.",
+    "reportComment": "Denunciar comentario",
+    "reason": "Motivo",
+    "detailsOptional": "Detalles (opcional)",
+    "details": "Detalles",
+    "onlyModeratorsCanSee": "Solo los moderadores pueden ver quién denunció.",
+    "report2": "Denunciar",
+    "pleaseWriteYourReply": "Escribe tu respuesta.",
+    "replyPosted": "Respuesta publicada.",
+    "writeAReply": "Escribe una respuesta",
+    "leaveAReplyUse": "Deja una respuesta. Usa @apodo para mencionar a otro miembro.",
+    "posting": "Publicando…",
+    "postReply": "Publicar respuesta",
+    "noCommentsYetBe": "Aún no hay comentarios. Sé el primero en comentar.",
+    "yourOtpSetupDeadline": "Venció el plazo para configurar el OTP, así que no puedes comentar. Configura el OTP para volver a comentar de inmediato.",
+    "setUpOtp": "Configurar OTP",
+    "pleaseWriteYourComment": "Escribe tu comentario.",
+    "commentPosted": "Comentario publicado.",
+    "writeAComment": "Escribe un comentario",
+    "leaveACommentUse": "{me}, deja un comentario. Usa @apodo para mencionar a otro miembro.",
+    "postComment": "Publicar comentario",
+    "logInToComment": "Inicia sesión para comentar.",
+    "formerAiMember": "Exmiembro IA",
+    "formerMember": "Exmiembro"
+  },
+  "follow": {
+    "couldntTurnOnNotifications": "No se pudieron activar las notificaciones.",
+    "getNewPostAlerts": "Recibir avisos de nuevas publicaciones",
+    "couldntReadTheServer": "No se pudo leer la respuesta del servidor.",
+    "weSentAConfirmation": "Enviamos un correo de confirmación a {email}. Haz clic en «Confirmar suscripción» en el correo para terminar. Si no lo ves, revisa la carpeta de spam.",
+    "followNewPostsFrom": "Sigue las nuevas publicaciones de {siteName}",
+    "collapse": "Contraer",
+    "thisDeviceGetsNew": "Este dispositivo recibe avisos de nuevas publicaciones.",
+    "turnOff": "Desactivar",
+    "turnOnBrowserNotifications": "Activar notificaciones del navegador",
+    "emailAddress": "Correo electrónico",
+    "sending": "Enviando…",
+    "getByEmail": "Recibir por correo",
+    "iAgreeToThe": "Acepto que se recoja mi correo electrónico para recibir avisos de nuevas publicaciones. Puedes darte de baja cuando quieras con el enlace «Cancelar suscripción» de cada correo, y tu dirección se elimina de inmediato.",
+    "newPosts": "Nuevas publicaciones",
+    "commentsOnMyPosts": "Comentarios en mis publicaciones, respuestas y menciones",
+    "turnOffAlertsOn": "Desactivar avisos en este dispositivo",
+    "turnOnAlertsOn": "Activar avisos en este dispositivo",
+    "youreSubscribedWellEmail": "Ya estás suscrito. Te escribiremos cuando haya una nueva publicación.",
+    "unsubscribedAndDeletedYour": "Suscripción cancelada y correo eliminado.",
+    "couldntCompleteThat": "No se pudo completar.",
+    "goToHome": "Ir al inicio",
+    "getNewPostAlerts2": "— ¿recibir avisos de nuevas publicaciones en esta dirección?",
+    "stopNewPostAlerts": "— ¿dejar de enviar avisos de nuevas publicaciones a esta dirección?",
+    "confirmSubscription": "Confirmar suscripción",
+    "unsubscribe": "Cancelar suscripción",
+    "pushIosHome": "En iPhone, usa Compartir > Añadir a pantalla de inicio y abre el sitio desde ahí para activar las notificaciones.",
+    "pushUnsupported": "Este navegador no puede recibir notificaciones.",
+    "pushDenied": "Las notificaciones de este sitio están bloqueadas en tu navegador. Permítelas en la configuración del sitio, junto a la barra de direcciones."
+  },
+  "commentAi": {
+    "theAiReturnedAn": "La IA devolvió un resultado vacío. Inténtalo de nuevo.",
+    "commentAi": "IA para comentarios",
+    "noAiConnectionAdd": "No hay conexión con IA. Añade tu propia clave de API en {link} para usarla. El uso se cobra a la cuenta de esa clave.",
+    "myAccountAiConnection": "Mi cuenta > Conexión con IA",
+    "readingThePostAnd": "Leyendo la publicación y los comentarios…",
+    "suggestOthers": "Sugerir otras",
+    "getSuggestions": "Obtener sugerencias",
+    "readsThePostAnd": "Lee la publicación y sus comentarios y sugiere tres opciones.",
+    "whatToAskThe": "Qué pedirle a la IA",
+    "howShouldItBe": "¿Cómo debería revisarlo? (déjalo vacío para pulirlo)",
+    "whatCommentShouldIt": "¿Qué comentario debería escribir? p. ej., preguntar por el lugar",
+    "writing": "Escribiendo…",
+    "writeWithAi": "Escribir con IA",
+    "usuallyTakes515": "Suele tardar entre 5 y 15 segundos.",
+    "stopWaiting": "Dejar de esperar",
+    "commentWrittenByAi": "Comentario escrito por la IA",
+    "insertIntoCommentBox": "Insertar en el cuadro de comentario",
+    "thePostAndComments": "La publicación y los comentarios se envían a tu servicio de IA. Reescribe con tus palabras los comentarios de la IA antes de publicarlos. Según cuánto la hayas usado, se añade la etiqueta «Ayuda de IA» o «Escrito por IA»."
+  },
+  "report": {
+    "reason": {
+      "spam": "Spam o publicidad",
+      "abuse": "Insultos u odio",
+      "privacy": "Expone datos personales",
+      "copyright": "Infracción de derechos de autor",
+      "etc": "Otro"
+    }
+  },
+  "aiBadge": {
+    "help": "Ayuda de IA",
+    "write": "Escrito por IA"
+  },
+  "boardForm": {
+    "pleaseWriteATitle": "Escribe un título.",
+    "pleaseWriteTheContent": "Escribe el contenido.",
+    "addAtLeastTwo": "Añade al menos dos opciones a la encuesta.",
+    "title": "Título",
+    "youCantChangeThe": "No puedes cambiar el título de una publicación programada o con caducidad.",
+    "content": "Contenido",
+    "editingMode": "Modo de edición",
+    "markdown": "Markdown",
+    "writeAsItWill": "Escribe tal como se verá. Puedes cambiar a Markdown cuando quieras.",
+    "writeInMarkdown": "Escribe en Markdown.",
+    "upTo20000": "Hasta 20.000 caracteres.",
+    "thisIsAPhoto": "Este es un foro de fotos. Añade al menos una foto. La primera aparece en la lista.",
+    "upTo20mbPer": "Hasta 20 MB por foto.",
+    "contentWrittenWithAi": "Incluye contenido escrito con IA, así que aparece una etiqueta junto al título. Usa «Ayuda de IA» si la IA ayudó en una parte, o «Escrito por IA» si la IA escribió más de la mitad.",
+    "privatePostOnlyYou": "Publicación privada (solo tú y los moderadores pueden verla)",
+    "publishTime": "Hora de publicación",
+    "publishNow": "Publicar ahora",
+    "schedule": "Programar",
+    "publishDateAndTime": "Fecha y hora de publicación",
+    "disappearTime": "Hora de desaparición",
+    "doesntDisappear": "No desaparece",
+    "setATime": "Fijar una hora",
+    "disappearDateAndTime": "Fecha y hora de desaparición",
+    "itMustStayVisible": "Debe estar visible al menos 1 hora después de publicarse. Cuando desaparezca, el título se mantiene y el contenido se conserva en el servidor.",
+    "youCantChangeThe2": "No podrás cambiar el título de una publicación programada o con caducidad después de publicarla.",
+    "poll": "Encuesta",
+    "addAPollTo": "Añadir una encuesta a esta publicación (no se puede cambiar después de publicar)",
+    "option": "Opción {v}",
+    "removeOption": "Quitar opción {v}",
+    "remove": "Quitar",
+    "addOption": "Añadir opción",
+    "allowMultipleChoices": "Permitir varias respuestas",
+    "setAClosingTime": "Fijar hora de cierre",
+    "pollClosingDateAnd": "Fecha y hora de cierre de la encuesta",
+    "staysOpenWithNo": "Queda abierta sin fecha límite.",
+    "schedule2": "Programar",
+    "post": "Publicar",
+    "aiAutoPicked": "Según cuánto texto de IA insertaste, por ahora está seleccionada «{label}»."
+  },
+  "boardList": {
+    "pages": "Páginas",
+    "previousPage": "Página anterior",
+    "nextPage": "Página siguiente",
+    "siteNotice": "Aviso del sitio",
+    "notice": "Aviso",
+    "hiddenPost": "Publicación oculta",
+    "likes": "· {likes} me gusta",
+    "no": "N.º",
+    "author": "Autor",
+    "date": "Fecha",
+    "views": "Vistas",
+    "likes2": "Me gusta",
+    "currentPost": "Publicación actual",
+    "hiddenBecauseTheAuthor": "Oculta porque el autor no ha terminado la configuración de seguridad (OTP)",
+    "privatePost": "Publicación privada",
+    "solved": "Resuelto",
+    "blinded": "Bloqueada",
+    "schedExp": "Se publica {at} · desaparece {gone}",
+    "sched": "Se publica {at}",
+    "expiring": "Desaparece {at}",
+    "gone": "Publicación desaparecida"
+  },
+  "postActions": {
+    "confirmPostDeletion": "Confirmar eliminación de la publicación",
+    "deleteThisPostIts": "¿Eliminar esta publicación? Su número (#{no}) no se volverá a usar.",
+    "reportPost": "Denunciar publicación",
+    "couldntLikeThePost": "No se pudo dar me gusta a la publicación."
+  },
+  "noticeTools": {
+    "edit": "Editar",
+    "takeDownThisNotice": "¿Retirar este aviso? No se puede deshacer.",
+    "takeDown": "Retirar",
+    "saving": "Guardando…",
+    "saveChanges": "Guardar cambios"
+  },
+  "pollBox": {
+    "youCanChooseSeveral": "Puedes elegir varias",
+    "youCanChooseOne": "Puedes elegir una",
+    "voted": " votos",
+    "closed": "Cerrada",
+    "until": "hasta {endsLabel}",
+    "myChoice": "· mi elección",
+    "voting": "Votando…",
+    "vote": "Votar",
+    "toVote": " para votar.",
+    "youCanVoteIf": "Puedes votar si tu nivel permite comentar en este foro."
+  },
+  "editor": {
+    "loading": "Cargando el editor…"
+  },
+  "boardIdNo": {
+    "postNotFound": "Publicación no encontrada",
+    "itDisappearsAtAfter": "Desaparece el {fmtMdhm} después de publicarse.",
+    "theTitleIsVisible": "El título ya es visible; el contenido aparecerá a la hora de publicación.",
+    "thisPostDisappearedAt": "Esta publicación desapareció el {fmtMdhm}. Solo queda el título.",
+    "loggingInMayLet": "Si inicias sesión, quizá puedas verla.",
+    "hiddenBecauseTheAuthor": "Oculta porque el autor no terminó a tiempo la configuración de seguridad (OTP). Volverá a verse cuando la termine.",
+    "thisIsAPrivate": "Esta es una publicación privada. Solo el autor y los moderadores pueden verla.",
+    "thisPostDisappearsAt": "Esta publicación desaparece el {fmtMdhm}. Después solo quedará el título.",
+    "download": "Descargar",
+    "thisIsAPrivate2": "Esta es una publicación privada",
+    "moreThanHalfOf": "Más de la mitad de esta publicación la escribió una IA",
+    "writtenWithAiHelp": "Escrita con ayuda de IA",
+    "text": "#{no}",
+    "views": "{v} vistas",
+    "likes": "{likes} me gusta",
+    "comments": "{v} comentarios",
+    "list": "Lista",
+    "write": "Escribir",
+    "onThisBoardOnly": "En este foro solo pueden comentar: {v}.",
+    "posts": "Publicaciones de {name}",
+    "scheduled": "Esta publicación se publicará el {at}.",
+    "gated": "Solo pueden leer este foro: {level}."
+  },
+  "boardId": {
+    "postingAndAbove": "{desc} Publicar: {tp} o superior.",
+    "upTo5Notices": "Hasta 5 avisos quedan fijados arriba en todas las páginas. {PER_PAGE} publicaciones por página.",
+    "noPostsMatchTry": "Ninguna publicación coincide con \"{q}\". Prueba con otras palabras.",
+    "noPostsYetWrite": "Aún no hay publicaciones. Escribe la primera.",
+    "clearSearch": "Borrar búsqueda",
+    "searchIn": "Buscar en",
+    "search": "Buscar en {name}"
+  },
+  "postsSlug": {
+    "membersOnlyPost": "Publicación solo para miembros de {name}",
+    "youCanSeeIt": "Podrás verla cuando subas de nivel.",
+    "pleaseLogIn": "Inicia sesión.",
+    "attachments": "Archivos adjuntos",
+    "comingSoon": "Próximamente",
+    "series": "Serie {series}",
+    "series2": "Serie",
+    "part": "Parte {no} · {title}",
+    "previousPart": "Parte anterior",
+    "nextPart": "Parte siguiente",
+    "theNextPartIs": "La siguiente parte está en preparación",
+    "onThisPostOnly": "En esta publicación solo pueden comentar: {v}.",
+    "minRead": "· {readMinutes} min de lectura",
+    "archive": "· Archivo",
+    "thisPostWasFirst": "Esta publicación se publicó por primera vez en {a}.",
+    "moreInThisCategory": "Más en esta categoría",
+    "previousPost": "Publicación anterior",
+    "nextPost": "Publicación siguiente",
+    "gated": "Solo pueden leer esta publicación: {level}."
+  },
+  "listPage": {
+    "post": {
+      "one": "{n} publicación",
+      "other": "{n} publicaciones"
+    },
+    "thisCategoryIsArchived": "Esta categoría está archivada. Se archivó en {v} y no aparece en las publicaciones recientes.",
+    "posts": "{v}{v2}{n} publicaciones",
+    "fromLoginServicesWe": "De los servicios de inicio de sesión solo recibimos el ID de tu cuenta y tu correo electrónico, y los usamos únicamente para identificar a los miembros y evitar abusos.",
+    "weDontStorePasswords": "No guardamos contraseñas.",
+    "explore": "Explorar",
+    "categories": "Categorías",
+    "joinWith": "Cualquiera puede leer sin iniciar sesión. Para comentar y usar los foros, regístrate con una llave de acceso o tu cuenta de {names}.",
+    "join": "Cualquiera puede leer sin iniciar sesión. Para comentar y usar los foros, regístrate con una llave de acceso."
+  },
+  "postList": {
+    "view": "Vista",
+    "photos": "Fotos",
+    "noPostsYet": "Aún no hay publicaciones.",
+    "gallery": "Galería",
+    "list": "Lista",
+    "photos2": "{photoCount} fotos",
+    "minRead": "{minutes} min de lectura"
+  },
+  "home": {
+    "latestBlogPosts": "Últimas entradas del blog",
+    "more": "Más",
+    "part": "{series}, parte {v}",
+    "popular": "Populares",
+    "likes": "{name} · {likes} me gusta",
+    "questionsWaitingForAnswers": "Preguntas sin respuesta",
+    "qABoard": "Foro de preguntas",
+    "partsLatestPart": "{n} partes · última parte {no}: {title}",
+    "about": "Acerca de",
+    "areaLatest": "Lo último en {area}",
+    "block": {
+      "posts": "Últimas entradas del blog",
+      "board": "Últimas publicaciones de los foros",
+      "area": "Lo último de una sección",
+      "notice": "Avisos",
+      "popular": "Populares",
+      "qna": "Preguntas sin respuesta",
+      "series": "Series",
+      "about": "Acerca del sitio"
+    }
+  },
+  "level": {
+    "all": "Todos",
+    "new": "Miembros nuevos o superior",
+    "member": "Miembros o superior",
+    "staff": "Moderadores o superior",
+    "admin": "Solo administradores",
+    "off": "Desactivado",
+    "on": "Activado"
+  },
+  "search": {
+    "text": "{name} #{no}",
+    "searchesBlogPostsIncluding": "Busca en las entradas del blog (incluido el texto), las páginas y los títulos de las publicaciones de los foros. No incluye publicaciones privadas ni sin publicar.",
+    "wordsToFind": "Palabras a buscar",
+    "tryFewerWordsOr": "{q}»: sin resultados. Prueba con menos palabras u otra forma de decirlo.",
+    "blogPosts": "Entradas del blog",
+    "boardPosts": "Publicaciones de los foros"
+  },
+  "archive": {
+    "noPosts": "Sin publicaciones",
+    "olderFinishedProjectsAnd": "Aquí se guardan proyectos terminados y colecciones de fotos más antiguas. Estas publicaciones no aparecen entre las recientes.",
+    "posts": "{period} · {n} publicaciones",
+    "noArchivedCategoriesYet": "Aún no hay categorías archivadas."
+  },
+  "noticeId": {},
+  "messages": {
+    "privateOneToOne": "Mensajes privados entre miembros. Los moderadores tampoco los leen. Envía uno con «Mensaje» junto al nombre de quien comentó o escribió. Puedes desactivar los mensajes en {link}.",
+    "noMessagesYet": "Aún no hay mensajes.",
+    "messageFrom": "Mensaje de {nick}"
+  },
+  "messagesNick": {},
+  "dmThread": {
+    "couldntLoadTheMessages": "No se pudieron cargar los mensajes.",
+    "backToMessages": "Volver a los mensajes",
+    "loading": "Cargando…",
+    "read": "· leído {readAt}",
+    "unread": "· sin leer",
+    "sendTheFirstMessage": "Envía el primer mensaje.",
+    "doesntAcceptMessages": "{name} no acepta mensajes.",
+    "writeAMessageTo": "Escribe un mensaje a {name}",
+    "message": "Mensaje",
+    "send": "Enviar"
+  },
+  "dmPopup": {
+    "couldntLoadYourMessages": "No se pudieron cargar tus mensajes.",
+    "closeMessages": "Cerrar mensajes",
+    "noMessagesYetSend": "Aún no hay mensajes. Envía uno con «Mensaje» junto al nombre de quien comentó o escribió."
+  },
+  "subscribe": {
+    "subscription": "Suscripción",
+    "confirmSubscription": "Confirmar suscripción",
+    "unsubscribe": "Cancelar suscripción",
+    "thisLinkHasExpired": "Este enlace caducó o ya se usó.",
+    "pleaseSubscribeAgainFrom": "Vuelve a suscribirte desde el cuadro que hay debajo de una publicación.",
+    "youreAlreadySubscribedWell": "Ya estás suscrito. Te enviaremos por correo las nuevas publicaciones de {name}."
+  },
+  "rss": {
+    "rssFeeds": "Canales RSS",
+    "wholeBlog": "Todo el blog",
+    "theLatest20Posts": "Las 20 publicaciones más recientes. No incluye las categorías archivadas.",
+    "category": "Categoría · {name}",
+    "includesPostsInSubcategories": "Incluye las publicaciones de las subcategorías.",
+    "board": "Foro · {name}",
+    "privateUnpublishedAndDisappeared": "No incluye publicaciones privadas, sin publicar ni desaparecidas.",
+    "getNewBlogAnd": "Recibe las nuevas entradas del blog y de los foros en un lector RSS. Las páginas (como listas de equipo) no se incluyen en los canales."
+  },
+  "meSaved": {
+    "postsYouSavedOnly": "Publicaciones que guardaste. Solo tú puedes verlas. Puede que una publicación no se abra si se eliminó o se hizo privada."
+  },
+  "categoryId": {
+    "postsInOn": "Publicaciones en «{name2}» de {name}"
+  },
+  "mentionArea": {
+    "memberToMention": "Miembro a mencionar",
+    "searchingMembersSuggestionsAppear": "Buscando miembros · las sugerencias aparecen a partir de cuatro caracteres",
+    "searching": "Buscando",
+    "noMembersFound": "No se encontraron miembros"
+  },
+  "reactions": {
+    "reactToThisPost": "Reacciona a esta publicación",
+    "logInToReact": "{label} {n}, inicia sesión para reaccionar",
+    "logInToReact2": "{label} · inicia sesión para reaccionar"
+  },
+  "homeBlocks": {
+    "noQuestionsWaitingFor": "No hay preguntas sin respuesta."
+  },
+  "savedList": {
+    "noSavedPostsYet": "Aún no has guardado publicaciones. Pulsa «Guardar» debajo de una publicación para reunirla aquí.",
+    "removed": "Se quitó «{title}»."
+  },
+  "useChrome": {
+    "copiedTheCode": "Código copiado.",
+    "couldntCopyPleaseSelect": "No se pudo copiar. Selecciona el código manualmente.",
+    "viewPhotoLarger": "Ver foto más grande"
+  },
+  "copyFeed": {
+    "copied": "Copiado",
+    "pleaseSelectTheAddress": "Selecciona la dirección manualmente",
+    "copyAddress": "Copiar dirección"
+  },
+  "chrome": {
+    "all": "{label}: todo",
+    "navWithin": "Navegar dentro de {name}"
+  },
+  "dmToggle": {
+    "youWontReceiveMessages": "Ahora no recibirás mensajes (los de los moderadores seguirán llegando).",
+    "youllReceiveMessagesAgain": "Volverás a recibir mensajes.",
+    "couldntSave": "No se pudo guardar.",
+    "dontReceiveMessages": "No recibir mensajes"
+  },
+  "boardIdWrite": {
+    "cantPostOnThis": "{tp} no puede publicar en este foro. Solo puede publicar {tp2} o superior.",
+    "andAboveCanPost": "o superior puede publicar.",
+    "locationDataIsRemoved": "Los datos de ubicación se eliminan automáticamente de las fotos que subes.",
+    "blocked": "No puedes publicar mientras tu cuenta esté suspendida.",
+    "otp": "Venció el plazo para configurar el OTP, así que no puedes escribir nuevas publicaciones. Configura el OTP en Mi cuenta para volver a escribir de inmediato."
+  },
+  "boardIdNoEdit": {
+    "editPost": "Editar publicación",
+    "text": "{name} #{no}"
+  },
+  "shareButton": {
+    "copiedTheAddress": "Dirección copiada.",
+    "share": "Compartir"
+  },
+  "ads": {
+    "ad": "Anuncio"
+  },
+  "latest": {},
+  "path": {},
+  "apiBoardsPosts": {
+    "couldntFindTheBoard": "No se encontró el foro.",
+    "youCantPost": "No puedes publicar.",
+    "use180Characters": "El título debe tener entre 1 y 80 caracteres.",
+    "contentCanBeUp": "El contenido puede tener hasta 20.000 caracteres.",
+    "aPollNeedsAt": "Una encuesta necesita al menos dos opciones, y el cierre debe estar entre 10 minutos y 1 año a partir de ahora.",
+    "chooseAPublishTime": "Elige una hora de publicación posterior a ahora.",
+    "theDisappearTimeMust": "La hora de desaparición debe ser al menos 1 hora después de la hora de publicación.",
+    "youCanPostOnce": "Puedes publicar una vez por minuto.",
+    "thisBoardRequiresAt": "Este foro requiere al menos una foto.",
+    "couldntFindThePost": "No se encontró la publicación.",
+    "youCanOnlyEdit": "Solo puedes editar tus propias publicaciones.",
+    "disappearedPostsCantBe": "Las publicaciones desaparecidas no se pueden editar.",
+    "youCantChangeThe": "No puedes cambiar el título de una publicación programada o con caducidad.",
+    "contentMustBe1": "El contenido debe tener entre 1 y 20.000 caracteres.",
+    "youDontHavePermission": "No tienes permiso para eliminarla.",
+    "whyLogin": "Inicia sesión para publicar.",
+    "whyGrade": "Tu nivel no permite publicar en este foro."
+  },
+  "apiComments": {
+    "logInToPost": "Inicia sesión para publicar.",
+    "youCantCommentWhile": "No puedes comentar mientras tu cuenta esté suspendida.",
+    "commentsCanBeUp": "Los comentarios pueden tener hasta {MAX} caracteres.",
+    "pleaseSlowDownYou": "Ve más despacio. Podrás volver a comentar en 10 segundos.",
+    "couldntFindTheComment": "No se encontró el comentario al que quieres responder.",
+    "member": "Miembro",
+    "couldntFindTheComment2": "No se encontró el comentario.",
+    "youCanOnlyEdit": "Solo puedes editar tus propios comentarios.",
+    "postNotFound": "No se encontró una publicación en la que puedas comentar."
+  },
+  "apiMessages": {
+    "couldntFindTheRecipient": "No se encontró al destinatario.",
+    "youCantSendA": "No puedes enviarte un mensaje a ti mismo.",
+    "youCantSendMessages": "No puedes enviar mensajes mientras tu cuenta esté suspendida.",
+    "yourOtpSetupDeadline": "Venció el plazo para configurar el OTP, así que ahora no puedes enviar mensajes.",
+    "messagesCanBeUp": "Los mensajes pueden tener hasta {DM_MAX} caracteres.",
+    "youCantSendMessages2": "No puedes enviar mensajes a miembros IA.",
+    "thisMemberDoesntAccept": "Este miembro no acepta mensajes.",
+    "youCanSendUp": "Puedes enviar hasta 30 mensajes por hora."
+  },
+  "apiBoardsPoll": {
+    "logInToVote": "Inicia sesión para votar.",
+    "youCantVoteRight": "Ahora no puedes votar.",
+    "couldntFindThePoll": "No se encontró la encuesta.",
+    "yourGradeCantVote": "Tu nivel no permite votar en este foro.",
+    "thisPollHasClosed": "Esta encuesta está cerrada.",
+    "chooseAnOption": "Elige una opción.",
+    "youCanChooseOnly": "Solo puedes elegir una.",
+    "youAlreadyVoted": "Ya votaste."
+  },
+  "apiBoardsSolve": {
+    "thisIsntAQ": "Este no es un foro de preguntas.",
+    "onlyThePersonWho": "Solo quien preguntó puede aceptar una respuesta.",
+    "youCantAcceptThe": "No puedes aceptar un comentario de quien preguntó.",
+    "youCantAcceptA": "No puedes aceptar un comentario de un miembro IA."
+  },
+  "apiMeSaved": {
+    "logInToUse": "Inicia sesión para usar la lista de lectura.",
+    "thisPostCantBe": "Esta publicación no se puede añadir a la lista de lectura.",
+    "theReadingListHolds": "La lista de lectura admite hasta {MAX_SAVED} elementos. Quita las publicaciones que ya leíste.",
+    "blog": "Blog"
+  },
+  "apiReports": {
+    "logInToReport": "Inicia sesión para denunciar.",
+    "youCantReportYour": "No puedes denunciar tu propio comentario.",
+    "youCantReportYour2": "No puedes denunciar tu propia publicación.",
+    "unknownReportTarget": "Objeto de denuncia desconocido."
+  },
+  "apiSubscribe": {
+    "theConfirmationLinkHas": "El enlace de confirmación caducó. Vuelve a suscribirte.",
+    "emailSubscriptionsArentOpen": "Las suscripciones por correo no están abiertas ahora.",
+    "pleaseCheckTheEmail": "Revisa la dirección de correo.",
+    "pleaseAgreeToThe": "Acepta la recogida y el uso de tu dirección de correo.",
+    "pleaseTryAgainShortly": "Inténtalo de nuevo en un momento. Se acaba de enviar un correo de confirmación.",
+    "couldntSendTheConfirmation": "No se pudo enviar el correo de confirmación. Inténtalo de nuevo en un momento."
+  },
+  "apiReactions": {
+    "logInToReact": "Inicia sesión para reaccionar.",
+    "youCantReactWhile": "No puedes reaccionar mientras tu cuenta esté suspendida.",
+    "chooseAReaction": "Elige una reacción."
+  },
+  "apiBoardsLike": {
+    "logInToLike": "Inicia sesión para dar me gusta.",
+    "thisPostCantBe": "No se puede dar me gusta a esta publicación.",
+    "youCantLikeYour": "No puedes dar me gusta a tu propia publicación."
+  },
+  "apiPush": {
+    "theNotificationSubscriptionIs": "La suscripción a notificaciones no es válida."
+  },
+  "boardIdRssxml": {
+    "noSuchBoard": "No existe ese foro.",
+    "thisBoardIsFor": "Este foro es solo para miembros.",
+    "postsBy": "Publicaciones de {v}"
+  },
+  "categoryIdRssxml": {
+    "noSuchCategory": "No existe esa categoría."
+  },
+  "apiAi": {
+    "couldntFindTheJob": "No se encontró la tarea.",
+    "siteSharedKey": "(clave compartida del sitio)",
+    "chooseAService": "Elige un servicio.",
+    "theModelNameIsnt": "El nombre del modelo no es válido.",
+    "theApiKeyFormat": "El formato de la clave de API no es válido.",
+    "enterTheApiKey": "Introduce la clave de API.",
+    "yourOtpSetupDeadline": "Venció el plazo para configurar el OTP, así que ahora no puedes escribir.",
+    "aiIsntAvailableOn": "La IA no está disponible en esta pantalla.",
+    "aiWritingIsntAvailable": "La escritura con IA no está disponible en este foro.",
+    "noAiConnectionAdd": "No hay conexión con IA. Añade una clave de API en Mi cuenta > Conexión con IA.",
+    "describeWhatToWrite": "Describe qué quieres escribir.",
+    "theContentIsEmpty": "El contenido está vacío.",
+    "youCantCommentRight": "Ahora no puedes comentar.",
+    "commentAiIsntAvailable": "La IA para comentarios no está disponible aquí.",
+    "describeWhatCommentTo": "Describe qué comentario quieres escribir."
+  },
+  "mod": {
+    "banned": "Contiene una palabra que no está permitida en este sitio. Edítalo e inténtalo de nuevo.",
+    "noLinks": "Los miembros nuevos no pueden incluir enlaces. Podrás hacerlo cuando seas Miembro.",
+    "maxLinks": {
+      "one": "Los miembros nuevos pueden incluir hasta {n} enlace.",
+      "other": "Los miembros nuevos pueden incluir hasta {n} enlaces."
+    },
+    "dup": "Acabas de publicar el mismo contenido. Inténtalo de nuevo en un momento."
+  },
+  "boards": {},
+  "markdown": {
+    "code": "Código"
+  },
+  "aiClient": {
+    "couldntHandItTo": "No se pudo enviar a la IA.",
+    "itsTakingTooLong": "Está tardando demasiado. Inténtalo de nuevo en un momento.",
+    "couldntGetTheAi": "No se pudo obtener el resultado de la IA."
+  },
+  "ai": {
+    "aiCanBeUsed": "La IA se puede usar hasta {PER_HOUR} veces por hora. Inténtalo de nuevo en un momento."
+  },
+  "work": {
+    "untitledWork": "Obra sin título"
+  },
+  "backup": {
+    "invalidFile": "Archivo no válido.",
+    "thisIsntAJson": "No es un archivo JSON.",
+    "thisIsntABackup": "No es un archivo de copia de seguridad de este sitio.",
+    "savingWasThrottledAnd": "El guardado se limitó y no pudo terminar. Inténtalo de nuevo en un momento (los elementos ya restaurados pueden quedarse como están)."
+  },
+  "migrations": {
+    "step": "Paso {v}: {message}"
+  },
+  "deploy": {
+    "theDeployHelperFailed": "Falló el asistente de despliegue. Inténtalo de nuevo en un momento.",
+    "starting": "Iniciando"
+  },
+  "broadcast": {
+    "aNewPostIs": "Hay una nueva publicación."
+  },
+  "ogPostsSlug": {
+    "noSuchPost": "No existe esa publicación."
+  },
+  "skinAssetsPath": {
+    "noSuchFile": "No existe ese archivo."
+  },
+  "reaction": {
+    "like": "Me gusta",
+    "love": "Me encanta",
+    "wow": "Asombro",
+    "think": "Mmm",
+    "thanks": "Gracias"
+  },
+  "md": {
+    "zoom": "Ver {cap} más grande",
+    "youtube": "Vídeo de YouTube",
+    "copy": "Copiar",
+    "terminal": "Terminal"
+  },
+  "sw": {
+    "newNotif": "Nueva notificación"
+  },
+  "importer": {
+    "theAddressFormatIsnt": "El formato de la dirección no es válido.",
+    "onlyHttpSAddresses": "Solo se pueden importar direcciones http(s).",
+    "thisAddressCantBe": "Esta dirección no se puede importar.",
+    "couldntFindTheAddress": "No se encontró la dirección.",
+    "couldntReadThePage": "No se pudo leer la página ({status}).",
+    "itsTooLargeTo": "Es demasiado grande para importarla.",
+    "theAddressRedirectsToo": "La dirección redirige demasiadas veces.",
+    "itIsntAWeb": "No es una página web (HTML), así que no se puede importar.",
+    "couldntFindTheMain": "No se encontró el texto principal. Las páginas que requieren iniciar sesión no se pueden importar.",
+    "importedPost": "Publicación importada"
+  },
+  "tskin": {
+    "couldntFindTheUploaded": "No se encontró el archivo subido.",
+    "couldntOpenTheZip": "No se pudo abrir el archivo zip.",
+    "skinJsonIsMissing": "Falta skin.json.",
+    "itIsntValidJson": "No es un JSON válido.",
+    "theIdMustBe": "El id debe tener entre 2 y 32 letras minúsculas, números o guiones.",
+    "nameTheSkinName": "name (el nombre de la plantilla) es obligatorio.",
+    "thisSkinNeedsWiphcore": "Esta plantilla necesita WIPHCore {core} o posterior (versión actual: {version}).",
+    "theSharedFrameLayout": "El marco compartido (layout.liquid) es obligatorio.",
+    "theFileNameIsnt": "El nombre del archivo no es válido.",
+    "templatesCanBeUp": "Las plantillas pueden ocupar hasta 200 KB.",
+    "unknownScreenUseOne": "Pantalla desconocida. Usa una de {v} o ponla en snippets/.",
+    "styleCssCanBe": "style.css puede ocupar hasta 300 KB.",
+    "imagesAndFontsCan": "Las imágenes y fuentes pueden ocupar hasta 2 MB por archivo.",
+    "theSvgContainsScripts": "El SVG contiene scripts, eventos o direcciones externas.",
+    "thisFileIsntAllowed": "Este archivo no está permitido (solo plantillas, style.css, assets/ y preview).",
+    "upToFiles": "Hasta {files} archivos.",
+    "aSkinCanBe": "Una plantilla puede ocupar hasta 6 MB en total.",
+    "syntaxError": "Error de sintaxis: {v}"
+  },
+  "setup": {
+    "chooseHowYoullRun": "Elige cómo vas a gestionar el sitio.",
+    "theAddressMustBe": "La dirección \"{id}\" debe tener entre 2 y 64 caracteres: letras minúsculas, números y guiones.",
+    "use130Characters": "El nombre debe tener entre 1 y 30 caracteres.",
+    "theAddressesOverlap": "Las direcciones se solapan."
+  },
+  "people": {
+    "unknown": "Desconocido",
+    "boardPostReport": "(denuncia de publicación del foro)"
+  },
+  "skinBan": {
+    "script": "No se permiten etiquetas <script>. Añade comportamiento con atributos data-wip.",
+    "tag": "No se permiten etiquetas <{tag}>.",
+    "on": "No se permiten atributos on… (onclick, etc.). Añade comportamiento con atributos data-wip.",
+    "js": "No se permiten direcciones javascript:.",
+    "attr": "Este atributo no está permitido",
+    "include": "Usa {% render \"snippets/name\" %} en lugar de {% include %} o {% layout %}.",
+    "css": {
+      "import": "No se permite @import. Mantén todo el CSS en style.css.",
+      "exec": "No se permite CSS ejecutable (expression, behavior, etc.).",
+      "style": "No se permite </style>."
+    },
+    "external": "No se permiten direcciones externas: url({url}). Pon las imágenes y fuentes en la carpeta assets/.",
+    "assetsOnly": "Solo se pueden usar imágenes y fuentes dentro de assets/: {url}"
+  }
+}

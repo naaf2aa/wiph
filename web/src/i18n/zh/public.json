@@ -1,0 +1,964 @@
+{
+  "otpBanner": {
+    "setup": "立即设置",
+    "grace": {
+      "title": "请设置两步验证（OTP）。",
+      "body": "还剩 {n} 天。过期后将无法发布新帖和评论，你发布的帖子也会对他人隐藏。"
+    },
+    "overdue": {
+      "title": "OTP 设置期限已过。",
+      "body": "现在无法发布新帖和评论，你发布的帖子也已对他人隐藏。设置完成后会立即恢复显示。"
+    },
+    "required": {
+      "title": "管理员和版主必须设置 OTP。",
+      "body": "设置之前无法使用管理功能。"
+    }
+  },
+  "shell": {
+    "skip": "跳到正文",
+    "home": "{name} 首页",
+    "searchPlaceholder": "输入关键词后按 Enter",
+    "searchLabel": "搜索关键词",
+    "searchClose": "关闭搜索",
+    "mainNav": "主菜单",
+    "search": "搜索",
+    "mode": {
+      "auto": "自动（跟随设备）",
+      "light": "浅色",
+      "dark": "深色"
+    },
+    "modeSwitch": "显示模式：{now}。点击切换为{next}",
+    "modeNow": "显示模式：{now}",
+    "dms": "私信",
+    "dmsUnread": "私信，{n} 条未读",
+    "noti": "通知",
+    "notiUnread": "通知，{n} 条未读",
+    "admin": "管理",
+    "me": "我的账号：{nick}",
+    "login": "登录",
+    "menuOpen": "打开菜单",
+    "menu": "菜单",
+    "menuClose": "关闭菜单",
+    "allNav": "全部菜单",
+    "privacy": "隐私政策",
+    "searchGo": "搜索"
+  },
+  "nav": {
+    "latest": "最新",
+    "archive": "归档",
+    "boards": "版块"
+  },
+  "time": {
+    "justNow": "刚刚",
+    "minutesAgo": "{n} 分钟前",
+    "hoursAgo": "{n} 小时前",
+    "daysAgo": "{n} 天前"
+  },
+  "notif": {
+    "title": "通知",
+    "lead": "你的帖子收到的评论、你的评论收到的回复，以及提到你的评论，都会通知你。超过 90 天的通知会被删除。",
+    "dmsUnread": "私信 · {n} 条未读",
+    "empty": "还没有通知。",
+    "what": {
+      "comment": "{from} 评论了你的帖子",
+      "reply": "{from} 回复了你的评论",
+      "mention": "{from} 在评论中提到了你"
+    }
+  },
+  "grade": {
+    "admin": "管理员",
+    "staff": "版主",
+    "member": "正式会员",
+    "new": "新成员"
+  },
+  "auth": {
+    "badResponse": "无法读取服务器响应，请稍后再试。",
+    "checking": "正在确认…",
+    "logout": "退出登录",
+    "nick": {
+      "label": "昵称",
+      "rule": "2–12 个字符：汉字、字母、数字、下划线（_）",
+      "length": "请使用 2–12 个字符。",
+      "chars": "只能使用汉字、字母、数字和下划线（_）。",
+      "example": "例如：焊接小熊",
+      "checkOnSubmit": "提交时会检查昵称是否已被占用。",
+      "preview": "在评论中会这样显示。",
+      "agree": "我同意社区规则和{privacy}（必选）",
+      "finish": "完成注册"
+    },
+    "recovery": {
+      "title": "恢复码",
+      "lead": "手机丢失时，可以用恢复码代替 6 位验证码。每个恢复码只能用一次。恢复码只显示这一次，请妥善保存。",
+      "copy": "复制恢复码",
+      "copied": "已复制恢复码。",
+      "copyFail": "复制失败，请手动记下恢复码。",
+      "saved": "我已将恢复码保存在安全的地方"
+    },
+    "otp": {
+      "finish": "完成设置",
+      "needAppCode": "请输入应用中显示的 6 位数字。",
+      "needCode": "请输入 6 位数字。",
+      "codeLabel": "6 位验证码",
+      "confirm": "确认",
+      "withRecovery": "用恢复码登录",
+      "useApp": "改用验证器应用中的数字登录",
+      "noPhone": "手机不在身边，用恢复码登录"
+    },
+    "rename": {
+      "hint": "每 30 天可以修改一次。以前帖子上的名字也会一起更改。",
+      "same": "和当前昵称相同。",
+      "done": "昵称已改为 {nick}。",
+      "label": "新昵称",
+      "submit": "修改"
+    },
+    "withdraw": {
+      "open": "注销账号",
+      "confirm": "请准确输入你的昵称 {nick} 以确认",
+      "submit": "确认注销"
+    }
+  },
+  "common": {
+    "cancel": "取消",
+    "save": "保存",
+    "close": "关闭"
+  },
+  "passkey": {
+    "failed": "无法处理该请求。",
+    "thisDevice": "此设备",
+    "continue": "继续",
+    "recoveryLead": "如果丢失了存有通行密钥的设备，或网站地址发生变化，可以用昵称和恢复码登录，再创建新的通行密钥。每个恢复码只能用一次。恢复码只显示这一次，请妥善保存。",
+    "loginFail": "登录失败。",
+    "login": "使用通行密钥登录",
+    "join": "使用通行密钥注册",
+    "recover": "使用恢复码登录",
+    "enter": "进入",
+    "startSetup": "开始设置网站",
+    "joinFail": "注册失败。",
+    "setupCode": "安装码",
+    "setupCodeWhere": "可在 AWS 控制台的堆栈输出（Outputs）中找到",
+    "setupCodeHint": "第一个用此安装码注册的人会成为管理员。用过一次后即失效。",
+    "nickOnly": "帖子和评论中只显示你的昵称。",
+    "unsupported": "此浏览器不支持通行密钥。请使用最新版 Safari、Chrome、Edge 或 Firefox 打开。",
+    "creating": "正在创建通行密钥…",
+    "createJoin": "创建通行密钥并注册",
+    "about": "用此设备的指纹、面容或屏幕锁代替密码登录。保存到 iCloud 钥匙串或 Google 密码管理工具后，其他设备上也能使用。",
+    "addFail": "无法添加通行密钥。",
+    "removeConfirm": "要删除这个通行密钥吗？之后将无法再用那台设备登录。",
+    "recoveredPrompt": "你已用恢复码登录。请在此设备上创建新的通行密钥。",
+    "otherHost": "（在其他地址创建）",
+    "created": "{date} 创建",
+    "lastUsed": "{date} 最后使用",
+    "remove": "删除",
+    "none": "还没有通行密钥。创建后即可用此设备的指纹、面容或屏幕锁登录。",
+    "creatingShort": "正在创建…",
+    "createHere": "在此设备上创建通行密钥"
+  },
+  "login": {
+    "joiner": "、",
+    "lead": "{name} 使用通行密钥注册和登录，无需另设密码。",
+    "leadWith": "可以用通行密钥或 {names} 账号注册并登录 {name}，无需另设密码。",
+    "continueWith": "使用 {provider} 继续",
+    "passkeyAbout": "通行密钥让你用此设备的指纹、面容或屏幕锁登录。网站只保存公钥。",
+    "providerAbout": "首次用其他服务登录时，会进入设置昵称的页面。我们只从该服务获取账号唯一编号和邮箱地址（如有提供），不获取姓名和头像。",
+    "more": "详情请见{privacy}。"
+  },
+  "join": {
+    "title": "注册",
+    "setupTitle": "创建管理员",
+    "setupLead": "{name} 已安装完成。输入安装码和昵称，并在此设备上创建通行密钥，即可生成管理员账号。",
+    "lead": "使用通行密钥注册 {name}，无需另设密码。",
+    "already": "已有账号？请{login}。"
+  },
+  "provider": {
+    "google": "Google",
+    "kakao": "Kakao",
+    "naver": "Naver"
+  },
+  "err": {
+    "badRequest": "请求无效。",
+    "needStaff": "需要管理员登录并通过 OTP 验证。",
+    "adminOnly": "只有管理员可以执行此操作。",
+    "needLogin": "请先登录。",
+    "loginAgain": "请重新登录。",
+    "noUser": "找不到该会员。",
+    "alreadyIn": "你已经登录了。",
+    "mustAgree": "请同意社区规则和隐私政策。",
+    "unknownAction": "未知请求。",
+    "blockedForever": "此账号已被永久停用。",
+    "blockedTemp": "此账号已被暂时停用。",
+    "blockedTempRetry": "此账号已被暂时停用。请在停用结束后重新登录。",
+    "blocked": "此账号已被停用。",
+    "setupCodeBad": "安装码不正确或已被使用。",
+    "setupCodeUsed": "安装码已被使用，请从头开始。",
+    "lastPasskey": "不能删除最后一个通行密钥。请先添加新的通行密钥。",
+    "passkeyNotFound": "找不到该通行密钥。",
+    "registerExpired": "注册超时，请重试。",
+    "loginExpired": "登录超时，请重试。",
+    "passkeyVerify": "无法验证通行密钥。",
+    "passkeyOtherSite": "这不是为本网站注册的通行密钥。如果更换过域名，请用恢复码登录后重新注册。",
+    "goneUser": "该会员已注销或不存在。",
+    "recoveryBad": "昵称或恢复码不正确。",
+    "locked15": "错误次数过多，已锁定 15 分钟。",
+    "loginCancelled": "已取消 {provider} 登录。",
+    "loginMismatch": "登录请求不匹配，请重试。",
+    "loginFail": "登录失败。",
+    "loginStartFail": "无法开始登录。",
+    "transferExpired": "转移凭证已过期，请用恢复码登录。",
+    "otpLocked": "错误次数过多，已锁定 10 分钟。请稍后再试。",
+    "otpLockedShort": "错误次数过多，已锁定 10 分钟。",
+    "otpWrongLeft": "数字不正确。还可以尝试 {n} 次。",
+    "otpNeedCode": "请输入应用中显示的 6 位数字。",
+    "otpWrongSetup": "数字不正确。请输入应用中新显示的数字，并确认手机时间已设为自动。",
+    "nickOnce30": "昵称每 30 天只能修改一次。",
+    "nickTaken": "该昵称已被占用。",
+    "nickRuleAdmin": "2–12 个字符，只能使用汉字、字母、数字和下划线。",
+    "nickReserved": "不能使用可能被误认为管理人员的词语。",
+    "adminNoWithdraw": "管理员账号无法注销。",
+    "nickMismatch": "昵称不匹配。",
+    "providerOff": "此登录方式未启用。",
+    "providerDisabled": "此登录方式已关闭。",
+    "noLoginInfo": "未收到登录信息，请重试。",
+    "loginTimeout": "登录超时，请重试。",
+    "googleNoId": "Google 的响应中没有身份信息。",
+    "googleUnverified": "只能使用邮箱已验证的 Google 账号。",
+    "kakaoNoId": "Kakao 的响应中没有身份信息。请在 Kakao 开发者控制台中开启 OpenID Connect。",
+    "naverNoToken": "Naver 的响应中没有访问令牌。",
+    "naverNoUser": "无法获取 Naver 会员信息。",
+    "pickReason": "请选择举报原因。",
+    "commentLevel": "这里只有{level}可以评论。",
+    "otpComment": "OTP 设置期限已过。在“我的账号”中设置 OTP 后即可重新评论。"
+  },
+  "otpSetup": {
+    "title": "安全设置（OTP）",
+    "already": "已经设置过了。如果换了手机，请先请管理员重置 OTP，再重新设置。",
+    "toMe": "返回我的账号",
+    "lead": "除了登录账号外，还要再确认一次手机验证器应用中显示的 6 位数字。即使有人进入了你的登录账号，你在本站的帖子和账号也能得到保护。",
+    "required": "{grade}必须设置此项。设置之前无法使用管理功能。",
+    "overdue": "期限已过。现在设置即可恢复发帖和评论，被隐藏的帖子也会立即显示。",
+    "until": "请在 {date} 前完成设置。过期后将无法发布新帖和评论，你发布的帖子也会对他人隐藏。",
+    "step1": "安装验证器应用",
+    "step1Hint": "Google Authenticator、Microsoft Authenticator、1Password 等能生成 6 位数字的应用都可以。",
+    "step2": "扫描二维码",
+    "qrLabel": "用于添加到验证器应用的二维码",
+    "keyHint": "无法扫描二维码时，可以在应用中手动输入此密钥。",
+    "step3": "输入应用中显示的 6 位数字",
+    "later": "以后再说"
+  },
+  "otpVerify": {
+    "title": "两步验证",
+    "lead": "{nick}，请输入验证器应用中显示的 6 位数字。",
+    "lost": "如果恢复码也全部丢失，请联系管理员重置 OTP。"
+  },
+  "welcome": {
+    "title": "设置昵称",
+    "lead": "帖子和评论中只显示你的昵称。之后每 30 天可以修改一次。"
+  },
+  "me": {
+    "title": "我的账号",
+    "renameFrom": "{date} 起可以再次修改。",
+    "otp": {
+      "title": "安全（OTP）",
+      "on": "已设置",
+      "required": "必需 · 尚未设置",
+      "left": "还剩 {n} 天",
+      "overdue": "已过期"
+    },
+    "usedRecovery": "你使用了一个恢复码。如果手机丢失，请先请管理员重置 OTP，再重新设置。",
+    "joined": "{date} 加入",
+    "emailPrivate": "邮箱只有你自己能看到",
+    "dm": {
+      "title": "私信",
+      "hint": "会员之间一对一收发的私信。",
+      "open": "打开私信"
+    },
+    "saved": {
+      "title": "阅读列表",
+      "hint": "你保存下来稍后阅读的帖子。点击帖子下方的“保存”即可加入。",
+      "open": "打开阅读列表"
+    },
+    "pushHint": "站内通知（铃铛图标）会一直保留。下面是直接推送到此设备和此浏览器的通知。",
+    "passkeys": "通行密钥",
+    "rename": "修改昵称",
+    "ai": {
+      "title": "AI 连接",
+      "shared": "现在使用的是网站共用密钥（{provider}）。添加你自己的密钥后会优先使用。"
+    },
+    "withdraw": {
+      "title": "注销账号",
+      "p1": "昵称和邮箱会立即隐藏，30 天后彻底删除。",
+      "p2": "你发布的帖子和评论不会被删除，作者会显示为“已注销会员”。想删除的帖子请在注销前自行删除。"
+    }
+  },
+  "saveButton": {
+    "logInToAdd": "登录后可加入阅读列表",
+    "save": "保存",
+    "addedToYourReading": "已加入阅读列表。",
+    "removedFromYourReading": "已从阅读列表移除。",
+    "saved": "已保存",
+    "viewList": "查看列表"
+  },
+  "notFound": {
+    "pageNotFound": "找不到页面",
+    "theAddressMayHave": "地址可能已更改，或帖子已被删除。",
+    "goToLatestPosts": "查看最新帖子"
+  },
+  "comments": {
+    "labelShown": "显示的标签",
+    "aiLabel": "AI 标签",
+    "undoAiInsert": "撤销 AI 插入",
+    "getAiHelp": "AI 帮写",
+    "comments": "评论",
+    "comment": "{n} 条评论",
+    "acceptedAnswer": "已采纳的回答",
+    "thisCommentWasDeleted": "此评论已删除。",
+    "writtenByAnAi": "由管理员创建的 AI 成员撰写的评论",
+    "aiMember": "AI 成员",
+    "edited": " · 已编辑",
+    "reply": "回复",
+    "edit": "编辑",
+    "delete": "删除",
+    "report": "举报",
+    "unacceptedTheAnswer": "已取消采纳。",
+    "unaccept": "取消采纳",
+    "acceptedThisAnswerThe": "已采纳此回答。列表中会显示“已解决”。",
+    "accept": "采纳",
+    "editComment": "编辑评论",
+    "commentUpdated": "评论已修改。",
+    "confirmCommentDeletion": "确认删除评论",
+    "deleteThisComment": "要删除这条评论吗？",
+    "commentDeleted": "评论已删除。",
+    "reportedAsModeratorsWill": "已以“{reason}”为由举报。版主会进行审核。",
+    "reportComment": "举报评论",
+    "reason": "举报原因",
+    "detailsOptional": "详细说明（选填）",
+    "details": "详细说明",
+    "onlyModeratorsCanSee": "只有版主能看到举报人是谁。",
+    "report2": "举报",
+    "pleaseWriteYourReply": "请输入回复内容。",
+    "replyPosted": "回复已发布。",
+    "writeAReply": "写回复",
+    "leaveAReplyUse": "写下你的回复。可以用 @昵称 提到其他会员。",
+    "posting": "正在发布…",
+    "postReply": "发布回复",
+    "noCommentsYetBe": "还没有评论，来写第一条吧。",
+    "yourOtpSetupDeadline": "OTP 设置期限已过，暂时无法评论。设置 OTP 后即可立即恢复。",
+    "setUpOtp": "设置 OTP",
+    "pleaseWriteYourComment": "请输入评论内容。",
+    "commentPosted": "评论已发布。",
+    "writeAComment": "写评论",
+    "leaveACommentUse": "{me}，写下你的评论吧。可以用 @昵称 提到其他会员。",
+    "postComment": "发布评论",
+    "logInToComment": "登录后才能评论。",
+    "formerAiMember": "已注销的 AI 成员",
+    "formerMember": "已注销会员"
+  },
+  "follow": {
+    "couldntTurnOnNotifications": "无法开启通知。",
+    "getNewPostAlerts": "接收新帖提醒",
+    "couldntReadTheServer": "无法读取服务器响应。",
+    "weSentAConfirmation": "已向 {email} 发送确认邮件。点击邮件中的“确认订阅”即可完成。如果没收到，请查看垃圾邮件文件夹。",
+    "followNewPostsFrom": "关注 {siteName} 的新帖",
+    "collapse": "收起",
+    "thisDeviceGetsNew": "此设备正在接收新帖提醒。",
+    "turnOff": "关闭",
+    "turnOnBrowserNotifications": "开启浏览器通知",
+    "emailAddress": "邮箱地址",
+    "sending": "正在发送…",
+    "getByEmail": "通过邮件接收",
+    "iAgreeToThe": "我同意为接收新帖提醒而收集我的邮箱地址。可随时通过每封邮件中的“退订”链接停止接收，退订后地址会立即删除。",
+    "newPosts": "新帖",
+    "commentsOnMyPosts": "我的帖子收到的评论、回复，以及提到我的评论",
+    "turnOffAlertsOn": "关闭此设备的通知",
+    "turnOnAlertsOn": "在此设备上开启通知",
+    "youreSubscribedWellEmail": "订阅成功。有新帖时会发邮件通知你。",
+    "unsubscribedAndDeletedYour": "已退订并删除你的邮箱地址。",
+    "couldntCompleteThat": "无法完成操作。",
+    "goToHome": "返回首页",
+    "getNewPostAlerts2": "，要用这个地址接收新帖提醒吗？",
+    "stopNewPostAlerts": "，要停止向这个地址发送新帖提醒吗？",
+    "confirmSubscription": "确认订阅",
+    "unsubscribe": "退订",
+    "pushIosHome": "在 iPhone 上，请点击“分享”>“添加到主屏幕”，然后从主屏幕打开网站，即可开启通知。",
+    "pushUnsupported": "此浏览器无法接收通知。",
+    "pushDenied": "浏览器已屏蔽本站通知。请在地址栏旁的网站设置中允许通知。"
+  },
+  "commentAi": {
+    "theAiReturnedAn": "AI 返回了空结果，请重试。",
+    "commentAi": "评论 AI",
+    "noAiConnectionAdd": "还没有 AI 连接。在{link}中添加你自己的 API 密钥即可使用，费用由该密钥所属账号支付。",
+    "myAccountAiConnection": "我的账号 > AI 连接",
+    "readingThePostAnd": "正在阅读帖子和评论…",
+    "suggestOthers": "换一批",
+    "getSuggestions": "获取建议",
+    "readsThePostAnd": "阅读帖子及其评论后，给出三个建议。",
+    "whatToAskThe": "想让 AI 做什么",
+    "howShouldItBe": "要怎么修改？（留空则润色）",
+    "whatCommentShouldIt": "要写什么样的评论？例如：询问地点",
+    "writing": "正在撰写…",
+    "writeWithAi": "用 AI 撰写",
+    "usuallyTakes515": "通常需要 5–15 秒。",
+    "stopWaiting": "停止等待",
+    "commentWrittenByAi": "AI 撰写的评论",
+    "insertIntoCommentBox": "插入评论框",
+    "thePostAndComments": "帖子和评论内容会发送到你的 AI 服务。请把 AI 写的评论改成自己的话再发布。根据插入的篇幅，会加上“AI 辅助”或“AI 撰写”标签。"
+  },
+  "report": {
+    "reason": {
+      "spam": "垃圾信息或广告",
+      "abuse": "辱骂或歧视",
+      "privacy": "泄露个人信息",
+      "copyright": "侵犯版权",
+      "etc": "其他"
+    }
+  },
+  "aiBadge": {
+    "help": "AI 辅助",
+    "write": "AI 撰写"
+  },
+  "boardForm": {
+    "pleaseWriteATitle": "请输入标题。",
+    "pleaseWriteTheContent": "请输入内容。",
+    "addAtLeastTwo": "请至少添加两个投票选项。",
+    "title": "标题",
+    "youCantChangeThe": "这是定时发布或会消失的帖子，无法修改标题。",
+    "content": "内容",
+    "editingMode": "编辑方式",
+    "markdown": "Markdown",
+    "writeAsItWill": "所见即所得。随时可以切换到 Markdown 修改。",
+    "writeInMarkdown": "使用 Markdown 撰写。",
+    "upTo20000": "最多 20,000 字。",
+    "thisIsAPhoto": "这是图片版块，请至少上传一张图片。第一张图片会显示在列表中。",
+    "upTo20mbPer": "每张最大 20MB。",
+    "contentWrittenWithAi": "内容中包含 AI 撰写的部分，因此标题旁会显示标签。只有部分借助 AI 时选“AI 辅助”，AI 写了一半以上时选“AI 撰写”。",
+    "privatePostOnlyYou": "私密帖（只有作者和版主可见）",
+    "publishTime": "发布时间",
+    "publishNow": "立即发布",
+    "schedule": "定时",
+    "publishDateAndTime": "发布日期和时间",
+    "disappearTime": "消失时间",
+    "doesntDisappear": "不消失",
+    "setATime": "设定时间",
+    "disappearDateAndTime": "消失日期和时间",
+    "itMustStayVisible": "发布后至少要显示 1 小时。消失后标题仍会保留，内容保存在服务器上。",
+    "youCantChangeThe2": "定时发布或会消失的帖子，发布后无法修改标题。",
+    "poll": "投票",
+    "addAPollTo": "在此帖中添加投票（发布后无法修改）",
+    "option": "选项 {v}",
+    "removeOption": "移除选项 {v}",
+    "remove": "移除",
+    "addOption": "添加选项",
+    "allowMultipleChoices": "允许多选",
+    "setAClosingTime": "设定截止时间",
+    "pollClosingDateAnd": "投票截止日期和时间",
+    "staysOpenWithNo": "不设截止，一直开放。",
+    "schedule2": "定时发布",
+    "post": "发布",
+    "aiAutoPicked": "已根据插入的 AI 内容篇幅暂时选择“{label}”。"
+  },
+  "boardList": {
+    "pages": "分页",
+    "previousPage": "上一页",
+    "nextPage": "下一页",
+    "siteNotice": "全站公告",
+    "notice": "公告",
+    "hiddenPost": "已隐藏的帖子",
+    "likes": " · {likes} 赞",
+    "no": "编号",
+    "author": "作者",
+    "date": "日期",
+    "views": "浏览",
+    "likes2": "赞",
+    "currentPost": "当前帖子",
+    "hiddenBecauseTheAuthor": "作者尚未完成安全设置（OTP），此帖已隐藏",
+    "privatePost": "私密帖",
+    "solved": "已解决",
+    "blinded": "已屏蔽",
+    "schedExp": "{at} 发布 · {gone} 消失",
+    "sched": "{at} 发布",
+    "expiring": "{at} 消失",
+    "gone": "已消失的帖子"
+  },
+  "postActions": {
+    "confirmPostDeletion": "确认删除帖子",
+    "deleteThisPostIts": "要删除这篇帖子吗？其编号（{no} 号）不会再被使用。",
+    "reportPost": "举报帖子",
+    "couldntLikeThePost": "点赞失败。"
+  },
+  "noticeTools": {
+    "edit": "编辑",
+    "takeDownThisNotice": "要撤下这条公告吗？此操作无法撤销。",
+    "takeDown": "撤下",
+    "saving": "正在保存…",
+    "saveChanges": "保存修改"
+  },
+  "pollBox": {
+    "youCanChooseSeveral": "可以多选",
+    "youCanChooseOne": "只能选一项",
+    "voted": " 人参与",
+    "closed": "已结束",
+    "until": "截止到 {endsLabel}",
+    "myChoice": "· 我的选择",
+    "voting": "正在投票…",
+    "vote": "投票",
+    "toVote": "后即可投票。",
+    "youCanVoteIf": "你的等级如果可以在此版块评论，就能投票。"
+  },
+  "editor": {
+    "loading": "正在加载编辑器…"
+  },
+  "boardIdNo": {
+    "postNotFound": "找不到帖子",
+    "itDisappearsAtAfter": "发布后将于 {fmtMdhm} 消失。",
+    "theTitleIsVisible": "标题现在可见，内容将在发布时间后显示。",
+    "thisPostDisappearedAt": "此帖已于 {fmtMdhm} 消失，只保留了标题。",
+    "loggingInMayLet": "登录后也许可以查看。",
+    "hiddenBecauseTheAuthor": "作者未在期限内完成安全设置（OTP），此帖已隐藏。作者完成设置后会重新显示。",
+    "thisIsAPrivate": "这是私密帖，只有作者和版主可以查看。",
+    "thisPostDisappearsAt": "此帖将于 {fmtMdhm} 消失，之后只保留标题。",
+    "download": "下载",
+    "thisIsAPrivate2": "这是私密帖",
+    "moreThanHalfOf": "此帖一半以上由 AI 撰写",
+    "writtenWithAiHelp": "此帖借助 AI 撰写",
+    "text": "{no} 号",
+    "views": "浏览 {v}",
+    "likes": "赞 {likes}",
+    "comments": "评论 {v}",
+    "list": "列表",
+    "write": "发帖",
+    "onThisBoardOnly": "此版块只有{v}可以评论。",
+    "posts": "{name} 帖子列表",
+    "scheduled": "此帖将于 {at} 发布。",
+    "gated": "此版块只有{level}可以阅读。"
+  },
+  "boardId": {
+    "postingAndAbove": "{desc} 发帖：{tp}及以上。",
+    "upTo5Notices": "最多 5 条公告会置顶在每一页的最上方。每页显示 {PER_PAGE} 篇帖子。",
+    "noPostsMatchTry": "没有与“{q}”匹配的帖子，换个词试试。",
+    "noPostsYetWrite": "还没有帖子，来发第一篇吧。",
+    "clearSearch": "清除搜索",
+    "searchIn": "搜索范围",
+    "search": "在 {name} 中搜索"
+  },
+  "postsSlug": {
+    "membersOnlyPost": "{name} 会员专享帖子",
+    "youCanSeeIt": "等级提升后即可查看。",
+    "pleaseLogIn": "请登录。",
+    "attachments": "附件",
+    "comingSoon": "敬请期待",
+    "series": "连载 {series}",
+    "series2": "连载",
+    "part": "第 {no} 篇 · {title}",
+    "previousPart": "上一篇",
+    "nextPart": "下一篇",
+    "theNextPartIs": "下一篇正在准备中",
+    "onThisPostOnly": "此帖只有{v}可以评论。",
+    "minRead": " · 阅读约 {readMinutes} 分钟",
+    "archive": "· 归档",
+    "thisPostWasFirst": "此帖最初发表于 {a}。",
+    "moreInThisCategory": "同分类的其他帖子",
+    "previousPost": "上一篇帖子",
+    "nextPost": "下一篇帖子",
+    "gated": "此帖只有{level}可以阅读。"
+  },
+  "listPage": {
+    "post": "{n} 篇帖子",
+    "thisCategoryIsArchived": "此分类已归档，归档于 {v}，不会出现在最新帖子列表中。",
+    "posts": "{v}{v2}{n} 篇帖子",
+    "fromLoginServicesWe": "我们从登录服务获取的信息只有账号唯一编号和邮箱地址，仅用于识别会员和防止滥用。",
+    "weDontStorePasswords": "我们不保存密码。",
+    "explore": "浏览",
+    "categories": "分类",
+    "joinWith": "任何人无需登录即可阅读帖子。如需评论和使用版块，请用通行密钥或 {names} 账号注册。",
+    "join": "任何人无需登录即可阅读帖子。如需评论和使用版块，请用通行密钥注册。"
+  },
+  "postList": {
+    "view": "显示方式",
+    "photos": "图片",
+    "noPostsYet": "还没有帖子。",
+    "gallery": "画廊",
+    "list": "列表",
+    "photos2": "{photoCount} 张图片",
+    "minRead": "阅读约 {minutes} 分钟"
+  },
+  "home": {
+    "latestBlogPosts": "博客最新文章",
+    "more": "更多",
+    "part": "{series} 第 {v} 篇",
+    "popular": "热门",
+    "likes": "{name} · 赞 {likes}",
+    "questionsWaitingForAnswers": "等待回答的问题",
+    "qABoard": "问答版块",
+    "partsLatestPart": "共 {n} 篇 · 最新第 {no} 篇 {title}",
+    "about": "关于",
+    "areaLatest": "{area} 最新",
+    "block": {
+      "posts": "博客最新文章",
+      "board": "版块最新帖子",
+      "area": "区域最新",
+      "notice": "公告",
+      "popular": "热门",
+      "qna": "等待回答的问题",
+      "series": "连载",
+      "about": "网站简介"
+    }
+  },
+  "level": {
+    "all": "所有人",
+    "new": "新成员及以上",
+    "member": "正式会员及以上",
+    "staff": "版主及以上",
+    "admin": "仅管理员",
+    "off": "关",
+    "on": "开"
+  },
+  "search": {
+    "text": "{name} {no} 号",
+    "searchesBlogPostsIncluding": "搜索博客文章（含正文）、页面和版块帖子标题。不包括私密帖和未发布的帖子。",
+    "wordsToFind": "搜索关键词",
+    "tryFewerWordsOr": "{q}”没有结果。试试减少关键词或换个说法。",
+    "blogPosts": "博客文章",
+    "boardPosts": "版块帖子"
+  },
+  "archive": {
+    "noPosts": "没有帖子",
+    "olderFinishedProjectsAnd": "这里收藏已结束较久的项目和相册。这里的帖子不会出现在最新帖子列表中。",
+    "posts": "{period} · {n} 篇帖子",
+    "noArchivedCategoriesYet": "还没有归档的分类。"
+  },
+  "noticeId": {},
+  "messages": {
+    "privateOneToOne": "会员之间一对一收发的私信，版主也不会查看内容。可以通过评论者或作者名字旁的“私信”发送。不想接收的话，可以在{link}中关闭。",
+    "noMessagesYet": "还没有私信。",
+    "messageFrom": "来自 {nick} 的私信"
+  },
+  "messagesNick": {},
+  "dmThread": {
+    "couldntLoadTheMessages": "无法加载私信。",
+    "backToMessages": "返回私信",
+    "loading": "正在加载…",
+    "read": "· {readAt} 已读",
+    "unread": "· 未读",
+    "sendTheFirstMessage": "发送第一条私信吧。",
+    "doesntAcceptMessages": "{name} 不接收私信。",
+    "writeAMessageTo": "给 {name} 写私信",
+    "message": "私信内容",
+    "send": "发送"
+  },
+  "dmPopup": {
+    "couldntLoadYourMessages": "无法加载私信。",
+    "closeMessages": "关闭私信",
+    "noMessagesYetSend": "还没有私信。可以通过评论者或作者名字旁的“私信”发送。"
+  },
+  "subscribe": {
+    "subscription": "订阅",
+    "confirmSubscription": "确认订阅",
+    "unsubscribe": "退订",
+    "thisLinkHasExpired": "链接已过期或已被使用。",
+    "pleaseSubscribeAgainFrom": "请在帖子下方的订阅框中重新订阅。",
+    "youreAlreadySubscribedWell": "你已经订阅了。{name} 有新帖时会发邮件给你。"
+  },
+  "rss": {
+    "rssFeeds": "RSS 订阅源",
+    "wholeBlog": "整个博客",
+    "theLatest20Posts": "最新 20 篇帖子，不含已归档的分类。",
+    "category": "分类 · {name}",
+    "includesPostsInSubcategories": "包含子分类的帖子。",
+    "board": "版块 · {name}",
+    "privateUnpublishedAndDisappeared": "不含私密帖、未发布的帖子和已消失的帖子。",
+    "getNewBlogAnd": "可以用 RSS 阅读器接收博客和版块的新帖。页面（如装备清单）不会放入订阅源。"
+  },
+  "meSaved": {
+    "postsYouSavedOnly": "你保存的帖子，只有你自己能看到。帖子被删除或设为私密后可能无法打开。"
+  },
+  "categoryId": {
+    "postsInOn": "{name} 的「{name2}」帖子合集"
+  },
+  "mentionArea": {
+    "memberToMention": "要提到的会员",
+    "searchingMembersSuggestionsAppear": "正在搜索会员 · 输入四个字符后显示候选",
+    "searching": "正在搜索",
+    "noMembersFound": "找不到会员"
+  },
+  "reactions": {
+    "reactToThisPost": "对此帖表态",
+    "logInToReact": "{label} {n}，登录后即可表态",
+    "logInToReact2": "{label} · 登录后即可表态"
+  },
+  "homeBlocks": {
+    "noQuestionsWaitingFor": "没有等待回答的问题。"
+  },
+  "savedList": {
+    "noSavedPostsYet": "还没有保存的帖子。点击帖子下方的“保存”，就会收集到这里。",
+    "removed": "已移除“{title}”。"
+  },
+  "useChrome": {
+    "copiedTheCode": "已复制代码。",
+    "couldntCopyPleaseSelect": "复制失败，请手动选中代码。",
+    "viewPhotoLarger": "查看大图"
+  },
+  "copyFeed": {
+    "copied": "已复制",
+    "pleaseSelectTheAddress": "请手动选中地址",
+    "copyAddress": "复制地址"
+  },
+  "chrome": {
+    "all": "全部{label}",
+    "navWithin": "在 {name} 内导航"
+  },
+  "dmToggle": {
+    "youWontReceiveMessages": "现在起不再接收私信（版主的私信仍会收到）。",
+    "youllReceiveMessagesAgain": "已恢复接收私信。",
+    "couldntSave": "保存失败。",
+    "dontReceiveMessages": "不接收私信"
+  },
+  "boardIdWrite": {
+    "cantPostOnThis": "{tp}无法在此版块发帖。只有{tp2}及以上可以发帖。",
+    "andAboveCanPost": "及以上可以发帖。",
+    "locationDataIsRemoved": "上传图片时会自动删除位置信息。",
+    "blocked": "账号停用期间无法发帖。",
+    "otp": "安全设置（OTP）期限已过，无法发布新帖。在“我的账号”中设置 OTP 后即可立即恢复。"
+  },
+  "boardIdNoEdit": {
+    "editPost": "编辑帖子",
+    "text": "{name} {no} 号"
+  },
+  "shareButton": {
+    "copiedTheAddress": "已复制地址。",
+    "share": "分享"
+  },
+  "ads": {
+    "ad": "广告"
+  },
+  "latest": {},
+  "path": {},
+  "apiBoardsPosts": {
+    "couldntFindTheBoard": "找不到该版块。",
+    "youCantPost": "无法发帖。",
+    "use180Characters": "标题请使用 1–80 个字符。",
+    "contentCanBeUp": "内容最多 20,000 字。",
+    "aPollNeedsAt": "投票至少需要两个选项，截止时间须在 10 分钟后到 1 年内。",
+    "chooseAPublishTime": "请选择晚于现在的发布时间。",
+    "theDisappearTimeMust": "消失时间必须比发布时间晚至少 1 小时。",
+    "youCanPostOnce": "每分钟只能发一篇帖子。",
+    "thisBoardRequiresAt": "此版块需要至少上传一张图片。",
+    "couldntFindThePost": "找不到该帖子。",
+    "youCanOnlyEdit": "只能编辑自己的帖子。",
+    "disappearedPostsCantBe": "已消失的帖子无法编辑。",
+    "youCantChangeThe": "定时发布或会消失的帖子无法修改标题。",
+    "contentMustBe1": "内容须为 1–20,000 字。",
+    "youDontHavePermission": "你没有删除权限。",
+    "whyLogin": "登录后才能发帖。",
+    "whyGrade": "你的等级无法在此版块发帖。"
+  },
+  "apiComments": {
+    "logInToPost": "登录后才能发布。",
+    "youCantCommentWhile": "账号停用期间无法评论。",
+    "commentsCanBeUp": "评论最多 {MAX} 字。",
+    "pleaseSlowDownYou": "请慢一点，10 秒后可以再次评论。",
+    "couldntFindTheComment": "找不到要回复的评论。",
+    "member": "会员",
+    "couldntFindTheComment2": "找不到该评论。",
+    "youCanOnlyEdit": "只能编辑自己的评论。",
+    "postNotFound": "找不到可以评论的帖子。"
+  },
+  "apiMessages": {
+    "couldntFindTheRecipient": "找不到收件人。",
+    "youCantSendA": "不能给自己发私信。",
+    "youCantSendMessages": "账号停用期间无法发送私信。",
+    "yourOtpSetupDeadline": "OTP 设置期限已过，现在无法发送私信。",
+    "messagesCanBeUp": "私信最多 {DM_MAX} 字。",
+    "youCantSendMessages2": "不能给 AI 成员发私信。",
+    "thisMemberDoesntAccept": "该会员不接收私信。",
+    "youCanSendUp": "每小时最多可发送 30 条私信。"
+  },
+  "apiBoardsPoll": {
+    "logInToVote": "登录后即可投票。",
+    "youCantVoteRight": "现在无法投票。",
+    "couldntFindThePoll": "找不到该投票。",
+    "yourGradeCantVote": "你的等级无法在此版块投票。",
+    "thisPollHasClosed": "投票已结束。",
+    "chooseAnOption": "请选择一个选项。",
+    "youCanChooseOnly": "只能选一项。",
+    "youAlreadyVoted": "你已经投过票了。"
+  },
+  "apiBoardsSolve": {
+    "thisIsntAQ": "这不是问答版块。",
+    "onlyThePersonWho": "只有提问者可以采纳回答。",
+    "youCantAcceptThe": "不能采纳提问者自己的评论。",
+    "youCantAcceptA": "不能采纳 AI 成员的评论。"
+  },
+  "apiMeSaved": {
+    "logInToUse": "登录后即可使用阅读列表。",
+    "thisPostCantBe": "此帖无法加入阅读列表。",
+    "theReadingListHolds": "阅读列表最多 {MAX_SAVED} 项。请移除已读完的帖子。",
+    "blog": "博客"
+  },
+  "apiReports": {
+    "logInToReport": "登录后才能举报。",
+    "youCantReportYour": "不能举报自己的评论。",
+    "youCantReportYour2": "不能举报自己的帖子。",
+    "unknownReportTarget": "举报对象不明。"
+  },
+  "apiSubscribe": {
+    "theConfirmationLinkHas": "确认链接已过期，请重新订阅。",
+    "emailSubscriptionsArentOpen": "目前不开放邮件订阅。",
+    "pleaseCheckTheEmail": "请检查邮箱地址。",
+    "pleaseAgreeToThe": "请同意收集和使用你的邮箱地址。",
+    "pleaseTryAgainShortly": "请稍后再试，确认邮件刚刚发出。",
+    "couldntSendTheConfirmation": "确认邮件发送失败，请稍后再试。"
+  },
+  "apiReactions": {
+    "logInToReact": "登录后即可表态。",
+    "youCantReactWhile": "账号停用期间无法表态。",
+    "chooseAReaction": "请选择一种表态。"
+  },
+  "apiBoardsLike": {
+    "logInToLike": "登录后才能点赞。",
+    "thisPostCantBe": "此帖无法点赞。",
+    "youCantLikeYour": "不能给自己的帖子点赞。"
+  },
+  "apiPush": {
+    "theNotificationSubscriptionIs": "通知订阅信息无效。"
+  },
+  "boardIdRssxml": {
+    "noSuchBoard": "版块不存在。",
+    "thisBoardIsFor": "此版块仅限会员。",
+    "postsBy": "{v} 的帖子"
+  },
+  "categoryIdRssxml": {
+    "noSuchCategory": "分类不存在。"
+  },
+  "apiAi": {
+    "couldntFindTheJob": "找不到该任务。",
+    "siteSharedKey": "（网站共用密钥）",
+    "chooseAService": "请选择服务。",
+    "theModelNameIsnt": "模型名称无效。",
+    "theApiKeyFormat": "API 密钥格式无效。",
+    "enterTheApiKey": "请输入 API 密钥。",
+    "yourOtpSetupDeadline": "OTP 设置期限已过，现在无法发帖。",
+    "aiIsntAvailableOn": "此页面无法使用 AI。",
+    "aiWritingIsntAvailable": "此版块无法使用 AI 写作。",
+    "noAiConnectionAdd": "还没有 AI 连接。请在“我的账号 > AI 连接”中添加 API 密钥。",
+    "describeWhatToWrite": "请说明要写什么。",
+    "theContentIsEmpty": "正文为空。",
+    "youCantCommentRight": "现在无法评论。",
+    "commentAiIsntAvailable": "这里无法使用评论 AI。",
+    "describeWhatCommentTo": "请说明要写什么样的评论。"
+  },
+  "mod": {
+    "banned": "内容中含有本站不允许使用的词语。请修改后重新发布。",
+    "noLinks": "新成员不能添加链接。成为正式会员后即可添加。",
+    "maxLinks": "新成员最多可以添加 {n} 个链接。",
+    "dup": "你刚刚发布过相同的内容，请稍后再试。"
+  },
+  "boards": {},
+  "markdown": {
+    "code": "代码"
+  },
+  "aiClient": {
+    "couldntHandItTo": "无法交给 AI 处理。",
+    "itsTakingTooLong": "耗时太久，请稍后再试。",
+    "couldntGetTheAi": "无法获取 AI 结果。"
+  },
+  "ai": {
+    "aiCanBeUsed": "AI 每小时最多可使用 {PER_HOUR} 次，请稍后再试。"
+  },
+  "work": {
+    "untitledWork": "无标题任务"
+  },
+  "backup": {
+    "invalidFile": "文件无效。",
+    "thisIsntAJson": "这不是 JSON 文件。",
+    "thisIsntABackup": "这不是本网站的备份文件。",
+    "savingWasThrottledAnd": "保存请求被限流，未能全部完成。请稍后再试（已恢复的项目保持原样即可）。"
+  },
+  "migrations": {
+    "step": "第 {v} 步：{message}"
+  },
+  "deploy": {
+    "theDeployHelperFailed": "部署助手运行失败，请稍后再试。",
+    "starting": "正在启动"
+  },
+  "broadcast": {
+    "aNewPostIs": "有新帖发布了。"
+  },
+  "ogPostsSlug": {
+    "noSuchPost": "帖子不存在。"
+  },
+  "skinAssetsPath": {
+    "noSuchFile": "文件不存在。"
+  },
+  "reaction": {
+    "like": "赞",
+    "love": "超棒",
+    "wow": "惊讶",
+    "think": "好奇",
+    "thanks": "感谢"
+  },
+  "md": {
+    "zoom": "查看 {cap} 大图",
+    "youtube": "YouTube 视频",
+    "copy": "复制",
+    "terminal": "终端"
+  },
+  "sw": {
+    "newNotif": "新通知"
+  },
+  "importer": {
+    "theAddressFormatIsnt": "地址格式无效。",
+    "onlyHttpSAddresses": "只能导入 http(s) 地址。",
+    "thisAddressCantBe": "无法导入此地址。",
+    "couldntFindTheAddress": "找不到该地址。",
+    "couldntReadThePage": "无法读取页面（{status}）。",
+    "itsTooLargeTo": "内容太大，无法导入。",
+    "theAddressRedirectsToo": "地址重定向次数过多。",
+    "itIsntAWeb": "这不是网页（HTML），无法导入。",
+    "couldntFindTheMain": "找不到正文。需要登录才能查看的页面无法导入。",
+    "importedPost": "导入的帖子"
+  },
+  "tskin": {
+    "couldntFindTheUploaded": "找不到上传的文件。",
+    "couldntOpenTheZip": "无法打开 zip 文件。",
+    "skinJsonIsMissing": "缺少 skin.json。",
+    "itIsntValidJson": "不是有效的 JSON。",
+    "theIdMustBe": "id 须为 2–32 个小写字母、数字或连字符。",
+    "nameTheSkinName": "必须填写 name（皮肤名称）。",
+    "thisSkinNeedsWiphcore": "此皮肤需要 WIPHCore {core} 或更高版本（当前为 {version}）。",
+    "theSharedFrameLayout": "必须有公共框架（layout.liquid）。",
+    "theFileNameIsnt": "文件名无效。",
+    "templatesCanBeUp": "模板最大 200KB。",
+    "unknownScreenUseOne": "未知页面。请使用 {v} 之一，或放在 snippets/ 中。",
+    "styleCssCanBe": "style.css 最大 300KB。",
+    "imagesAndFontsCan": "图片和字体每个文件最大 2MB。",
+    "theSvgContainsScripts": "SVG 中含有脚本、事件或外部地址。",
+    "thisFileIsntAllowed": "不允许使用此文件（仅限模板、style.css、assets/ 和 preview）。",
+    "upToFiles": "最多 {files} 个文件。",
+    "aSkinCanBe": "皮肤总大小最多 6MB。",
+    "syntaxError": "语法错误：{v}"
+  },
+  "setup": {
+    "chooseHowYoullRun": "请选择网站的运营方式。",
+    "theAddressMustBe": "地址“{id}”须为 2–64 个小写字母、数字或连字符。",
+    "use130Characters": "名称请使用 1–30 个字符。",
+    "theAddressesOverlap": "地址重复。"
+  },
+  "people": {
+    "unknown": "未知",
+    "boardPostReport": "（版块帖子举报）"
+  },
+  "skinBan": {
+    "script": "不允许使用 <script> 标签。请用 data-wip 属性添加交互。",
+    "tag": "不允许使用 <{tag}> 标签。",
+    "on": "不允许使用 on… 属性（如 onclick）。请用 data-wip 属性添加交互。",
+    "js": "不允许使用 javascript: 地址。",
+    "attr": "不允许使用此属性",
+    "include": "请用 {% render \"snippets/name\" %} 代替 {% include %} 或 {% layout %}。",
+    "css": {
+      "import": "不允许使用 @import。请把所有 CSS 放在 style.css 中。",
+      "exec": "不允许使用可执行的 CSS（如 expression、behavior）。",
+      "style": "不允许使用 </style>。"
+    },
+    "external": "不允许使用外部地址：url({url})。请把图片和字体放在 assets/ 文件夹中。",
+    "assetsOnly": "只能使用 assets/ 中的图片和字体：{url}"
+  }
+}

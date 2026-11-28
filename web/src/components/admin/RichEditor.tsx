@@ -12,6 +12,7 @@ import Paragraph from "@tiptap/extension-paragraph";
 import Heading from "@tiptap/extension-heading";
 import { useEffect, useImperativeHandle, useRef, useState } from "react";
 import type { EPhoto } from "./MediaPanel";
+import { useT } from "@/i18n/client";
 
 /* WYSIWYG 편집. 저장 형식은 그대로 마크다운이다(@tiptap/markdown으로 읽고 쓴다).
    사진은 본문에 ![](photo:번호)로 들어가므로, 화면에서만 번호를 실제 사진 주소로 바꿔 보여 준다. */
@@ -151,6 +152,7 @@ export function RichEditor({ value, onChange, photos, handle, labelledBy, onPhot
 }
 
 function Toolbar({ editor }: { editor: Editor }) {
+  const t = useT("admin");
   const s = useEditorState({
     editor,
     selector: ({ editor: e }) => ({
@@ -167,40 +169,40 @@ function Toolbar({ editor }: { editor: Editor }) {
   const setAlign = (a: Align | null) => c().updateAttributes("paragraph", { textAlign: a }).updateAttributes("heading", { textAlign: a }).run();
   const link = () => {
     if (s.link) { c().unsetLink().run(); return; }
-    const url = window.prompt("링크 주소", "https://");
+    const url = window.prompt(t("richEditor.linkAddress"), "https://");
     if (url && /^(https?:\/\/|\/|mailto:)/.test(url)) c().extendMarkRange("link").setLink({ href: url }).run();
   };
   return (
-    <div className="rich-bar" role="toolbar" aria-label="서식">
-      <B label="B" title="굵게" on={s.bold} run={() => c().toggleBold().run()} />
-      <B label="I" title="기울임" on={s.italic} run={() => c().toggleItalic().run()} />
-      <B label="S" title="취소선" on={s.strike} run={() => c().toggleStrike().run()} />
-      <B label="</>" title="한 줄 코드" on={s.code} run={() => c().toggleCode().run()} />
+    <div className="rich-bar" role="toolbar" aria-label={t("richEditor.formatting")}>
+      <B label="B" title={t("richEditor.bold")} on={s.bold} run={() => c().toggleBold().run()} />
+      <B label="I" title={t("richEditor.italic")} on={s.italic} run={() => c().toggleItalic().run()} />
+      <B label="S" title={t("richEditor.strikethrough")} on={s.strike} run={() => c().toggleStrike().run()} />
+      <B label="</>" title={t("richEditor.inlineCode")} on={s.code} run={() => c().toggleCode().run()} />
       <span className="sep" />
-      <B label="제목" title="큰 제목" on={s.h2} run={() => c().toggleHeading({ level: 2 }).run()} />
-      <B label="소제목" title="작은 제목" on={s.h3} run={() => c().toggleHeading({ level: 3 }).run()} />
+      <B label={t("admin.title")} title={t("richEditor.largeHeading")} on={s.h2} run={() => c().toggleHeading({ level: 2 }).run()} />
+      <B label={t("richEditor.subheading")} title={t("richEditor.smallHeading")} on={s.h3} run={() => c().toggleHeading({ level: 3 }).run()} />
       <span className="sep" />
-      <B label="• 목록" title="글머리 목록" on={s.ul} run={() => c().toggleBulletList().run()} />
-      <B label="1. 목록" title="번호 목록" on={s.ol} run={() => c().toggleOrderedList().run()} />
-      <B label="☐ 할 일" title="할 일 목록" on={s.task} run={() => c().toggleTaskList().run()} />
-      <B label="인용" title="인용" on={s.quote} run={() => c().toggleBlockquote().run()} />
-      <B label="코드" title="코드 블록" on={s.pre} run={() => c().toggleCodeBlock().run()} />
+      <B label={t("richEditor.list")} title={t("richEditor.bulletedList")} on={s.ul} run={() => c().toggleBulletList().run()} />
+      <B label={t("richEditor.n1List")} title={t("richEditor.numberedList")} on={s.ol} run={() => c().toggleOrderedList().run()} />
+      <B label={t("richEditor.toDo")} title={t("richEditor.toDoList")} on={s.task} run={() => c().toggleTaskList().run()} />
+      <B label={t("richEditor.quote")} title={t("richEditor.quote")} on={s.quote} run={() => c().toggleBlockquote().run()} />
+      <B label={t("richEditor.code")} title={t("richEditor.codeBlock")} on={s.pre} run={() => c().toggleCodeBlock().run()} />
       <span className="sep" />
-      <B label="⇤" title="왼쪽 정렬" on={s.al === "left"} run={() => setAlign(null)} />
-      <B label="↔" title="가운데 정렬" on={s.al === "center"} run={() => setAlign("center")} />
-      <B label="⇥" title="오른쪽 정렬" on={s.al === "right"} run={() => setAlign("right")} />
+      <B label="⇤" title={t("richEditor.alignLeft")} on={s.al === "left"} run={() => setAlign(null)} />
+      <B label="↔" title={t("richEditor.alignCenter")} on={s.al === "center"} run={() => setAlign("center")} />
+      <B label="⇥" title={t("richEditor.alignRight")} on={s.al === "right"} run={() => setAlign("right")} />
       <span className="sep" />
-      <B label="링크" title={s.link ? "링크 빼기" : "링크 넣기"} on={s.link} run={link} />
-      <B label="표" title={s.table ? "표 지우기" : "표 넣기 (3×3)"} on={s.table} run={() => (s.table ? c().deleteTable().run() : c().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run())} />
+      <B label={t("richEditor.link")} title={s.link ? t("richEditor.removeLink") : t("richEditor.addLink")} on={s.link} run={link} />
+      <B label={t("richEditor.table")} title={s.table ? t("richEditor.deleteTable") : t("richEditor.insertTable33")} on={s.table} run={() => (s.table ? c().deleteTable().run() : c().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run())} />
       {s.table && <>
-        <B label="+행" title="아래에 행 넣기" run={() => c().addRowAfter().run()} />
-        <B label="+열" title="오른쪽에 열 넣기" run={() => c().addColumnAfter().run()} />
-        <B label="−행" title="행 지우기" run={() => c().deleteRow().run()} />
-        <B label="−열" title="열 지우기" run={() => c().deleteColumn().run()} />
+        <B label={t("richEditor.row")} title={t("richEditor.addRowBelow")} run={() => c().addRowAfter().run()} />
+        <B label={t("richEditor.col")} title={t("richEditor.addColumnRight")} run={() => c().addColumnAfter().run()} />
+        <B label={t("richEditor.row2")} title={t("richEditor.deleteRow")} run={() => c().deleteRow().run()} />
+        <B label={t("richEditor.col2")} title={t("richEditor.deleteColumn")} run={() => c().deleteColumn().run()} />
       </>}
       <span className="sep" />
-      <B label="되돌리기" title="되돌리기" disabled={!s.undo} run={() => c().undo().run()} />
-      <B label="다시" title="다시 하기" disabled={!s.redo} run={() => c().redo().run()} />
+      <B label={t("backupAdmin.restore")} title={t("backupAdmin.restore")} disabled={!s.undo} run={() => c().undo().run()} />
+      <B label={t("richEditor.redo")} title={t("richEditor.redo2")} disabled={!s.redo} run={() => c().redo().run()} />
     </div>
   );
 }
@@ -213,6 +215,7 @@ function B({ on, label, title, run, disabled }: { on?: boolean; label: string; t
    유튜브 영상은 주소 한 줄로 넣고, 발행하면 본문에서 영상으로 보인다(lib/markdown.ts). */
 const YT_RE = /^(https?:\/\/)?(www\.|m\.)?(youtube\.com\/(watch\?v=|shorts\/|live\/)|youtu\.be\/)[\w-]{6,}/i;
 function PlusMenu({ editor, onPhoto }: { editor: Editor; onPhoto?: () => void }) {
+  const t = useT("admin");
   const [pos, setPos] = useState<number | null>(null);
   const [open, setOpen] = useState(false);
   const [yt, setYt] = useState<string | null>(null);
@@ -234,13 +237,13 @@ function PlusMenu({ editor, onPhoto }: { editor: Editor; onPhoto?: () => void })
   if (pos === null) return <div ref={box} hidden />;
   const c = () => editor.chain().focus();
   const items: { label: string; hint: string; run: () => void }[] = [
-    ...(onPhoto ? [{ label: "사진", hint: "올리면 커서 자리에 들어가요", run: () => { setOpen(false); onPhoto(); } }] : []),
-    { label: "유튜브 영상", hint: "주소를 넣으면 본문에 영상으로", run: () => setYt("") },
-    { label: "코드 블록", hint: "```", run: () => { c().toggleCodeBlock().run(); setOpen(false); } },
-    { label: "인용", hint: ">", run: () => { c().toggleBlockquote().run(); setOpen(false); } },
-    { label: "소제목", hint: "##", run: () => { c().toggleHeading({ level: 2 }).run(); setOpen(false); } },
-    { label: "표", hint: "3×3", run: () => { c().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run(); setOpen(false); } },
-    { label: "구분선", hint: "---", run: () => { c().setHorizontalRule().run(); setOpen(false); } },
+    ...(onPhoto ? [{ label: t("apiAdminWork.photo"), hint: t("richEditor.insertedAtTheCursor"), run: () => { setOpen(false); onPhoto(); } }] : []),
+    { label: t("richEditor.youtubeVideo"), hint: t("richEditor.pasteAnAddressTo"), run: () => setYt("") },
+    { label: t("richEditor.codeBlock"), hint: "```", run: () => { c().toggleCodeBlock().run(); setOpen(false); } },
+    { label: t("richEditor.quote"), hint: ">", run: () => { c().toggleBlockquote().run(); setOpen(false); } },
+    { label: t("richEditor.subheading"), hint: "##", run: () => { c().toggleHeading({ level: 2 }).run(); setOpen(false); } },
+    { label: t("richEditor.table"), hint: "3×3", run: () => { c().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run(); setOpen(false); } },
+    { label: t("richEditor.divider"), hint: "---", run: () => { c().setHorizontalRule().run(); setOpen(false); } },
   ];
   const addYt = () => {
     const u = (yt ?? "").trim();
@@ -251,16 +254,16 @@ function PlusMenu({ editor, onPhoto }: { editor: Editor; onPhoto?: () => void })
   };
   return (
     <div ref={box} className="rich-plus" style={{ top: pos }}>
-      <button type="button" className="rich-plus-btn" aria-label="넣기 메뉴" aria-expanded={open} title="넣기: 사진, 영상, 코드, 인용, 표, 구분선" onMouseDown={(e) => e.preventDefault()} onClick={() => { setOpen(!open); setYt(null); }}><span aria-hidden="true">+</span></button>
+      <button type="button" className="rich-plus-btn" aria-label={t("richEditor.insertMenu")} aria-expanded={open} title={t("richEditor.insertPhotoVideoCode")} onMouseDown={(e) => e.preventDefault()} onClick={() => { setOpen(!open); setYt(null); }}><span aria-hidden="true">+</span></button>
       {open && (
-        <div className="rich-plus-menu" role="menu" aria-label="넣을 것" onMouseDown={(e) => { if (!(e.target instanceof HTMLInputElement)) e.preventDefault(); }}>
+        <div className="rich-plus-menu" role="menu" aria-label={t("richEditor.whatToInsert")} onMouseDown={(e) => { if (!(e.target instanceof HTMLInputElement)) e.preventDefault(); }}>
           {yt === null ? items.map((it) => (
             <button key={it.label} type="button" role="menuitem" onClick={it.run}><b>{it.label}</b><span>{it.hint}</span></button>
           )) : (
             <div className="rich-plus-yt">
-              <input type="url" autoFocus value={yt} placeholder="https://youtu.be/…" aria-label="유튜브 주소" onChange={(e) => setYt(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addYt(); } if (e.key === "Escape") { setYt(null); editor.commands.focus(); } }} />
-              <button type="button" className="btn solid" disabled={!YT_RE.test((yt ?? "").trim())} onClick={addYt}>넣기</button>
-              <small className="hint">편집 화면에서는 주소로 보이고, 발행하면 영상으로 보여요.</small>
+              <input type="url" autoFocus value={yt} placeholder="https://youtu.be/…" aria-label={t("richEditor.youtubeAddress")} onChange={(e) => setYt(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addYt(); } if (e.key === "Escape") { setYt(null); editor.commands.focus(); } }} />
+              <button type="button" className="btn solid" disabled={!YT_RE.test((yt ?? "").trim())} onClick={addYt}>{t("richEditor.insert")}</button>
+              <small className="hint">{t("richEditor.itShowsAsAn")}</small>
             </div>
           )}
         </div>

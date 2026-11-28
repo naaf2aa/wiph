@@ -9,12 +9,16 @@ import { setStored, useStored } from "@/lib/useStored";
 import { MediaPanel, type EFile, type EPhoto } from "./MediaPanel";
 import { PolishPanel } from "./Polish";
 import type { RichHandle } from "./RichEditor";
+import { tNow, useT, useZone } from "@/i18n/client";
+import { fromLocalInput, toLocalInput } from "@/lib/zone";
+import { EditorLoading } from "@/components/EditorLoading";
+import { rich as richText } from "@/i18n/rich";
 
 // WYSIWYG 편집기는 무거워서 고를 때만 불러온다
-const RichEditor = dynamic(() => import("./RichEditor").then((m) => m.RichEditor), { ssr: false, loading: () => <div className="rich rich-loading">편집기를 불러오는 중…</div> });
+const RichEditor = dynamic(() => import("./RichEditor").then((m) => m.RichEditor), { ssr: false, loading: () => <EditorLoading /> });
 
 type Draft = { title: string; slug: string; body: string; excerpt: string; category: string; parent: string; photos: Record<string, EPhoto>; cover?: EPhoto; files: EFile[]; at: string };
-const draftAgo = (iso: string) => { const m = Math.round((Date.now() - Date.parse(iso)) / 60000); return m < 1 ? "방금" : m < 60 ? `${m}분 전` : m < 1440 ? `${Math.floor(m / 60)}시간 전` : `${Math.floor(m / 1440)}일 전`; };
+const draftAgo = (iso: string) => { const m = Math.round((Date.now() - Date.parse(iso)) / 60000); return m < 1 ? tNow("public", "time.justNow") : m < 60 ? tNow("public", "time.minutesAgo", { n: m }) : m < 1440 ? tNow("public", "time.hoursAgo", { n: Math.floor(m / 60) }) : tNow("public", "time.daysAgo", { n: Math.floor(m / 1440) }); };
 
 type Opt = { value: string; label: string };
 export type EditorInit = {
@@ -43,12 +47,13 @@ export type EditorInit = {
 
 async function send(method: string, url: string, body: unknown) {
   const r = await fetch(url, { method, headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
-  return r.json().catch(() => ({ error: "서버 응답을 읽지 못했어요." })) as Promise<{ ok?: boolean; error?: string; url?: string; html?: string }>;
+  return r.json().catch(() => ({ error: tNow("admin", "common.badResponse") })) as Promise<{ ok?: boolean; error?: string; url?: string; html?: string }>;
 }
-const toLocal = (iso: string) => { const d = new Date(iso); const p = (n: number) => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; };
 
 /* 글쓰기·페이지 편집: 마크다운(왼쪽) + 미리보기(오른쪽, 저장할 때와 같은 변환). 휴대폰에서는 쓰기/미리보기 탭. */
 export function Editor({ init, categories, topPages, seriesList = [] }: { init: EditorInit; categories: Opt[]; topPages: Opt[]; seriesList?: { name: string; next: number }[] }) {
+  const tt = useT("admin");
+  const z = useZone();
   const router = useRouter();
   const [series, setSeries] = useState(init.series ?? "");
   const [seriesNo, setSeriesNo] = useState(String(init.seriesNo ?? ""));
@@ -63,7 +68,7 @@ export function Editor({ init, categories, topPages, seriesList = [] }: { init: 
   const [parent, setParent] = useState(init.parent ?? "");
   const scheduled = !!init.scheduled;
   const [pub, setPub] = useState<"now" | "later" | "draft">(init.status === "draft" ? "draft" : scheduled ? "later" : "now");
-  const [when, setWhen] = useState(toLocal(init.defaultWhen));
+  const [when, setWhen] = useState(() => toLocalInput(z, init.defaultWhen));
   const [obsidian, setObsidian] = useState(init.obsidian ?? true);
   const [preview, setPreview] = useState("");
   const [view, setView] = useState<"write" | "preview">("write");
@@ -134,7 +139,7 @@ export function Editor({ init, categories, topPages, seriesList = [] }: { init: 
       ? await send("POST", "/api/admin/posts", {
           isNew: init.isNew, slug, title, body, excerpt, category, obsidian, photos, cover, files, seoTitle, seoDescription: seoDesc, noindex, series, seriesNo: Number(seriesNo) || 1,
           status: pub === "draft" ? "draft" : "published",
-          publishedAt: pub === "later" ? new Date(when).toISOString() : pub === "now" && !init.isNew && init.status === "published" && !scheduled ? init.publishedAt : new Date().toISOString(),
+          publishedAt: pub === "later" ? fromLocalInput(z, when) ?? new Date().toISOString() : pub === "now" && !init.isNew && init.status === "published" && !scheduled ? init.publishedAt : new Date().toISOString(),
         })
       : await send("POST", "/api/admin/pages", { isNew: init.isNew, id: slug, title, body, parent: parent || undefined });
     setBusy(false);
@@ -142,7 +147,7 @@ export function Editor({ init, categories, topPages, seriesList = [] }: { init: 
     dirty.current = false;
     touched.current = false;
     clearDraft();
-    if (init.mode === "post" && pub === "draft") { setMsg({ text: "임시저장했어요. 발행 전까지는 사이트에 보이지 않아요." }); if (init.isNew) router.replace(`/admin/write?slug=${slug}`); return; }
+    if (init.mode === "post" && pub === "draft") { setMsg({ text: tt("editor.savedAsADraft") }); if (init.isNew) router.replace(`/admin/write?slug=${slug}`); return; }
     router.push(r.url ?? "/admin"); router.refresh();
   };
   const del = async () => {
@@ -154,50 +159,50 @@ export function Editor({ init, categories, topPages, seriesList = [] }: { init: 
     router.push(init.mode === "post" ? "/admin" : "/admin/pages"); router.refresh();
   };
 
-  const submitLabel = init.mode === "page" ? (init.isNew ? "페이지 만들기" : "페이지 저장") : pub === "draft" ? "임시저장" : pub === "later" ? "예약 발행" : init.isNew ? "발행" : "고친 내용 발행";
+  const submitLabel = init.mode === "page" ? (init.isNew ? tt("editor.createPage") : tt("editor.savePage")) : pub === "draft" ? tt("postState.draft") : pub === "later" ? tt("editor.schedule") : init.isNew ? tt("postState.published") : tt("editor.publishChanges");
 
   return (
     <form className="form-grid" style={{ maxWidth: "none" }} noValidate onSubmit={(e) => { e.preventDefault(); save(); }} onInput={touch} onChange={touch}>
       {offered && !draftSeen && (
         <div className="banner draft-banner" role="status">
-          <span>이 브라우저에 저장하지 않은 내용이 있어요({draftAgo(offered.at)}, 제목 &ldquo;{offered.title || "제목 없음"}&rdquo;).</span>
+          <span>{tt("editor.unsavedDraft", { ago: draftAgo(offered.at), title: offered.title || tt("editor.untitled") })}</span>
           <span className="btn-row">
-            <button type="button" className="btn solid" onClick={() => restore(offered)}>불러오기</button>
-            <button type="button" className="btn quiet" onClick={() => { clearDraft(); setDraftSeen(true); }}>버리기</button>
+            <button type="button" className="btn solid" onClick={() => restore(offered)}>{tt("editor.restore")}</button>
+            <button type="button" className="btn quiet" onClick={() => { clearDraft(); setDraftSeen(true); }}>{tt("polish.discard")}</button>
           </span>
         </div>
       )}
-      <label className="field"><span>제목</span><input type="text" value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} autoFocus={init.isNew} /></label>
+      <label className="field"><span>{tt("admin.title")}</span><input type="text" value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} autoFocus={init.isNew} /></label>
       <div className="form-row">
-        <label className="field"><span>주소</span>
+        <label className="field"><span>{tt("adminPages.address")}</span>
           <input type="text" value={slug} disabled={!init.isNew} onChange={(e) => setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-"))} aria-describedby="slugHint" />
-          <small id="slugHint" className="hint slug-hint" title="영문 소문자, 숫자, 하이픈. 만든 뒤에는 바꿀 수 없어요.">{init.mode === "post" ? `/posts/${slug || "…"}` : `/${parent ? `${parent}/` : ""}${slug || "…"}`}{init.isNew ? " · 만든 뒤 못 바꿔요" : ""}</small>
+          <small id="slugHint" className="hint slug-hint" title={tt("editor.lowercaseLettersNumbersAnd")}>{init.mode === "post" ? `/posts/${slug || "…"}` : `/${parent ? `${parent}/` : ""}${slug || "…"}`}{init.isNew ? tt("editor.cantBeChangedAfter") : ""}</small>
         </label>
         {init.mode === "post" ? (
-          <label className="field"><span>카테고리</span>
+          <label className="field"><span>{tt("adminMenu.category")}</span>
             <select value={category} onChange={(e) => setCategory(e.target.value)}>{categories.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}</select>
           </label>
         ) : (
-          <label className="field"><span>메뉴 위치</span>
+          <label className="field"><span>{tt("editor.menuPosition")}</span>
             <select value={parent} disabled={!init.isNew} onChange={(e) => setParent(e.target.value)}>
-              <option value="">최상단 메뉴 (1단계)</option>
-              {topPages.filter((p) => p.value !== slug).map((p) => <option key={p.value} value={p.value}>{p.label} 아래 (2단계)</option>)}
+              <option value="">{tt("editor.topLevelMenuLevel")}</option>
+              {topPages.filter((p) => p.value !== slug).map((p) => <option key={p.value} value={p.value}>{tt("editor.underLevel2", { label: p.label })}</option>)}
             </select>
-            <small className="hint">페이지는 2단계까지예요. 위치는 만든 뒤 바꿀 수 없어요.</small>
+            <small className="hint">{tt("editor.pagesGoUpTo")}</small>
           </label>
         )}
       </div>
 
-      <div className="field"><span id="bodyLabel">본문</span>
+      <div className="field"><span id="bodyLabel">{tt("editor.body")}</span>
         <div className="editor-head">
-          <div className="seg mode-seg" role="radiogroup" aria-label="편집 방식">
+          <div className="seg mode-seg" role="radiogroup" aria-label={tt("editor.editingMode")}>
             <label><input type="radio" name="emode" checked={editMode === "rich"} onChange={() => { setStored("editorMode", "rich"); setRichKey((k) => k + 1); }} /><span>WYSIWYG</span></label>
-            <label><input type="radio" name="emode" checked={editMode === "md"} onChange={() => setStored("editorMode", "md")} /><span>마크다운</span></label>
+            <label><input type="radio" name="emode" checked={editMode === "md"} onChange={() => setStored("editorMode", "md")} /><span>{tt("editor.markdown")}</span></label>
           </div>
           {editMode === "md" && (
-            <div className="editor-tabs" role="group" aria-label="에디터 보기">
-              <button type="button" aria-pressed={view === "write"} onClick={() => setView("write")}>쓰기</button>
-              <button type="button" aria-pressed={view === "preview"} onClick={() => setView("preview")}>미리보기</button>
+            <div className="editor-tabs" role="group" aria-label={tt("editor.editorView")}>
+              <button type="button" aria-pressed={view === "write"} onClick={() => setView("write")}>{tt("editor.write")}</button>
+              <button type="button" aria-pressed={view === "preview"} onClick={() => setView("preview")}>{tt("tSkinAdmin.preview")}</button>
             </div>
           )}
           <PolishPanel body={body} title={title} onApply={(md) => { touched.current = true; setBody(md); setRichKey((k) => k + 1); }} />
@@ -207,54 +212,54 @@ export function Editor({ init, categories, topPages, seriesList = [] }: { init: 
         ) : (
           <div className="editor" data-view={view}>
             <textarea ref={ta} aria-labelledby="bodyLabel" spellCheck={false} value={body} onChange={(e) => setBody(e.target.value)} />
-            <div className="preview prose" aria-label="미리보기" dangerouslySetInnerHTML={{ __html: preview }} />
+            <div className="preview prose" aria-label={tt("tSkinAdmin.preview")} dangerouslySetInnerHTML={{ __html: preview }} />
           </div>
         )}
         <small className="hint">{editMode === "rich"
-          ? "보이는 그대로 써요. 저장은 마크다운으로 되고, 언제든 마크다운으로 바꿔 고칠 수 있어요. 사진은 아래에서 올리면 커서 자리에 들어가요. 쓰는 내용은 2초마다 이 브라우저에 임시로 남아요."
-          : <>코드는 <code>```</code> 세 개로 감싸고 첫 줄에 언어(arduino, cpp, py, js 등)를 써요. 사진은 아래에서 올리면 커서 자리에 <code>![](photo:번호)</code>로 들어가요. 쓰는 내용은 2초마다 이 브라우저에 임시로 남아요.</>}</small>
+          ? tt("editor.writeAsItWill")
+          : <>{richText(tt("editor.wrapCodeInThree"), { code: <code>```</code>, code2: <code>{tt("editor.photoNumber")}</code> })}</>}</small>
       </div>
 
       {init.mode === "post" && <MediaPanel photos={photos} setPhotos={setPhotos} cover={cover} setCover={setCover} files={files} setFiles={setFiles} insert={insert} removeFromBody={removeFromBody} />}
 
       {init.mode === "post" && (
         <div className="opts">
-          <label className="field"><span>한 줄 요약</span><input type="text" value={excerpt} maxLength={200} placeholder="비워 두면 본문 첫 문단에서 만들어요" onChange={(e) => setExcerpt(e.target.value)} /></label>
-          <div className="field series-field"><span>연재</span>
+          <label className="field"><span>{tt("editor.oneLineSummary")}</span><input type="text" value={excerpt} maxLength={200} placeholder={tt("editor.ifEmptyItsMade")} onChange={(e) => setExcerpt(e.target.value)} /></label>
+          <div className="field series-field"><span>{tt("editor.series")}</span>
             <div className="series-row">
-              <input type="text" list="series-names" value={series} maxLength={40} placeholder="연재가 아니면 비워 두세요 (예: 식물재배기 만들기)" aria-label="연재 이름"
+              <input type="text" list="series-names" value={series} maxLength={40} placeholder={tt("editor.leaveEmptyIfIts")} aria-label={tt("editor.seriesName")}
                 onChange={(e) => { const v = e.target.value; setSeries(v); const hit = seriesList.find((s) => s.name === v); if (hit && init.isNew && !seriesNo) setSeriesNo(String(hit.next)); }} />
               <datalist id="series-names">{seriesList.map((s) => <option key={s.name} value={s.name} />)}</datalist>
-              <label className="series-no"><input type="number" min={1} max={999} value={seriesNo} placeholder="1" aria-label="몇 화" disabled={!series.trim()} onChange={(e) => setSeriesNo(e.target.value)} /><span>화</span></label>
+              <label className="series-no"><input type="number" min={1} max={999} value={seriesNo} placeholder="1" aria-label={tt("editor.part")} disabled={!series.trim()} onChange={(e) => setSeriesNo(e.target.value)} /><span>{tt("editor.text")}</span></label>
             </div>
-            <small className="hint">같은 이름의 글끼리 묶여, 글 아래에 연재 목록과 이전 화·다음 화가 보여요.</small>
+            <small className="hint">{tt("editor.postsWithTheSame")}</small>
           </div>
-          <div className="field"><span>발행</span>
-            <div className="seg" role="radiogroup" aria-label="발행 방식">
-              {([["now", "지금 발행"], ["later", "예약"], ["draft", "임시저장"]] as const).map(([v, l]) => (
+          <div className="field"><span>{tt("postState.published")}</span>
+            <div className="seg" role="radiogroup" aria-label={tt("editor.publishMode")}>
+              {([["now", tt("editor.publishNow")], ["later", tt("editor.schedule2")], ["draft", tt("postState.draft")]] as const).map(([v, l]) => (
                 <label key={v}><input type="radio" name="pub" checked={pub === v} onChange={() => setPub(v)} /><span>{l}</span></label>
               ))}
             </div>
-            {pub === "later" && <input type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} aria-label="발행할 날짜와 시각" style={{ maxWidth: 260 }} />}
+            {pub === "later" && <input type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} aria-label={tt("editor.publishDateAndTime")} style={{ maxWidth: 260 }} />}
           </div>
           <SeoBox slug={slug} title={title} excerpt={excerpt} body={body} seoTitle={seoTitle} setSeoTitle={setSeoTitle} seoDesc={seoDesc} setSeoDesc={setSeoDesc} noindex={noindex} setNoindex={setNoindex} />
-          <label className="check"><input type="checkbox" checked={obsidian} onChange={(e) => setObsidian(e.target.checked)} />Obsidian에도 기록 (매일 새벽 4시에 볼트 {site.vault.folder} 폴더로 보내요)</label>
+          <label className="check"><input type="checkbox" checked={obsidian} onChange={(e) => setObsidian(e.target.checked)} />{tt("editor.alsoRecordToObsidian", { folder: site.vault.folder })}</label>
         </div>
       )}
 
       {msg && <p className={msg.err ? "err" : "hint"} role={msg.err ? "alert" : "status"} style={{ margin: 0 }}>{msg.text}</p>}
       <div className="actions" style={{ justifyContent: "space-between" }}>
         <span>
-          {!init.isNew && !confirmDel && <button type="button" className="btn danger" onClick={() => setConfirmDel(true)}>지우기</button>}
+          {!init.isNew && !confirmDel && <button type="button" className="btn danger" onClick={() => setConfirmDel(true)}>{tt("menuAdmin.delete2")}</button>}
           {confirmDel && (
             <span className="inline-confirm" style={{ marginTop: 0 }}>
-              <span>{init.mode === "post" ? "이 글과 댓글을 모두 지울까요? 되돌릴 수 없어요." : "이 페이지를 지울까요? 메뉴에서도 빠져요."}</span>
-              <button type="button" className="btn danger" disabled={busy} onClick={del}>지우기</button>
-              <button type="button" className="btn quiet" onClick={() => setConfirmDel(false)}>취소</button>
+              <span>{init.mode === "post" ? tt("editor.deleteThisPostAnd") : tt("editor.deleteThisPageItll")}</span>
+              <button type="button" className="btn danger" disabled={busy} onClick={del}>{tt("menuAdmin.delete2")}</button>
+              <button type="button" className="btn quiet" onClick={() => setConfirmDel(false)}>{tt("menuAdmin.cancel")}</button>
             </span>
           )}
         </span>
-        <button type="submit" className="btn solid" disabled={busy}>{busy ? "저장하는 중…" : submitLabel}</button>
+        <button type="submit" className="btn solid" disabled={busy}>{busy ? tt("common.saving") : submitLabel}</button>
       </div>
     </form>
   );
@@ -266,25 +271,26 @@ function SeoBox({ slug, title, excerpt, body, seoTitle, setSeoTitle, seoDesc, se
   slug: string; title: string; excerpt: string; body: string;
   seoTitle: string; setSeoTitle: (v: string) => void; seoDesc: string; setSeoDesc: (v: string) => void; noindex: boolean; setNoindex: (v: boolean) => void;
 }) {
+  const tt = useT("admin");
   const siteName = useBrand().name;
   const [open, setOpen] = useState(!!(seoTitle || seoDesc || noindex));
-  const t = seoTitle || title || "제목";
+  const t = seoTitle || title || tt("admin.title");
   const auto = excerpt || body.replace(/!\[[^\]]*\]\([^)]*\)|[#>*_`\[\]()]/g, " ").replace(/\s+/g, " ").trim().slice(0, 160);
   const d = seoDesc || auto;
   return (
     <details className="seo-box" open={open} onToggle={(e) => setOpen((e.target as HTMLDetailsElement).open)}>
-      <summary>검색 설정{noindex ? " · 검색에 안 나옴" : seoTitle || seoDesc ? " · 따로 정함" : ""}</summary>
-      <div className="seo-preview" aria-label="검색 결과 미리보기">
-        <span className="seo-url">{site.domain} › posts › {slug || "주소"}</span>
+      <summary>{tt("editor.searchSettings")}{noindex ? tt("editor.hiddenFromSearch") : seoTitle || seoDesc ? tt("editor.custom") : ""}</summary>
+      <div className="seo-preview" aria-label={tt("editor.searchResultPreview")}>
+        <span className="seo-url">{site.domain} › posts › {slug || tt("adminPages.address")}</span>
         <b className={t.length > S_TITLE ? "long" : undefined}>{t.length > S_TITLE + 8 ? `${t.slice(0, S_TITLE + 8)}…` : t} - {siteName}</b>
-        <p>{d.length > S_DESC + 20 ? `${d.slice(0, S_DESC + 20)}…` : d || "요약이 없어요."}</p>
+        <p>{d.length > S_DESC + 20 ? `${d.slice(0, S_DESC + 20)}…` : d || tt("editor.noSummary")}</p>
       </div>
-      <label className="field"><span>검색 제목 <small className={`num${(seoTitle || title).length > S_TITLE ? " over" : ""}`}>{(seoTitle || title).length}/{S_TITLE}</small></span>
-        <input type="text" value={seoTitle} maxLength={80} placeholder={title || "비워 두면 글 제목을 써요"} onChange={(e) => setSeoTitle(e.target.value)} /></label>
-      <label className="field"><span>검색 설명 <small className={`num${d.length > S_DESC ? " over" : ""}`}>{d.length}/{S_DESC}</small></span>
-        <textarea rows={2} value={seoDesc} maxLength={200} placeholder={auto || "비워 두면 한 줄 요약을 써요"} onChange={(e) => setSeoDesc(e.target.value)} /></label>
-      <label className="check"><input type="checkbox" checked={noindex} onChange={(e) => setNoindex(e.target.checked)} />이 글은 검색에 내보내지 않기 (사이트에서는 그대로 보여요)</label>
-      <small className="hint">한글 제목은 {S_TITLE}자, 설명은 {S_DESC}자 안쪽이 검색 결과에서 잘리지 않아요.</small>
+      <label className="field"><span>{tt("editor.searchTitle")} <small className={`num${(seoTitle || title).length > S_TITLE ? " over" : ""}`}>{(seoTitle || title).length}/{S_TITLE}</small></span>
+        <input type="text" value={seoTitle} maxLength={80} placeholder={title || tt("editor.ifEmptyThePost")} onChange={(e) => setSeoTitle(e.target.value)} /></label>
+      <label className="field"><span>{tt("editor.searchDescription")} <small className={`num${d.length > S_DESC ? " over" : ""}`}>{d.length}/{S_DESC}</small></span>
+        <textarea rows={2} value={seoDesc} maxLength={200} placeholder={auto || tt("editor.ifEmptyTheOne")} onChange={(e) => setSeoDesc(e.target.value)} /></label>
+      <label className="check"><input type="checkbox" checked={noindex} onChange={(e) => setNoindex(e.target.checked)} />{tt("editor.dontShowThisPost")}</label>
+      <small className="hint">{tt("editor.titlesUnderCharactersAnd", { S_TITLE, S_DESC })}</small>
     </details>
   );
 }

@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { GetCommand, PutCommand } from "@aws-sdk/lib-dynamodb";
 import { ddb, TABLE } from "./aws";
 import type { User } from "./auth/users";
+import { getT } from "@/i18n/server";
 
 /* 자동 걸러내기(관리 > 신고). 게시판 글, 댓글, 쪽지를 올릴 때 확인한다. 운영진·관리자는 걸러내지 않는다.
    - 금칙어: 띄어쓰기·기호를 빼고 비교한다("광 고"도 걸린다). 걸리면 올리지 않고 이유를 알려 준다
@@ -23,20 +24,21 @@ export async function saveMod(m: ModSettings): Promise<void> {
 }
 
 /** 올려도 되는지. 막을 때는 안내 문구를 돌려준다 */
-export async function screen(user: User, text: string, kind: "post" | "comment" | "dm"): Promise<string | null> {
+export async function screen(user: User, text: string, kind: "post" | "comment" | "dm", opts: { skipDup?: boolean } = {}): Promise<string | null> {
   if (user.grade === "admin" || user.grade === "staff") return null;
   const m = await getMod();
   if (!m.on) return null;
   const n = norm(text);
+  const t = await getT("public");
   const hit = m.words.find((w) => { const x = norm(w); return x.length >= 2 && n.includes(x); });
-  if (hit) return "이 사이트에서 쓸 수 없는 낱말이 들어 있어요. 고친 뒤 다시 올려 주세요.";
+  if (hit) return t("mod.banned");
   if (user.grade === "new" && m.newLinks >= 0) {
     const links = (text.match(/https?:\/\/|www\./gi) ?? []).length;
-    if (links > m.newLinks) return m.newLinks === 0 ? "새내기는 링크를 넣을 수 없어요. 정회원이 되면 넣을 수 있어요." : `새내기는 링크를 ${m.newLinks}개까지 넣을 수 있어요.`;
+    if (links > m.newLinks) return m.newLinks === 0 ? t("mod.noLinks") : t("mod.maxLinks", { n: m.newLinks });
   }
-  if (m.dup) {
+  if (m.dup && !opts.skipDup) {
     const prev = (await ddb().send(new GetCommand({ TableName: TABLE, Key: { PK: `USER#${user.sub}`, SK: "LASTTEXT" } }))).Item;
-    if (prev && prev.h === textHash(kind, text) && Date.now() - Date.parse(String(prev.at)) < 10 * 60_000) return "같은 내용을 방금 올렸어요. 잠시 뒤에 다시 해 주세요.";
+    if (prev && prev.h === textHash(kind, text) && Date.now() - Date.parse(String(prev.at)) < 10 * 60_000) return t("mod.dup");
   }
   return null;
 }

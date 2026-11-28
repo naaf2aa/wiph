@@ -30,8 +30,3 @@ export const THEME_SCRIPT = `(function(){try{var m=localStorage.getItem('themeMo
 /** 기본 스킨용: 사용자가 라이트·다크를 골랐을 때만 정하고, 자동이면 기기 설정(prefers-color-scheme)을 따른다. */
 export const THEME_SCRIPT_SYSTEM = `(function(){try{var m=localStorage.getItem('themeMode');if(m==='light'||m==='dark')document.documentElement.dataset.theme=m}catch(e){}})();`;
 
-export const kstDate = (iso: string) => {
-  const k = new Date(Date.parse(iso) + 9 * 3600000);
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${k.getUTCFullYear()}.${pad(k.getUTCMonth() + 1)}.${pad(k.getUTCDate())}`;
-};

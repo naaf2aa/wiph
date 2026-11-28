@@ -8,8 +8,11 @@ import { setStored, useStored } from "@/lib/useStored";
 import { MediaPanel, type EFile, type EPhoto } from "../admin/MediaPanel";
 import { AiPanel } from "../admin/AiPanel";
 import type { RichHandle } from "../admin/RichEditor";
+import { useZone, useT } from "@/i18n/client";
+import { fromLocalInput } from "@/lib/zone";
+import { EditorLoading } from "@/components/EditorLoading";
 
-const RichEditor = dynamic(() => import("../admin/RichEditor").then((m) => m.RichEditor), { ssr: false, loading: () => <div className="rich rich-loading">편집기를 불러오는 중…</div> });
+const RichEditor = dynamic(() => import("../admin/RichEditor").then((m) => m.RichEditor), { ssr: false, loading: () => <EditorLoading /> });
 
 export type BoardFormInit = {
   board: string; boardName: string; no?: number; title: string; body: string; secret: boolean; ai?: "help" | "write"; allowAi?: boolean;
@@ -19,6 +22,8 @@ export type BoardFormInit = {
 
 /* 게시판 글쓰기·고치기. 공개 예정·사라지는 시각은 새 글에서만 정하고, 정한 글은 제목을 바꿀 수 없다. */
 export function BoardForm({ init, blockedMsg }: { init: BoardFormInit; blockedMsg?: string }) {
+  const t = useT("public");
+  const z = useZone();
   const router = useRouter();
   const isNew = !init.no;
   const [title, setTitle] = useState(init.title);
@@ -50,13 +55,13 @@ export function BoardForm({ init, blockedMsg }: { init: BoardFormInit; blockedMs
   const aiLabel = aiPick ?? aiAuto;
   const submit = async () => {
     setErr("");
-    if (!title.trim()) { setErr("제목을 써 주세요."); return; }
-    if (!body.trim()) { setErr("내용을 써 주세요."); return; }
+    if (!title.trim()) { setErr(t("boardForm.pleaseWriteATitle")); return; }
+    if (!body.trim()) { setErr(t("boardForm.pleaseWriteTheContent")); return; }
     setBusy(true);
-    if (isNew && poll.on && poll.options.filter((o) => o.trim()).length < 2) { setErr("투표에 고를 것을 두 개 이상 써 주세요."); return; }
-    const payload = { board: init.board, no: init.no, title, body, secret, photos, files, ai: aiLabel, ...(isNew && poll.on ? { poll: { options: poll.options, multi: poll.multi, ...(poll.end ? { endsAt: new Date(poll.endsAt).toISOString() } : {}) } } : {}),
-      ...(isNew ? { publishAt: pub === "later" ? new Date(pubAt).toISOString() : null, expireAt: exp === "set" ? new Date(expAt).toISOString() : null } : {}) };
-    const r = await fetch("/api/boards/posts", { method: isNew ? "POST" : "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify(payload) }).then((x) => x.json()).catch(() => ({ error: "서버 응답을 읽지 못했어요." }));
+    if (isNew && poll.on && poll.options.filter((o) => o.trim()).length < 2) { setErr(t("boardForm.addAtLeastTwo")); return; }
+    const payload = { board: init.board, no: init.no, title, body, secret, photos, files, ai: aiLabel, ...(isNew && poll.on ? { poll: { options: poll.options, multi: poll.multi, ...(poll.end ? { endsAt: fromLocalInput(z, poll.endsAt) } : {}) } } : {}),
+      ...(isNew ? { publishAt: pub === "later" ? fromLocalInput(z, pubAt) : null, expireAt: exp === "set" ? fromLocalInput(z, expAt) : null } : {}) };
+    const r = await fetch("/api/boards/posts", { method: isNew ? "POST" : "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify(payload) }).then((x) => x.json()).catch(() => ({ error: t("follow.couldntReadTheServer") }));
     setBusy(false);
     if (r.error) { setErr(r.error); return; }
     router.push(r.url); router.refresh();
@@ -65,15 +70,15 @@ export function BoardForm({ init, blockedMsg }: { init: BoardFormInit; blockedMs
   return (
     <form className="form-grid" noValidate onSubmit={(e) => { e.preventDefault(); submit(); }}>
       {blockedMsg && <div className="banner warn"><span>{blockedMsg}</span></div>}
-      <label className="field"><span>제목</span>
+      <label className="field"><span>{t("boardForm.title")}</span>
         <input type="text" value={title} maxLength={80} readOnly={titleLocked} onChange={(e) => setTitle(e.target.value)} autoFocus={isNew} />
-        {titleLocked && <small className="hint">공개 예정이거나 사라지는 글이라 제목을 바꿀 수 없어요.</small>}
+        {titleLocked && <small className="hint">{t("boardForm.youCantChangeThe")}</small>}
       </label>
-      <div className="field"><span id="bbodyLabel">내용</span>
+      <div className="field"><span id="bbodyLabel">{t("boardForm.content")}</span>
         <div className="editor-head">
-          <div className="seg mode-seg" role="radiogroup" aria-label="편집 방식">
+          <div className="seg mode-seg" role="radiogroup" aria-label={t("boardForm.editingMode")}>
             <label><input type="radio" name="bmode" checked={editMode === "rich"} onChange={() => { setStored("editorMode", "rich"); setRichKey((k) => k + 1); }} /><span>WYSIWYG</span></label>
-            <label><input type="radio" name="bmode" checked={editMode === "md"} onChange={() => setStored("editorMode", "md")} /><span>마크다운</span></label>
+            <label><input type="radio" name="bmode" checked={editMode === "md"} onChange={() => setStored("editorMode", "md")} /><span>{t("boardForm.markdown")}</span></label>
           </div>
         </div>
         {/* 내 API 키를 넣은 회원만 쓸 수 있다(요금은 각자) */}
@@ -81,71 +86,71 @@ export function BoardForm({ init, blockedMsg }: { init: BoardFormInit; blockedMs
         {editMode === "rich"
           ? <RichEditor key={richKey} value={body} onChange={setBody} photos={photos} handle={rich} labelledBy="bbodyLabel" />
           : <textarea ref={ta} rows={12} value={body} maxLength={20000} aria-labelledby="bbodyLabel" onChange={(e) => setBody(e.target.value)} />}
-        <small className="hint">{editMode === "rich" ? "보이는 그대로 써요. 언제든 마크다운으로 바꿔 고칠 수 있어요." : "마크다운으로 써요."} 2만 자까지.</small>
+        <small className="hint">{editMode === "rich" ? t("boardForm.writeAsItWill") : t("boardForm.writeInMarkdown")} {t("boardForm.upTo20000")}</small>
       </div>
-      {init.needPhoto && <p className="hint need-photo">이 게시판은 사진 게시판이에요. 사진을 한 장 이상 올려 주세요. 첫 사진이 목록에 보여요.</p>}
-      {init.allowFiles && <MediaPanel board={init.board} limitNote="한 장에 20MB까지." photos={photos} setPhotos={setPhotos} cover={undefined} setCover={() => {}} files={files} setFiles={setFiles} insert={insert} removeFromBody={removeFromBody} />}
+      {init.needPhoto && <p className="hint need-photo">{t("boardForm.thisIsAPhoto")}</p>}
+      {init.allowFiles && <MediaPanel board={init.board} limitNote={t("boardForm.upTo20mbPer")} photos={photos} setPhotos={setPhotos} cover={undefined} setCover={() => {}} files={files} setFiles={setFiles} insert={insert} removeFromBody={removeFromBody} />}
       <div className="opts">
         {aiLabel && (
           <div className="field ai-label-field">
-            <span>AI 표시</span>
-            <div className="seg" role="radiogroup" aria-label="AI 표시">
-              <label><input type="radio" name="bai" checked={aiLabel === "help"} onChange={() => setAiPick("help")} /><span>AI 도움</span></label>
-              <label><input type="radio" name="bai" checked={aiLabel === "write"} onChange={() => setAiPick("write")} /><span>AI 작성</span></label>
+            <span>{t("comments.aiLabel")}</span>
+            <div className="seg" role="radiogroup" aria-label={t("comments.aiLabel")}>
+              <label><input type="radio" name="bai" checked={aiLabel === "help"} onChange={() => setAiPick("help")} /><span>{t("aiBadge.help")}</span></label>
+              <label><input type="radio" name="bai" checked={aiLabel === "write"} onChange={() => setAiPick("write")} /><span>{t("aiBadge.write")}</span></label>
             </div>
-            <small className="hint">AI로 쓴 내용이 들어가서 글 제목 옆에 표시돼요. 일부만 도움을 받았으면 &lsquo;AI 도움&rsquo;, 절반 이상을 AI가 썼으면 &lsquo;AI 작성&rsquo;이에요.{aiAuto && !aiPick ? ` 지금은 넣은 분량으로 '${aiAuto === "write" ? "AI 작성" : "AI 도움"}'을 골라 두었어요.` : ""}</small>
+            <small className="hint">{t("boardForm.contentWrittenWithAi")}{aiAuto && !aiPick ? ` ${t("boardForm.aiAutoPicked", { label: t(`aiBadge.${aiAuto}`) })}` : ""}</small>
           </div>
         )}
-        {init.allowSecret && <label className="check"><input type="checkbox" checked={secret} onChange={(e) => setSecret(e.target.checked)} />비밀글 (쓴 사람과 운영진만 볼 수 있어요)</label>}
+        {init.allowSecret && <label className="check"><input type="checkbox" checked={secret} onChange={(e) => setSecret(e.target.checked)} />{t("boardForm.privatePostOnlyYou")}</label>}
         {isNew && (
           <>
-            <div className="field"><span>공개 시각</span>
-              <div className="seg" role="radiogroup" aria-label="공개 시각">
-                <label><input type="radio" name="pub" checked={pub === "now"} onChange={() => setPub("now")} /><span>지금 공개</span></label>
-                <label><input type="radio" name="pub" checked={pub === "later"} onChange={() => setPub("later")} /><span>예약</span></label>
+            <div className="field"><span>{t("boardForm.publishTime")}</span>
+              <div className="seg" role="radiogroup" aria-label={t("boardForm.publishTime")}>
+                <label><input type="radio" name="pub" checked={pub === "now"} onChange={() => setPub("now")} /><span>{t("boardForm.publishNow")}</span></label>
+                <label><input type="radio" name="pub" checked={pub === "later"} onChange={() => setPub("later")} /><span>{t("boardForm.schedule")}</span></label>
               </div>
-              {pub === "later" && <input type="datetime-local" value={pubAt} min={init.minPub} onChange={(e) => setPubAt(e.target.value)} aria-label="공개할 날짜와 시각" style={{ maxWidth: 260 }} />}
+              {pub === "later" && <input type="datetime-local" value={pubAt} min={init.minPub} onChange={(e) => setPubAt(e.target.value)} aria-label={t("boardForm.publishDateAndTime")} style={{ maxWidth: 260 }} />}
             </div>
-            <div className="field"><span>사라지는 시각</span>
-              <div className="seg" role="radiogroup" aria-label="사라지는 시각">
-                <label><input type="radio" name="exp" checked={exp === "none"} onChange={() => setExp("none")} /><span>사라지지 않음</span></label>
-                <label><input type="radio" name="exp" checked={exp === "set"} onChange={() => setExp("set")} /><span>시각 정하기</span></label>
+            <div className="field"><span>{t("boardForm.disappearTime")}</span>
+              <div className="seg" role="radiogroup" aria-label={t("boardForm.disappearTime")}>
+                <label><input type="radio" name="exp" checked={exp === "none"} onChange={() => setExp("none")} /><span>{t("boardForm.doesntDisappear")}</span></label>
+                <label><input type="radio" name="exp" checked={exp === "set"} onChange={() => setExp("set")} /><span>{t("boardForm.setATime")}</span></label>
               </div>
               {exp === "set" && <>
-                <input type="datetime-local" value={expAt} onChange={(e) => setExpAt(e.target.value)} aria-label="사라질 날짜와 시각" style={{ maxWidth: 260 }} />
-                <small className="hint">공개된 뒤 최소 1시간은 보여야 해요. 사라진 뒤에도 제목은 남고, 내용은 서버에 보관돼요.</small>
+                <input type="datetime-local" value={expAt} onChange={(e) => setExpAt(e.target.value)} aria-label={t("boardForm.disappearDateAndTime")} style={{ maxWidth: 260 }} />
+                <small className="hint">{t("boardForm.itMustStayVisible")}</small>
               </>}
             </div>
-            {willLock && <p className="hint" style={{ margin: 0 }}>공개 예정이거나 사라지는 글은 올린 뒤 제목을 바꿀 수 없어요.</p>}
+            {willLock && <p className="hint" style={{ margin: 0 }}>{t("boardForm.youCantChangeThe2")}</p>}
           </>
         )}
       </div>
       {isNew && (
-        <div className="field poll-edit"><span>투표</span>
-          <label className="check"><input type="checkbox" checked={poll.on} onChange={(e) => setPoll({ ...poll, on: e.target.checked })} />이 글에 투표 넣기 (올린 뒤에는 바꿀 수 없어요)</label>
+        <div className="field poll-edit"><span>{t("boardForm.poll")}</span>
+          <label className="check"><input type="checkbox" checked={poll.on} onChange={(e) => setPoll({ ...poll, on: e.target.checked })} />{t("boardForm.addAPollTo")}</label>
           {poll.on && <>
             {poll.options.map((o, i) => (
               <div key={i} className="poll-edit-row">
-                <input type="text" value={o} maxLength={60} placeholder={`고를 것 ${i + 1}`} aria-label={`고를 것 ${i + 1}`} onChange={(e) => setPoll({ ...poll, options: poll.options.map((x, j) => (j === i ? e.target.value : x)) })} />
-                {poll.options.length > 2 && <button type="button" className="btn quiet" aria-label={`고를 것 ${i + 1} 빼기`} onClick={() => setPoll({ ...poll, options: poll.options.filter((_, j) => j !== i) })}>빼기</button>}
+                <input type="text" value={o} maxLength={60} placeholder={t("boardForm.option", { v: i + 1 })} aria-label={t("boardForm.option", { v: i + 1 })} onChange={(e) => setPoll({ ...poll, options: poll.options.map((x, j) => (j === i ? e.target.value : x)) })} />
+                {poll.options.length > 2 && <button type="button" className="btn quiet" aria-label={t("boardForm.removeOption", { v: i + 1 })} onClick={() => setPoll({ ...poll, options: poll.options.filter((_, j) => j !== i) })}>{t("boardForm.remove")}</button>}
               </div>
             ))}
-            {poll.options.length < 6 && <button type="button" className="btn quiet poll-add" onClick={() => setPoll({ ...poll, options: [...poll.options, ""] })}>고를 것 더하기</button>}
+            {poll.options.length < 6 && <button type="button" className="btn quiet poll-add" onClick={() => setPoll({ ...poll, options: [...poll.options, ""] })}>{t("boardForm.addOption")}</button>}
             <div className="poll-edit-row">
-              <label className="check"><input type="checkbox" checked={poll.multi} onChange={(e) => setPoll({ ...poll, multi: e.target.checked })} />여러 개 고를 수 있게</label>
+              <label className="check"><input type="checkbox" checked={poll.multi} onChange={(e) => setPoll({ ...poll, multi: e.target.checked })} />{t("boardForm.allowMultipleChoices")}</label>
             </div>
             <div className="poll-edit-row">
-              <label className="check"><input type="checkbox" checked={poll.end} onChange={(e) => setPoll({ ...poll, end: e.target.checked })} />마감 시각 정하기</label>
-              {poll.end && <input type="datetime-local" value={poll.endsAt} min={init.minPub} aria-label="투표 마감 날짜와 시각" onChange={(e) => setPoll({ ...poll, endsAt: e.target.value })} style={{ maxWidth: 260 }} />}
-              {!poll.end && <span className="hint">마감 없이 계속 받아요.</span>}
+              <label className="check"><input type="checkbox" checked={poll.end} onChange={(e) => setPoll({ ...poll, end: e.target.checked })} />{t("boardForm.setAClosingTime")}</label>
+              {poll.end && <input type="datetime-local" value={poll.endsAt} min={init.minPub} aria-label={t("boardForm.pollClosingDateAnd")} onChange={(e) => setPoll({ ...poll, endsAt: e.target.value })} style={{ maxWidth: 260 }} />}
+              {!poll.end && <span className="hint">{t("boardForm.staysOpenWithNo")}</span>}
             </div>
           </>}
         </div>
       )}
       {err && <p className="err" role="alert" style={{ margin: 0 }}>{err}</p>}
       <div className="actions">
-        <Link className="btn quiet" href={init.no ? `/board/${init.board}/${init.no}` : `/board/${init.board}`}>취소</Link>
-        <button type="submit" className="btn solid" disabled={busy || !!blockedMsg}>{busy ? "올리는 중…" : !isNew ? "저장" : pub === "later" ? "예약하기" : "올리기"}</button>
+        <Link className="btn quiet" href={init.no ? `/board/${init.board}/${init.no}` : `/board/${init.board}`}>{t("common.cancel")}</Link>
+        <button type="submit" className="btn solid" disabled={busy || !!blockedMsg}>{busy ? t("comments.posting") : !isNew ? t("common.save") : pub === "later" ? t("boardForm.schedule2") : t("boardForm.post")}</button>
       </div>
     </form>
   );

@@ -7,13 +7,15 @@ import { siteSkin } from "@/skins/site";
 import { cookies } from "next/headers";
 import { TSKIN_PREFIX } from "./tskin-id";
 import { QueryCommand } from "@aws-sdk/lib-dynamodb";
+import { DEFAULT_LANG, isLang, type Lang } from "@/i18n/core";
+import { setZoneHint } from "./zone";
 
 /* 관리 > 사이트: 이름·설명·소개·운영자, 로고, 파비콘, 스킨, 강조색. 다시 배포하지 않아도 바로 바뀐다.
    site.config.json 값이 처음 값이고, SITE/BRAND에 저장한 값이 그 위에 덮인다(비운 칸은 설정 파일 값).
    로고·파비콘 이미지는 올린 사진(media/<id>)을 가리킨다. */
 export type BrandLogo = { type: "text"; text: string } | { type: "image"; key: string; w: number; h: number } | { type: "skin" | "deltav" };
-export type Brand = { name?: string; description?: string; about?: string; operator?: string; contact?: string; privacyEffective?: string; since?: number; logo?: BrandLogo; favicon?: { key: string }; skin?: Skin; accent?: string; accentDark?: string };
-export type SiteView = { name: string; description: string; about: string; operator: string; contact: string; privacyEffective: string; since: number; logo: LogoConfig; favicon: string | null; skin: Skin; accent?: string; accentDark?: string };
+export type Brand = { name?: string; description?: string; about?: string; operator?: string; contact?: string; privacyEffective?: string; since?: number; logo?: BrandLogo; favicon?: { key: string }; skin?: Skin; accent?: string; accentDark?: string; lang?: Lang; timeZone?: string };
+export type SiteView = { name: string; description: string; about: string; operator: string; contact: string; privacyEffective: string; since: number; logo: LogoConfig; favicon: string | null; skin: Skin; accent?: string; accentDark?: string; lang: Lang; timeZone: string };
 
 export async function getBrand(): Promise<Brand> {
   if (!TABLE) return {};
@@ -43,13 +45,24 @@ export async function getSite(): Promise<SiteView> {
   if (logo.type === "text" && !logo.text) logo = { type: "text", text: name };
   // 스킨 그림 로고는 그 스킨에 로고가 있을 때만. 없으면 사이트 이름 글자
   if ((logo.type === "skin" || logo.type === "deltav") && !(skin !== "default" && siteSkin?.Logo)) logo = { type: "text", text: name };
+  const lang = isLang(b.lang) ? b.lang : DEFAULT_LANG, timeZone = validTz(b.timeZone) ?? DEFAULT_TZ;
+  setZoneHint({ lang, tz: timeZone });
   return {
     name, description: b.description || site.description, about: b.about || site.about, operator: b.operator || site.operator,
     contact: b.contact || site.contact.privacy, privacyEffective: b.privacyEffective || site.privacyEffective, since: b.since || site.since,
     logo, favicon: b.favicon ? `/${b.favicon.key}/640.webp` : null,
     skin,
     accent: b.accent ?? site.theme.accent, accentDark: b.accentDark ?? site.theme.accentDark,
+    // 사이트 언어·시간대(관리 > 사이트). 처음 값은 한국어·서울
+    lang, timeZone,
   };
+}
+
+export const DEFAULT_TZ = "Asia/Seoul";
+/** IANA 시간대 이름이면 그대로, 아니면 null */
+export function validTz(v: unknown): string | null {
+  if (typeof v !== "string" || !v) return null;
+  try { new Intl.DateTimeFormat("en", { timeZone: v }); return v; } catch { return null; }
 }
 
 /** 올려 둔 템플릿 스킨 id(콘텐츠 버전마다 한 번 읽는다) */

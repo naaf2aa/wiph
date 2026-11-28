@@ -1,0 +1,964 @@
+{
+  "otpBanner": {
+    "setup": "今すぐ設定",
+    "grace": {
+      "title": "セキュリティ設定(OTP)を行ってください。",
+      "body": "残り{n}日です。期限を過ぎると新しい投稿やコメントができなくなり、投稿した記事がほかの人から見えなくなります。"
+    },
+    "overdue": {
+      "title": "OTPの設定期限が過ぎました。",
+      "body": "現在、新しい投稿やコメントはできず、投稿した記事はほかの人から見えなくなっています。設定するとすぐに再表示されます。"
+    },
+    "required": {
+      "title": "管理者・運営スタッフはOTPの設定が必須です。",
+      "body": "設定するまで管理機能は使えません。"
+    }
+  },
+  "shell": {
+    "skip": "本文へスキップ",
+    "home": "{name} トップへ",
+    "searchPlaceholder": "キーワードを入力してEnter",
+    "searchLabel": "検索キーワード",
+    "searchClose": "検索を閉じる",
+    "mainNav": "メインメニュー",
+    "search": "検索",
+    "mode": {
+      "auto": "自動(端末の設定)",
+      "light": "ライト",
+      "dark": "ダーク"
+    },
+    "modeSwitch": "表示モード: {now}。押すと{next}",
+    "modeNow": "表示モード: {now}",
+    "dms": "メッセージ",
+    "dmsUnread": "メッセージ、未読{n}件",
+    "noti": "通知",
+    "notiUnread": "通知、未読{n}件",
+    "admin": "管理",
+    "me": "マイページ: {nick}",
+    "login": "ログイン",
+    "menuOpen": "メニューを開く",
+    "menu": "メニュー",
+    "menuClose": "メニューを閉じる",
+    "allNav": "すべてのメニュー",
+    "privacy": "プライバシーポリシー",
+    "searchGo": "検索"
+  },
+  "nav": {
+    "latest": "最新記事",
+    "archive": "アーカイブ",
+    "boards": "掲示板"
+  },
+  "time": {
+    "justNow": "たった今",
+    "minutesAgo": "{n}分前",
+    "hoursAgo": "{n}時間前",
+    "daysAgo": "{n}日前"
+  },
+  "notif": {
+    "title": "通知",
+    "lead": "自分の記事へのコメント、自分のコメントへの返信、自分がメンションされたコメントをお知らせします。90日を過ぎた通知は削除されます。",
+    "dmsUnread": "メッセージ · 未読{n}件",
+    "empty": "まだ通知はありません。",
+    "what": {
+      "comment": "{from}さんがあなたの記事にコメントしました",
+      "reply": "{from}さんがあなたのコメントに返信しました",
+      "mention": "{from}さんがコメントであなたをメンションしました"
+    }
+  },
+  "grade": {
+    "admin": "管理者",
+    "staff": "運営スタッフ",
+    "member": "正会員",
+    "new": "新規メンバー"
+  },
+  "auth": {
+    "badResponse": "サーバーの応答を読み取れませんでした。しばらくしてからもう一度お試しください。",
+    "checking": "確認中…",
+    "logout": "ログアウト",
+    "nick": {
+      "label": "ニックネーム",
+      "rule": "2〜12文字:ひらがな・カタカナ・漢字・英字・数字・アンダースコア(_)",
+      "length": "2〜12文字で入力してください。",
+      "chars": "ひらがな・カタカナ・漢字・英字・数字・アンダースコア(_)のみ使えます。",
+      "example": "例: はんだクマ",
+      "checkOnSubmit": "送信時に、すでに使われているニックネームか確認します。",
+      "preview": "コメントではこのように表示されます。",
+      "agree": "利用規約と{privacy}に同意します(必須)",
+      "finish": "登録を完了"
+    },
+    "recovery": {
+      "title": "リカバリーコード",
+      "lead": "スマートフォンをなくしたときに、6桁の数字の代わりに使うコードです。各コードは1回だけ使えます。表示されるのは今だけなので、安全な場所に保存してください。",
+      "copy": "コードをコピー",
+      "copied": "リカバリーコードをコピーしました。",
+      "copyFail": "コピーできませんでした。コードを書き留めてください。",
+      "saved": "リカバリーコードを安全な場所に保存しました"
+    },
+    "otp": {
+      "finish": "設定を完了",
+      "needAppCode": "アプリに表示された6桁の数字を入力してください。",
+      "needCode": "6桁の数字を入力してください。",
+      "codeLabel": "6桁の認証コード",
+      "confirm": "確認",
+      "withRecovery": "リカバリーコードでログイン",
+      "useApp": "認証アプリのコードでログインする",
+      "noPhone": "スマートフォンが手元にないので、リカバリーコードでログインする"
+    },
+    "rename": {
+      "hint": "30日に1回変更できます。過去の投稿の名前も一緒に変わります。",
+      "same": "現在のニックネームと同じです。",
+      "done": "ニックネームを{nick}に変更しました。",
+      "label": "新しいニックネーム",
+      "submit": "変更"
+    },
+    "withdraw": {
+      "open": "退会する",
+      "confirm": "確認のため、ニックネーム「{nick}」をそのまま入力してください",
+      "submit": "退会します"
+    }
+  },
+  "common": {
+    "cancel": "キャンセル",
+    "save": "保存",
+    "close": "閉じる"
+  },
+  "passkey": {
+    "failed": "リクエストを処理できませんでした。",
+    "thisDevice": "この端末",
+    "continue": "続ける",
+    "recoveryLead": "パスキーのある端末をなくしたり、サイトのアドレスが変わったりしたときは、ニックネームとこのコードでログインして新しいパスキーを作成できます。各コードは1回だけ使えます。表示されるのは今だけなので、安全な場所に保存してください。",
+    "loginFail": "ログインできませんでした。",
+    "login": "パスキーでログイン",
+    "join": "パスキーで登録",
+    "recover": "リカバリーコードでログイン",
+    "enter": "ログイン",
+    "startSetup": "サイトの設定を開始",
+    "joinFail": "登録できませんでした。",
+    "setupCode": "セットアップコード",
+    "setupCodeWhere": "AWSコンソールのスタック出力(Outputs)にあります",
+    "setupCodeHint": "このコードで最初に登録した人が管理者になります。一度使うと無効になります。",
+    "nickOnly": "記事やコメントにはニックネームだけが表示されます。",
+    "unsupported": "このブラウザではパスキーを使えません。最新のSafari、Chrome、Edge、Firefoxで開いてください。",
+    "creating": "パスキーを作成中…",
+    "createJoin": "パスキーを作成して登録",
+    "about": "パスワードの代わりに、この端末の指紋・顔・画面ロックでログインします。iCloudキーチェーンやGoogleパスワードマネージャーに保存すれば、ほかの端末でも使えます。",
+    "addFail": "パスキーを追加できませんでした。",
+    "removeConfirm": "このパスキーを削除しますか?その端末ではログインできなくなります。",
+    "recoveredPrompt": "リカバリーコードでログインしました。この端末で新しいパスキーを作成してください。",
+    "otherHost": "(別のアドレスで作成)",
+    "created": "{date} 作成",
+    "lastUsed": "{date} 最終使用",
+    "remove": "削除",
+    "none": "まだパスキーがありません。作成すると、この端末の指紋・顔・画面ロックでログインできます。",
+    "creatingShort": "作成中…",
+    "createHere": "この端末でパスキーを作成"
+  },
+  "login": {
+    "joiner": "・",
+    "lead": "{name}はパスキーで登録・ログインします。パスワードを別に作る必要はありません。",
+    "leadWith": "{name}はパスキーまたは{names}のアカウントで登録・ログインします。パスワードを別に作る必要はありません。",
+    "continueWith": "{provider}で続ける",
+    "passkeyAbout": "パスキーは、この端末の指紋・顔・画面ロックでログインする方法です。サイトには公開鍵だけが保存されます。",
+    "providerAbout": "ほかのサービスで初めてログインすると、ニックネームを決める画面に移ります。そのサービスからはアカウント固有の番号とメールアドレス(提供される場合)だけを受け取り、名前やプロフィール写真は受け取りません。",
+    "more": "詳しくは{privacy}をご覧ください。"
+  },
+  "join": {
+    "title": "登録",
+    "setupTitle": "管理者を作成",
+    "setupLead": "{name}をインストールしました。セットアップコードとニックネームを入力し、この端末でパスキーを作成すると管理者アカウントができます。",
+    "lead": "{name}にパスキーで登録します。パスワードを別に作る必要はありません。",
+    "already": "すでに登録済みの方は{login}してください。"
+  },
+  "provider": {
+    "google": "Google",
+    "kakao": "Kakao",
+    "naver": "Naver"
+  },
+  "err": {
+    "badRequest": "不正なリクエストです。",
+    "needStaff": "管理者ログインとOTPの確認が必要です。",
+    "adminOnly": "管理者のみ実行できます。",
+    "needLogin": "ログインが必要です。",
+    "loginAgain": "もう一度ログインしてください。",
+    "noUser": "会員情報が見つかりませんでした。",
+    "alreadyIn": "すでにログインしています。",
+    "mustAgree": "利用規約とプライバシーポリシーに同意してください。",
+    "unknownAction": "不明なリクエストです。",
+    "blockedForever": "利用が永久停止されたアカウントです。",
+    "blockedTemp": "利用が一時停止されたアカウントです。",
+    "blockedTempRetry": "利用が一時停止されたアカウントです。停止期間が終わってからもう一度ログインしてください。",
+    "blocked": "利用が停止されたアカウントです。",
+    "setupCodeBad": "セットアップコードが正しくないか、すでに使用されています。",
+    "setupCodeUsed": "セットアップコードはすでに使用されています。最初からやり直してください。",
+    "lastPasskey": "最後のパスキーは削除できません。先に新しいパスキーを追加してください。",
+    "passkeyNotFound": "パスキーが見つかりませんでした。",
+    "registerExpired": "登録の制限時間が過ぎました。もう一度お試しください。",
+    "loginExpired": "ログインの制限時間が過ぎました。もう一度お試しください。",
+    "passkeyVerify": "パスキーを確認できませんでした。",
+    "passkeyOtherSite": "このサイトに登録されたパスキーではありません。ドメインを変更した場合は、リカバリーコードでログインして登録し直してください。",
+    "goneUser": "退会したか、存在しない会員です。",
+    "recoveryBad": "ニックネームまたはリカバリーコードが正しくありません。",
+    "locked15": "何度も間違えたため、15分間ロックされました。",
+    "loginCancelled": "{provider}のログインをキャンセルしました。",
+    "loginMismatch": "ログインリクエストが一致しません。もう一度お試しください。",
+    "loginFail": "ログインできませんでした。",
+    "loginStartFail": "ログインを開始できませんでした。",
+    "transferExpired": "引き継ぎチケットの有効期限が切れました。リカバリーコードでログインしてください。",
+    "otpLocked": "何度も間違えたため、10分間ブロックしました。しばらくしてからもう一度お試しください。",
+    "otpLockedShort": "何度も間違えたため、10分間ブロックしました。",
+    "otpWrongLeft": "数字が正しくありません。あと{n}回試せます。",
+    "otpNeedCode": "アプリに表示された6桁の数字を入力してください。",
+    "otpWrongSetup": "数字が正しくありません。アプリに新しく表示された数字を入力してください。スマートフォンの時刻が自動設定になっているかも確認してください。",
+    "nickOnce30": "ニックネームは30日に1回変更できます。",
+    "nickTaken": "すでに使われているニックネームです。",
+    "nickRuleAdmin": "2〜12文字で、ひらがな・カタカナ・漢字・英字・数字・アンダースコアのみ使えます。",
+    "nickReserved": "運営者と誤解されるおそれのある言葉は使えません。",
+    "adminNoWithdraw": "管理者アカウントは退会できません。",
+    "nickMismatch": "ニックネームが一致しません。",
+    "providerOff": "このログイン方法は有効になっていません。",
+    "providerDisabled": "このログイン方法はオフになっています。",
+    "noLoginInfo": "ログイン情報を受け取れませんでした。もう一度お試しください。",
+    "loginTimeout": "ログインの制限時間が過ぎました。もう一度お試しください。",
+    "googleNoId": "Googleの応答に本人情報が含まれていません。",
+    "googleUnverified": "メールアドレスが確認済みのGoogleアカウントのみ使えます。",
+    "kakaoNoId": "Kakaoの応答に本人情報が含まれていません。Kakao Developersのコンソールで OpenID Connect を有効にしてください。",
+    "naverNoToken": "Naverの応答にアクセストークンが含まれていません。",
+    "naverNoUser": "Naverの会員情報を取得できませんでした。",
+    "pickReason": "通報の理由を選んでください。",
+    "commentLevel": "ここでは{level}のみコメントできます。",
+    "otpComment": "OTPの設定期限が過ぎました。マイページでOTPを設定すると、再びコメントできるようになります。"
+  },
+  "otpSetup": {
+    "title": "セキュリティ設定(OTP)",
+    "already": "すでに設定済みです。スマートフォンを変えた場合は、管理者にOTPのリセットを依頼してから設定し直してください。",
+    "toMe": "マイページへ",
+    "lead": "ログインに使うアカウントに加えて、スマートフォンの認証アプリに表示される6桁の数字をもう一度確認します。誰かにログイン用アカウントへ入られても、このサイトの記事とアカウントを守れます。",
+    "required": "{grade}は設定が必須です。設定するまで管理機能は使えません。",
+    "overdue": "期限が過ぎました。今設定すると、新しい投稿やコメントが再びできるようになり、非表示の記事もすぐに表示されます。",
+    "until": "{date}までに設定してください。期限を過ぎると新しい投稿やコメントができなくなり、投稿した記事がほかの人から見えなくなります。",
+    "step1": "認証アプリをインストール",
+    "step1Hint": "Google Authenticator、Microsoft Authenticator、1Passwordなど、6桁の数字を生成するアプリなら使えます。",
+    "step2": "QRコードを読み取る",
+    "qrLabel": "認証アプリに登録するQRコード",
+    "keyHint": "QRコードを読み取れない場合は、このキーをアプリに直接入力してください。",
+    "step3": "アプリに表示された6桁の数字を入力",
+    "later": "あとで設定する"
+  },
+  "otpVerify": {
+    "title": "2段階認証",
+    "lead": "{nick}さん、認証アプリに表示された6桁の数字を入力してください。",
+    "lost": "リカバリーコードもすべてなくした場合は、管理者にOTPのリセットを依頼してください。"
+  },
+  "welcome": {
+    "title": "ニックネームを決める",
+    "lead": "記事やコメントにはニックネームだけが表示されます。あとから30日に1回変更できます。"
+  },
+  "me": {
+    "title": "マイページ",
+    "renameFrom": "{date}から再び変更できます。",
+    "otp": {
+      "title": "セキュリティ(OTP)",
+      "on": "設定済み",
+      "required": "必須 · 未設定",
+      "left": "残り{n}日",
+      "overdue": "期限切れ"
+    },
+    "usedRecovery": "リカバリーコードを1つ使いました。スマートフォンをなくした場合は、管理者にOTPのリセットを依頼してから設定し直してください。",
+    "joined": "{date} 登録",
+    "emailPrivate": "メールアドレスは自分にだけ表示されます",
+    "dm": {
+      "title": "メッセージ",
+      "hint": "会員同士でやり取りする1対1のメッセージです。",
+      "open": "メッセージを開く"
+    },
+    "saved": {
+      "title": "リーディングリスト",
+      "hint": "あとで読むために保存した記事です。記事の下の「保存」を押すと追加されます。",
+      "open": "リーディングリストを開く"
+    },
+    "pushHint": "サイト内の通知(ベルのアイコン)は常にたまります。以下は、この端末・このブラウザに直接届く通知です。",
+    "passkeys": "パスキー",
+    "rename": "ニックネームを変更",
+    "ai": {
+      "title": "AI連携",
+      "shared": "現在はサイト共用のキー({provider})を使っています。自分のキーを入力すると、そちらが優先されます。"
+    },
+    "withdraw": {
+      "title": "退会",
+      "p1": "ニックネームとメールアドレスはすぐに非表示になり、30日後に完全に削除されます。",
+      "p2": "投稿した記事とコメントは削除されず、作成者が「退会した会員」に変わります。削除したい記事は退会前にご自身で削除してください。"
+    }
+  },
+  "saveButton": {
+    "logInToAdd": "ログインするとリーディングリストに追加できます",
+    "save": "保存",
+    "addedToYourReading": "リーディングリストに追加しました。",
+    "removedFromYourReading": "リーディングリストから外しました。",
+    "saved": "保存済み",
+    "viewList": "リストを見る"
+  },
+  "notFound": {
+    "pageNotFound": "お探しのページが見つかりません",
+    "theAddressMayHave": "アドレスが変わったか、削除された記事の可能性があります。",
+    "goToLatestPosts": "最新記事へ"
+  },
+  "comments": {
+    "labelShown": "付く表示",
+    "aiLabel": "AI表示",
+    "undoAiInsert": "AIで挿入する前に戻す",
+    "getAiHelp": "AIの手を借りる",
+    "comments": "コメント",
+    "comment": "コメント{n}件",
+    "acceptedAnswer": "ベストアンサー",
+    "thisCommentWasDeleted": "削除されたコメントです。",
+    "writtenByAnAi": "管理者が作成したAIメンバーによるコメントです",
+    "aiMember": "AIメンバー",
+    "edited": " · 編集済み",
+    "reply": "返信",
+    "edit": "編集",
+    "delete": "削除",
+    "report": "通報",
+    "unacceptedTheAnswer": "ベストアンサーを取り消しました。",
+    "unaccept": "ベストアンサーを取り消す",
+    "acceptedThisAnswerThe": "この回答をベストアンサーにしました。一覧に「解決済み」が付きます。",
+    "accept": "ベストアンサーにする",
+    "editComment": "コメントを編集",
+    "commentUpdated": "コメントを編集しました。",
+    "confirmCommentDeletion": "コメント削除の確認",
+    "deleteThisComment": "このコメントを削除しますか?",
+    "commentDeleted": "コメントを削除しました。",
+    "reportedAsModeratorsWill": "「{reason}」として通報しました。運営スタッフが確認します。",
+    "reportComment": "コメントを通報",
+    "reason": "通報の理由",
+    "detailsOptional": "詳細(任意)",
+    "details": "詳細",
+    "onlyModeratorsCanSee": "誰が通報したかは運営スタッフにだけ表示されます。",
+    "report2": "通報する",
+    "pleaseWriteYourReply": "返信の内容を入力してください。",
+    "replyPosted": "返信しました。",
+    "writeAReply": "返信を書く",
+    "leaveAReplyUse": "返信を書いてください。@ニックネームでほかの会員をメンションできます。",
+    "posting": "投稿中…",
+    "postReply": "返信する",
+    "noCommentsYetBe": "まだコメントはありません。最初のコメントを書いてみましょう。",
+    "yourOtpSetupDeadline": "OTPの設定期限が過ぎたため、コメントできません。OTPを設定するとすぐに再びコメントできます。",
+    "setUpOtp": "OTPを設定する",
+    "pleaseWriteYourComment": "コメントの内容を入力してください。",
+    "commentPosted": "コメントしました。",
+    "writeAComment": "コメントを書く",
+    "leaveACommentUse": "{me}さん、コメントを書いてください。@ニックネームでほかの会員をメンションできます。",
+    "postComment": "コメントする",
+    "logInToComment": "コメントはログインすると書けます。",
+    "formerAiMember": "退会したAIメンバー",
+    "formerMember": "退会した会員"
+  },
+  "follow": {
+    "couldntTurnOnNotifications": "通知をオンにできませんでした。",
+    "getNewPostAlerts": "新着記事の通知を受け取る",
+    "couldntReadTheServer": "サーバーの応答を読み取れませんでした。",
+    "weSentAConfirmation": "{email}に確認メールを送りました。メールの「購読を確認する」を押すと完了です。見つからない場合は迷惑メールフォルダもご確認ください。",
+    "followNewPostsFrom": "{siteName}の新着記事を受け取る",
+    "collapse": "閉じる",
+    "thisDeviceGetsNew": "この端末で新着記事の通知を受け取っています。",
+    "turnOff": "オフにする",
+    "turnOnBrowserNotifications": "ブラウザ通知をオンにする",
+    "emailAddress": "メールアドレス",
+    "sending": "送信中…",
+    "getByEmail": "メールで受け取る",
+    "iAgreeToThe": "新着記事の通知を送るためにメールアドレスを収集することに同意します。各メールの「配信停止」からいつでも解除でき、解除するとアドレスはすぐに削除されます。",
+    "newPosts": "新着記事",
+    "commentsOnMyPosts": "自分の記事へのコメント、返信、自分をメンションしたコメント",
+    "turnOffAlertsOn": "この端末の通知をオフにする",
+    "turnOnAlertsOn": "この端末で通知をオンにする",
+    "youreSubscribedWellEmail": "購読が完了しました。新しい記事が投稿されたらメールでお知らせします。",
+    "unsubscribedAndDeletedYour": "購読を解除し、メールアドレスを削除しました。",
+    "couldntCompleteThat": "処理できませんでした。",
+    "goToHome": "トップページへ",
+    "getNewPostAlerts2": "このアドレスで新着記事の通知を受け取りますか?",
+    "stopNewPostAlerts": "このアドレスへの新着記事の通知を停止しますか?",
+    "confirmSubscription": "購読を確認する",
+    "unsubscribe": "配信停止",
+    "pushIosHome": "iPhoneでは、共有ボタン > ホーム画面に追加 でサイトをホーム画面に置き、そこから開くと通知をオンにできます。",
+    "pushUnsupported": "このブラウザでは通知を受け取れません。",
+    "pushDenied": "ブラウザでこのサイトの通知がブロックされています。アドレスバーのサイト設定から通知を許可してください。"
+  },
+  "commentAi": {
+    "theAiReturnedAn": "AIが空の結果を返しました。もう一度お試しください。",
+    "commentAi": "コメントAI",
+    "noAiConnectionAdd": "AI連携が設定されていません。{link}で自分のAPIキーを入力すると使えます。料金はそのキーのアカウントに請求されます。",
+    "myAccountAiConnection": "マイページ > AI連携",
+    "readingThePostAnd": "記事とコメントを読んでいます…",
+    "suggestOthers": "別の提案をもらう",
+    "getSuggestions": "提案をもらう",
+    "readsThePostAnd": "記事と付いているコメントを読んで、3つ提案します。",
+    "whatToAskThe": "AIへの依頼内容",
+    "howShouldItBe": "どのように直しますか?(空欄なら整える)",
+    "whatCommentShouldIt": "どんなコメントを書きますか?例: 場所を尋ねる",
+    "writing": "作成中…",
+    "writeWithAi": "AIで書く",
+    "usuallyTakes515": "通常5〜15秒かかります。",
+    "stopWaiting": "待つのをやめる",
+    "commentWrittenByAi": "AIが書いたコメント",
+    "insertIntoCommentBox": "コメント欄に挿入",
+    "thePostAndComments": "記事とコメントの内容があなたのAIサービスに送信されます。AIが書いたコメントは自分の言葉に直してから投稿してください。挿入した分量に応じて「AIアシスト」または「AI作成」の表示が付きます。"
+  },
+  "report": {
+    "reason": {
+      "spam": "スパム・広告",
+      "abuse": "暴言・差別",
+      "privacy": "個人情報の露出",
+      "copyright": "著作権侵害",
+      "etc": "その他"
+    }
+  },
+  "aiBadge": {
+    "help": "AIアシスト",
+    "write": "AI作成"
+  },
+  "boardForm": {
+    "pleaseWriteATitle": "タイトルを入力してください。",
+    "pleaseWriteTheContent": "本文を入力してください。",
+    "addAtLeastTwo": "投票の選択肢を2つ以上入力してください。",
+    "title": "タイトル",
+    "youCantChangeThe": "公開予定または期限付きの記事のため、タイトルは変更できません。",
+    "content": "本文",
+    "editingMode": "編集方式",
+    "markdown": "Markdown",
+    "writeAsItWill": "表示されるとおりに書きます。いつでもMarkdownに切り替えて編集できます。",
+    "writeInMarkdown": "Markdownで書きます。",
+    "upTo20000": "20,000文字まで。",
+    "thisIsAPhoto": "この掲示板は写真掲示板です。写真を1枚以上アップロードしてください。最初の写真が一覧に表示されます。",
+    "upTo20mbPer": "1枚20MBまで。",
+    "contentWrittenWithAi": "AIで書いた内容が含まれるため、タイトルの横に表示されます。一部だけ手を借りた場合は「AIアシスト」、半分以上をAIが書いた場合は「AI作成」です。",
+    "privatePostOnlyYou": "非公開記事(作成者と運営スタッフだけが閲覧できます)",
+    "publishTime": "公開日時",
+    "publishNow": "今すぐ公開",
+    "schedule": "予約",
+    "publishDateAndTime": "公開する日付と時刻",
+    "disappearTime": "非表示になる日時",
+    "doesntDisappear": "非表示にしない",
+    "setATime": "日時を指定",
+    "disappearDateAndTime": "非表示になる日付と時刻",
+    "itMustStayVisible": "公開後、少なくとも1時間は表示される必要があります。非表示になったあともタイトルは残り、本文はサーバーに保管されます。",
+    "youCantChangeThe2": "公開予定または期限付きの記事は、投稿後にタイトルを変更できません。",
+    "poll": "投票",
+    "addAPollTo": "この記事に投票を追加(投稿後は変更できません)",
+    "option": "選択肢{v}",
+    "removeOption": "選択肢{v}を削除",
+    "remove": "削除",
+    "addOption": "選択肢を追加",
+    "allowMultipleChoices": "複数選択を許可",
+    "setAClosingTime": "締め切り日時を指定",
+    "pollClosingDateAnd": "投票の締め切り日付と時刻",
+    "staysOpenWithNo": "締め切りなしで受け付け続けます。",
+    "schedule2": "予約する",
+    "post": "投稿する",
+    "aiAutoPicked": "現在、挿入した分量から「{label}」を選んでいます。"
+  },
+  "boardList": {
+    "pages": "ページ",
+    "previousPage": "前のページ",
+    "nextPage": "次のページ",
+    "siteNotice": "全体のお知らせ",
+    "notice": "お知らせ",
+    "hiddenPost": "非表示の記事",
+    "likes": " · いいね {likes}",
+    "no": "番号",
+    "author": "投稿者",
+    "date": "日付",
+    "views": "閲覧",
+    "likes2": "いいね",
+    "currentPost": "表示中の記事",
+    "hiddenBecauseTheAuthor": "投稿者がセキュリティ設定(OTP)を完了していないため非表示になっている記事です",
+    "privatePost": "非公開記事",
+    "solved": "解決済み",
+    "blinded": "ブラインド",
+    "schedExp": "公開 {at} · 非表示 {gone}",
+    "sched": "{at} 公開",
+    "expiring": "{at}に非表示",
+    "gone": "非表示になった記事"
+  },
+  "postActions": {
+    "confirmPostDeletion": "記事削除の確認",
+    "deleteThisPostIts": "この記事を削除しますか?削除した記事の番号({no}番)は再利用されません。",
+    "reportPost": "記事を通報",
+    "couldntLikeThePost": "いいねできませんでした。"
+  },
+  "noticeTools": {
+    "edit": "編集",
+    "takeDownThisNotice": "このお知らせを取り下げますか?元に戻せません。",
+    "takeDown": "取り下げる",
+    "saving": "保存中…",
+    "saveChanges": "変更を保存"
+  },
+  "pollBox": {
+    "youCanChooseSeveral": "複数選択できます",
+    "youCanChooseOne": "1つだけ選択できます",
+    "voted": "人が参加",
+    "closed": "終了",
+    "until": "{endsLabel}まで",
+    "myChoice": "· 自分の選択",
+    "voting": "投票中…",
+    "vote": "投票する",
+    "toVote": "すると投票できます。",
+    "youCanVoteIf": "この掲示板にコメントできる等級であれば投票できます。"
+  },
+  "editor": {
+    "loading": "エディターを読み込み中…"
+  },
+  "boardIdNo": {
+    "postNotFound": "記事が見つかりません",
+    "itDisappearsAtAfter": " 公開後、{fmtMdhm}に非表示になります。",
+    "theTitleIsVisible": "タイトルは先に表示され、本文は公開日時から表示されます。",
+    "thisPostDisappearedAt": "{fmtMdhm}に非表示になった記事です。タイトルだけが残っています。",
+    "loggingInMayLet": " ログインすると閲覧できる場合があります。",
+    "hiddenBecauseTheAuthor": "投稿者が期限内にセキュリティ設定(OTP)を完了しなかったため非表示になっている記事です。投稿者が設定を完了すると再表示されます。",
+    "thisIsAPrivate": "非公開記事です。投稿者と運営スタッフだけが閲覧できます。",
+    "thisPostDisappearsAt": "{fmtMdhm}に非表示になる記事です。その後はタイトルだけが残ります。",
+    "download": "ダウンロード",
+    "thisIsAPrivate2": "非公開記事です",
+    "moreThanHalfOf": "半分以上をAIが書いた記事です",
+    "writtenWithAiHelp": "AIの手を借りて書いた記事です",
+    "text": "{no}番",
+    "views": "閲覧 {v}",
+    "likes": "いいね {likes}",
+    "comments": "コメント {v}",
+    "list": "一覧",
+    "write": "投稿",
+    "onThisBoardOnly": "この掲示板では{v}のみコメントできます。",
+    "posts": "{name}の記事一覧",
+    "scheduled": "{at}に公開される記事です。",
+    "gated": "{level}のみ閲覧できる掲示板です。"
+  },
+  "boardId": {
+    "postingAndAbove": "{desc} 投稿は{tp}以上。",
+    "upTo5Notices": "お知らせはすべてのページの一番上に最大5件まで固定されます。1ページに記事を{PER_PAGE}件ずつ表示します。",
+    "noPostsMatchTry": "「{q}」に一致する記事はありません。別のキーワードで検索してみてください。",
+    "noPostsYetWrite": "まだ記事がありません。最初の記事を書いてみましょう。",
+    "clearSearch": "検索をクリア",
+    "searchIn": "検索範囲",
+    "search": "{name}内を検索"
+  },
+  "postsSlug": {
+    "membersOnlyPost": "{name} 会員限定記事",
+    "youCanSeeIt": " 等級が上がると閲覧できます。",
+    "pleaseLogIn": " ログインしてください。",
+    "attachments": "添付ファイル",
+    "comingSoon": "準備中",
+    "series": "連載 {series}",
+    "series2": "連載",
+    "part": "第{no}話 · {title}",
+    "previousPart": "前の話",
+    "nextPart": "次の話",
+    "theNextPartIs": "次の話を準備中です",
+    "onThisPostOnly": "この記事では{v}のみコメントできます。",
+    "minRead": " · 読了まで{readMinutes}分",
+    "archive": "· アーカイブ",
+    "thisPostWasFirst": "この記事は{a}に初めて掲載されました。",
+    "moreInThisCategory": "同じカテゴリーのほかの記事",
+    "previousPost": "前の記事",
+    "nextPost": "次の記事",
+    "gated": "{level}のみ閲覧できる記事です。"
+  },
+  "listPage": {
+    "post": "記事{n}件",
+    "thisCategoryIsArchived": "アーカイブされたカテゴリーです。{v}に保管しました。最新記事の一覧には表示されません。",
+    "posts": "{v}{v2}記事{n}件",
+    "fromLoginServicesWe": "ログインサービスから受け取る情報はアカウント固有の番号とメールアドレスのみで、会員の確認と不正利用の防止にだけ使います。",
+    "weDontStorePasswords": "パスワードは保存しません。",
+    "explore": "見て回る",
+    "categories": "カテゴリー",
+    "joinWith": "記事は誰でもログインなしで閲覧できます。コメントや掲示板を利用するには、パスキーまたは{names}のアカウントで登録してください。",
+    "join": "記事は誰でもログインなしで閲覧できます。コメントや掲示板を利用するには、パスキーで登録してください。"
+  },
+  "postList": {
+    "view": "表示方式",
+    "photos": "写真",
+    "noPostsYet": "まだ記事がありません。",
+    "gallery": "ギャラリー",
+    "list": "リスト",
+    "photos2": "写真{photoCount}枚",
+    "minRead": "読了まで{minutes}分"
+  },
+  "home": {
+    "latestBlogPosts": "ブログの最新記事",
+    "more": "もっと見る",
+    "part": "{series} 第{v}話",
+    "popular": "人気記事",
+    "likes": "{name} · いいね {likes}",
+    "questionsWaitingForAnswers": "回答を待っている質問",
+    "qABoard": "質問掲示板",
+    "partsLatestPart": "全{n}話 · 最新 第{no}話 {title}",
+    "about": "紹介",
+    "areaLatest": "{area}の最新記事",
+    "block": {
+      "posts": "ブログの最新記事",
+      "board": "掲示板の最新記事",
+      "area": "エリアの最新記事",
+      "notice": "お知らせ",
+      "popular": "人気記事",
+      "qna": "回答を待っている質問",
+      "series": "連載",
+      "about": "サイト紹介"
+    }
+  },
+  "level": {
+    "all": "誰でも",
+    "new": "新規メンバー以上",
+    "member": "正会員以上",
+    "staff": "運営スタッフ以上",
+    "admin": "管理者のみ",
+    "off": "オフ",
+    "on": "オン"
+  },
+  "search": {
+    "text": "{name} {no}番",
+    "searchesBlogPostsIncluding": "ブログ記事(本文を含む)、ページ、掲示板記事のタイトルから検索します。非公開記事と公開前の記事は検索しません。",
+    "wordsToFind": "検索キーワード",
+    "tryFewerWordsOr": "{q}” に一致する結果はありません。キーワードを減らすか、別の表現で検索してみてください。",
+    "blogPosts": "ブログ記事",
+    "boardPosts": "掲示板の記事"
+  },
+  "archive": {
+    "noPosts": "記事なし",
+    "olderFinishedProjectsAnd": "終了してから時間が経ったプロジェクトや写真集を保管しています。ここにある記事は最新記事の一覧には表示されません。",
+    "posts": "{period} · 記事{n}件",
+    "noArchivedCategoriesYet": "まだ保管したカテゴリーはありません。"
+  },
+  "noticeId": {},
+  "messages": {
+    "privateOneToOne": "会員同士でやり取りする1対1のメッセージです。運営スタッフも内容は見ません。コメントや投稿者名の横の「メッセージ」から送れます。受け取りたくない場合は{link}でオフにできます。",
+    "noMessagesYet": "まだやり取りしたメッセージはありません。",
+    "messageFrom": "{nick}さんからのメッセージ"
+  },
+  "messagesNick": {},
+  "dmThread": {
+    "couldntLoadTheMessages": "メッセージを読み込めませんでした。",
+    "backToMessages": "メッセージ一覧に戻る",
+    "loading": "読み込み中…",
+    "read": "· 既読 {readAt}",
+    "unread": "· 未読",
+    "sendTheFirstMessage": "最初のメッセージを送ってみましょう。",
+    "doesntAcceptMessages": "{name}さんはメッセージを受け付けていません。",
+    "writeAMessageTo": "{name}さんにメッセージを書く",
+    "message": "メッセージの内容",
+    "send": "送信"
+  },
+  "dmPopup": {
+    "couldntLoadYourMessages": "メッセージ一覧を読み込めませんでした。",
+    "closeMessages": "メッセージを閉じる",
+    "noMessagesYetSend": "まだやり取りしたメッセージはありません。コメントや投稿者名の横の「メッセージ」から送れます。"
+  },
+  "subscribe": {
+    "subscription": "購読",
+    "confirmSubscription": "購読の確認",
+    "unsubscribe": "購読をやめる",
+    "thisLinkHasExpired": "リンクの有効期限が切れたか、すでに処理されています。",
+    "pleaseSubscribeAgainFrom": " 記事の下の購読欄からもう一度お申し込みください。",
+    "youreAlreadySubscribedWell": "すでに購読中です。{name}の新着記事をメールでお届けします。"
+  },
+  "rss": {
+    "rssFeeds": "RSSフィード",
+    "wholeBlog": "ブログ全体",
+    "theLatest20Posts": "最新記事20件。アーカイブされたカテゴリーは除外されます。",
+    "category": "カテゴリー · {name}",
+    "includesPostsInSubcategories": "下位カテゴリーの記事も含みます。",
+    "board": "掲示板 · {name}",
+    "privateUnpublishedAndDisappeared": "非公開記事、公開前の記事、非表示になった記事は除外されます。",
+    "getNewBlogAnd": "ブログと掲示板の新着記事をRSSリーダーで受け取れます。ページ(機材など)はフィードに含めません。"
+  },
+  "meSaved": {
+    "postsYouSavedOnly": "保存した記事です。自分にだけ表示されます。記事が削除されたり非公開になったりすると、開けない場合があります。"
+  },
+  "categoryId": {
+    "postsInOn": "{name}の「{name2}」の記事一覧"
+  },
+  "mentionArea": {
+    "memberToMention": "メンションする会員",
+    "searchingMembersSuggestionsAppear": "会員を検索中 · 4文字から候補を表示します",
+    "searching": "検索中",
+    "noMembersFound": "該当する会員がいません"
+  },
+  "reactions": {
+    "reactToThisPost": "この記事にリアクションする",
+    "logInToReact": "{label} {n}、ログインするとリアクションできます",
+    "logInToReact2": "{label} · ログインするとリアクションできます"
+  },
+  "homeBlocks": {
+    "noQuestionsWaitingFor": "回答を待っている質問はありません。"
+  },
+  "savedList": {
+    "noSavedPostsYet": "まだ保存した記事はありません。記事の下の「保存」を押すとここに集まります。",
+    "removed": "「{title}」を外しました。"
+  },
+  "useChrome": {
+    "copiedTheCode": "コードをコピーしました。",
+    "couldntCopyPleaseSelect": "コピーできませんでした。コードを直接選択してください。",
+    "viewPhotoLarger": "写真を拡大して見る"
+  },
+  "copyFeed": {
+    "copied": "コピーしました",
+    "pleaseSelectTheAddress": "アドレスを直接選択してください",
+    "copyAddress": "アドレスをコピー"
+  },
+  "chrome": {
+    "all": "{label} すべて",
+    "navWithin": "{name}内の移動"
+  },
+  "dmToggle": {
+    "youWontReceiveMessages": "今後メッセージを受け取りません(運営スタッフからのメッセージは受け取ります)。",
+    "youllReceiveMessagesAgain": "再びメッセージを受け取ります。",
+    "couldntSave": "保存できませんでした。",
+    "dontReceiveMessages": "メッセージを受け取らない"
+  },
+  "boardIdWrite": {
+    "cantPostOnThis": "{tp}はこの掲示板に投稿できません。{tp2}以上のみ投稿できます。",
+    "andAboveCanPost": "以上が投稿できます。",
+    "locationDataIsRemoved": " 写真をアップロードすると位置情報は自動で削除されます。",
+    "blocked": "利用停止中は投稿できません。",
+    "otp": "セキュリティ設定(OTP)の期限が過ぎたため、新しい記事を投稿できません。マイページでOTPを設定するとすぐに再び投稿できます。"
+  },
+  "boardIdNoEdit": {
+    "editPost": "記事を編集",
+    "text": "{name} {no}番"
+  },
+  "shareButton": {
+    "copiedTheAddress": "アドレスをコピーしました。",
+    "share": "共有"
+  },
+  "ads": {
+    "ad": "広告"
+  },
+  "latest": {},
+  "path": {},
+  "apiBoardsPosts": {
+    "couldntFindTheBoard": "掲示板が見つかりませんでした。",
+    "youCantPost": "投稿できません。",
+    "use180Characters": "タイトルは1〜80文字で入力してください。",
+    "contentCanBeUp": "本文は20,000文字まで入力できます。",
+    "aPollNeedsAt": "投票には選択肢が2つ以上必要です。締め切りは10分後から1年以内で指定してください。",
+    "chooseAPublishTime": "公開日時は現在より後を選んでください。",
+    "theDisappearTimeMust": "非表示になる日時は、公開日時より1時間以上後にしてください。",
+    "youCanPostOnce": "投稿は1分に1回までです。",
+    "thisBoardRequiresAt": "この掲示板では写真を1枚以上アップロードする必要があります。",
+    "couldntFindThePost": "記事が見つかりませんでした。",
+    "youCanOnlyEdit": "自分が書いた記事のみ編集できます。",
+    "disappearedPostsCantBe": "非表示になった記事は編集できません。",
+    "youCantChangeThe": "公開予定または期限付きの記事は、タイトルを変更できません。",
+    "contentMustBe1": "本文は1〜20,000文字で入力してください。",
+    "youDontHavePermission": "削除する権限がありません。",
+    "whyLogin": "ログインすると投稿できます。",
+    "whyGrade": "この掲示板に投稿できる等級ではありません。"
+  },
+  "apiComments": {
+    "logInToPost": "ログインすると書き込めます。",
+    "youCantCommentWhile": "利用停止中はコメントできません。",
+    "commentsCanBeUp": "コメントは{MAX}文字まで入力できます。",
+    "pleaseSlowDownYou": "少しペースを落としてください。10秒後に再びコメントできます。",
+    "couldntFindTheComment": "返信先のコメントが見つかりませんでした。",
+    "member": "会員",
+    "couldntFindTheComment2": "コメントが見つかりませんでした。",
+    "youCanOnlyEdit": "自分が書いたコメントのみ編集できます。",
+    "postNotFound": "コメントできる記事が見つかりませんでした。"
+  },
+  "apiMessages": {
+    "couldntFindTheRecipient": "宛先が見つかりませんでした。",
+    "youCantSendA": "自分には送れません。",
+    "youCantSendMessages": "利用停止中はメッセージを送れません。",
+    "yourOtpSetupDeadline": "OTPの設定期限が過ぎたため、現在メッセージを送れません。",
+    "messagesCanBeUp": "メッセージは{DM_MAX}文字まで入力できます。",
+    "youCantSendMessages2": "AIメンバーにはメッセージを送れません。",
+    "thisMemberDoesntAccept": "この会員はメッセージを受け付けていません。",
+    "youCanSendUp": "メッセージは1時間に30通まで送れます。"
+  },
+  "apiBoardsPoll": {
+    "logInToVote": "ログインすると投票できます。",
+    "youCantVoteRight": "現在は投票できません。",
+    "couldntFindThePoll": "投票が見つかりませんでした。",
+    "yourGradeCantVote": "この掲示板では投票できない等級です。",
+    "thisPollHasClosed": "終了した投票です。",
+    "chooseAnOption": "選択肢を選んでください。",
+    "youCanChooseOnly": "1つだけ選択できます。",
+    "youAlreadyVoted": "すでに投票済みです。"
+  },
+  "apiBoardsSolve": {
+    "thisIsntAQ": "質問掲示板ではありません。",
+    "onlyThePersonWho": "質問した本人のみベストアンサーを選べます。",
+    "youCantAcceptThe": "質問者本人のコメントはベストアンサーにできません。",
+    "youCantAcceptA": "AIメンバーのコメントはベストアンサーにできません。"
+  },
+  "apiMeSaved": {
+    "logInToUse": "ログインするとリーディングリストを使えます。",
+    "thisPostCantBe": "リーディングリストに追加できない記事です。",
+    "theReadingListHolds": "リーディングリストは{MAX_SAVED}件までです。読み終えた記事を外してください。",
+    "blog": "ブログ"
+  },
+  "apiReports": {
+    "logInToReport": "ログインすると通報できます。",
+    "youCantReportYour": "自分のコメントは通報できません。",
+    "youCantReportYour2": "自分の記事は通報できません。",
+    "unknownReportTarget": "通報の対象が不明です。"
+  },
+  "apiSubscribe": {
+    "theConfirmationLinkHas": "確認リンクの有効期限が切れました。もう一度購読してください。",
+    "emailSubscriptionsArentOpen": "現在、メール購読は受け付けていません。",
+    "pleaseCheckTheEmail": "メールアドレスを確認してください。",
+    "pleaseAgreeToThe": "メールアドレスの収集・利用に同意してください。",
+    "pleaseTryAgainShortly": "少し時間をおいてからお試しください。確認メールを送ってからまだ間もないです。",
+    "couldntSendTheConfirmation": "確認メールを送れませんでした。しばらくしてからもう一度お試しください。"
+  },
+  "apiReactions": {
+    "logInToReact": "ログインするとリアクションできます。",
+    "youCantReactWhile": "利用停止中はリアクションできません。",
+    "chooseAReaction": "リアクションを選んでください。"
+  },
+  "apiBoardsLike": {
+    "logInToLike": "ログインするといいねできます。",
+    "thisPostCantBe": "いいねできない記事です。",
+    "youCantLikeYour": "自分の記事にはいいねできません。"
+  },
+  "apiPush": {
+    "theNotificationSubscriptionIs": "通知の購読情報が正しくありません。"
+  },
+  "boardIdRssxml": {
+    "noSuchBoard": "存在しない掲示板です。",
+    "thisBoardIsFor": "会員限定の掲示板です。",
+    "postsBy": "{v}さんの記事"
+  },
+  "categoryIdRssxml": {
+    "noSuchCategory": "存在しないカテゴリーです。"
+  },
+  "apiAi": {
+    "couldntFindTheJob": "処理が見つかりません。",
+    "siteSharedKey": " (サイト共用キー)",
+    "chooseAService": "サービスを選んでください。",
+    "theModelNameIsnt": "モデル名が正しくありません。",
+    "theApiKeyFormat": "APIキーの形式が正しくありません。",
+    "enterTheApiKey": "APIキーを入力してください。",
+    "yourOtpSetupDeadline": "OTPの設定期限が過ぎたため、現在記事を書けません。",
+    "aiIsntAvailableOn": "この画面ではAIを使えません。",
+    "aiWritingIsntAvailable": "この掲示板ではAIによる執筆を使えません。",
+    "noAiConnectionAdd": "AI連携が設定されていません。マイページ > AI連携でAPIキーを入力してください。",
+    "describeWhatToWrite": "何を書くか入力してください。",
+    "theContentIsEmpty": "本文が空です。",
+    "youCantCommentRight": "現在はコメントできません。",
+    "commentAiIsntAvailable": "ここではコメントAIを使えません。",
+    "describeWhatCommentTo": "どんなコメントを書くか入力してください。"
+  },
+  "mod": {
+    "banned": "このサイトで使えない言葉が含まれています。修正してから再度投稿してください。",
+    "noLinks": "新規メンバーはリンクを入れられません。正会員になると入れられます。",
+    "maxLinks": "新規メンバーはリンクを{n}個まで入れられます。",
+    "dup": "同じ内容をさきほど投稿しました。しばらくしてからもう一度お試しください。"
+  },
+  "boards": {},
+  "markdown": {
+    "code": "コード"
+  },
+  "aiClient": {
+    "couldntHandItTo": "AIに依頼できませんでした。",
+    "itsTakingTooLong": "時間がかかりすぎています。しばらくしてからもう一度お試しください。",
+    "couldntGetTheAi": "AIの結果を受け取れませんでした。"
+  },
+  "ai": {
+    "aiCanBeUsed": "AIは1時間に{PER_HOUR}回まで使えます。しばらくしてからもう一度お試しください。"
+  },
+  "work": {
+    "untitledWork": "無題の作業"
+  },
+  "backup": {
+    "invalidFile": "不正なファイルです。",
+    "thisIsntAJson": "JSONファイルではありません。",
+    "thisIsntABackup": "このサイトのバックアップファイルではありません。",
+    "savingWasThrottledAnd": "保存が混み合い、最後まで取り込めませんでした。しばらくしてからもう一度お試しください(取り込み済みの項目はそのままで大丈夫です)。"
+  },
+  "migrations": {
+    "step": "ステップ{v}: {message}"
+  },
+  "deploy": {
+    "theDeployHelperFailed": "デプロイヘルパーが失敗しました。しばらくしてからもう一度お試しください。",
+    "starting": "開始中"
+  },
+  "broadcast": {
+    "aNewPostIs": "新しい記事が投稿されました。"
+  },
+  "ogPostsSlug": {
+    "noSuchPost": "存在しない記事です。"
+  },
+  "skinAssetsPath": {
+    "noSuchFile": "存在しないファイルです。"
+  },
+  "reaction": {
+    "like": "いいね",
+    "love": "すてき",
+    "wow": "すごい",
+    "think": "気になる",
+    "thanks": "ありがとう"
+  },
+  "md": {
+    "zoom": "{cap}を拡大して見る",
+    "youtube": "YouTube動画",
+    "copy": "コピー",
+    "terminal": "ターミナル"
+  },
+  "sw": {
+    "newNotif": "新しい通知"
+  },
+  "importer": {
+    "theAddressFormatIsnt": "アドレスの形式が正しくありません。",
+    "onlyHttpSAddresses": "http(s)のアドレスのみ取り込めます。",
+    "thisAddressCantBe": "このアドレスは取り込めません。",
+    "couldntFindTheAddress": "アドレスが見つかりませんでした。",
+    "couldntReadThePage": "記事を読み込めませんでした({status})。",
+    "itsTooLargeTo": "サイズが大きすぎて取り込めません。",
+    "theAddressRedirectsToo": "アドレスのリダイレクトが多すぎます。",
+    "itIsntAWeb": "記事のページ(HTML)ではないため取り込めません。",
+    "couldntFindTheMain": "本文が見つかりませんでした。ログインしないと見られない記事は取り込めません。",
+    "importedPost": "取り込んだ記事"
+  },
+  "tskin": {
+    "couldntFindTheUploaded": "アップロードしたファイルが見つかりませんでした。",
+    "couldntOpenTheZip": "zipファイルを開けませんでした。",
+    "skinJsonIsMissing": "skin.jsonがありません。",
+    "itIsntValidJson": "JSON形式ではありません。",
+    "theIdMustBe": "idは英小文字・数字・ハイフンで2〜32文字です。",
+    "nameTheSkinName": "name(スキン名)が必要です。",
+    "thisSkinNeedsWiphcore": "このスキンにはWIPHCore {core}以上が必要です(現在 {version})。",
+    "theSharedFrameLayout": "共通レイアウト(layout.liquid)が必要です。",
+    "theFileNameIsnt": "ファイル名が正しくありません。",
+    "templatesCanBeUp": "テンプレートは200KBまでです。",
+    "unknownScreenUseOne": "不明な画面です。{v}のいずれかにするか、snippets/ 内に置いてください。",
+    "styleCssCanBe": "style.cssは300KBまでです。",
+    "imagesAndFontsCan": "画像・フォントは1ファイル2MBまでです。",
+    "theSvgContainsScripts": "SVGにスクリプト・イベント・外部アドレスが含まれています。",
+    "thisFileIsntAllowed": "使用できないファイルです(テンプレート・style.css・assets/・previewのみ)。",
+    "upToFiles": "ファイルは{files}個までです。",
+    "aSkinCanBe": "スキンは合計6MBまでです。",
+    "syntaxError": "構文エラー: {v}"
+  },
+  "setup": {
+    "chooseHowYoullRun": "運営形態を選んでください。",
+    "theAddressMustBe": "アドレス「{id}」は英小文字・数字・ハイフンで2〜64文字にしてください。",
+    "use130Characters": "名前は1〜30文字で入力してください。",
+    "theAddressesOverlap": "アドレスが重複しています。"
+  },
+  "people": {
+    "unknown": "不明",
+    "boardPostReport": "(掲示板記事の通報)"
+  },
+  "skinBan": {
+    "script": "<script>タグは使えません。動作はdata-wip属性で付けます。",
+    "tag": "<{tag}>タグは使えません。",
+    "on": "on…属性(onclickなど)は使えません。動作はdata-wip属性で付けます。",
+    "js": "javascript: のアドレスは使えません。",
+    "attr": "この属性は使えません",
+    "include": "{% include %}・{% layout %}の代わりに{% render \"snippets/名前\" %}を使います。",
+    "css": {
+      "import": "@importは使えません。CSSはstyle.css 1つにまとめます。",
+      "exec": "実行されるCSS(expression、behaviorなど)は使えません。",
+      "style": "</style>は使えません。"
+    },
+    "external": "外部アドレスは使えません: url({url})。画像とフォントはassets/フォルダーに入れます。",
+    "assetsOnly": "assets/内の画像・フォントのみ使えます: {url}"
+  }
+}

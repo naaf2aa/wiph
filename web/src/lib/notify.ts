@@ -3,6 +3,8 @@ import { randomBytes } from "node:crypto";
 import { BatchGetCommand, BatchWriteCommand, PutCommand, QueryCommand } from "@aws-sdk/lib-dynamodb";
 import { ddb, TABLE } from "./aws";
 import { pushToUser } from "./push";
+import { getT } from "@/i18n/server";
+import { mentionRe } from "./nick";
 
 /* 사이트 안 알림. PK NOTIF#<받는 사람 sub>, SK <시각>#<id>. 90일 뒤 TTL로 지워진다.
    보낸 사람 닉네임은 보낸 때의 것을 적어 둔다(알림은 짧게 남는 기록이라 지금 이름을 다시 찾지 않는다). */
@@ -10,7 +12,7 @@ export type NotifType = "comment" | "reply" | "mention";
 export type Notif = { sk: string; type: NotifType; from: string; title: string; snippet: string; href: string; at: string; read: boolean };
 
 const TTL_DAYS = 90;
-const MENTION_RE = /@([가-힣a-zA-Z0-9_]{2,12})/g;
+const MENTION_RE = mentionRe();
 
 /** 댓글 본문에서 @닉네임을 찾아 sub로 바꾼다(없는 닉네임은 버림). 최대 10명. */
 export async function resolveMentions(text: string): Promise<string[]> {
@@ -34,8 +36,8 @@ export async function notify(input: { from: { sub: string; nick: string }; title
   const items = [...pick].map(([to, type]) => ({ PutRequest: { Item: { PK: `NOTIF#${to}`, SK: `${at}#${randomBytes(3).toString("hex")}`, type, from: input.from.nick, title: input.title.slice(0, 80), snippet, href: input.href, at, read: false, ttl } } }));
   for (let i = 0; i < items.length; i += 25) await ddb().send(new BatchWriteCommand({ RequestItems: { [TABLE]: items.slice(i, i + 25) } }));
   // 웹 푸시를 켠 기기로도 보낸다(실패해도 사이트 안 알림은 남는다)
-  const WHY = { mention: "님이 나를 불렀어요", reply: "님이 답글을 달았어요", comment: "님이 내 글에 댓글을 달았어요" } as const;
-  await Promise.all([...pick].map(([to, type]) => pushToUser(to, { title: `${input.from.nick}${WHY[type]}`, body: `${input.title.slice(0, 40)} · ${snippet}`, url: input.href, tag: `n-${to}` }).catch(() => {})));
+  const t = await getT("public");
+  await Promise.all([...pick].map(([to, type]) => pushToUser(to, { title: t(`notif.what.${type}`, { from: input.from.nick }), body: `${input.title.slice(0, 40)} · ${snippet}`, url: input.href, tag: `n-${to}` }).catch(() => {})));
 }
 
 export async function listNotifs(sub: string, limit = 50): Promise<Notif[]> {

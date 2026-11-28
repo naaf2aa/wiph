@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { LogoConfig, Skin } from "@/site";
 import { ask, putToS3, waitReady } from "./MediaPanel";
+import { useT } from "@/i18n/client";
 
 type Fields = { name: string; description: string; about: string; operator: string; contact: string; privacyEffective: string; since: string; skin: Skin; accent: string; accentDark: string };
 type Logo = { type: "text"; text: string } | { type: "image"; key: string; w: number; h: number } | { type: "skin" | "deltav" } | null;
@@ -15,6 +16,7 @@ export function SiteAdmin({ brand, defaults, logo: initLogo, favicon: initFav, p
   brand: Fields; defaults: { name: string; description: string; about: string; operator: string; contact: string; privacyEffective: string; since: string };
   logo: Logo; favicon: string | null; preview: { name: string; logo: LogoConfig }; skins: SkinOption[];
 }) {
+  const t = useT("admin");
   const router = useRouter();
   const [f, setF] = useState(brand);
   const [logo, setLogo] = useState<Logo>(initLogo);
@@ -27,22 +29,22 @@ export function SiteAdmin({ brand, defaults, logo: initLogo, favicon: initFav, p
   const send = async (body: Record<string, unknown>, ok: string) => {
     setBusy(true); setMsg(null);
     const r = await fetch("/api/admin/brand", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
-    const j = await r.json().catch(() => ({ error: "서버 응답을 읽지 못했어요." }));
+    const j = await r.json().catch(() => ({ error: t("common.badResponse") }));
     setBusy(false);
-    if (!r.ok) { setMsg({ text: j.error ?? "저장하지 못했어요.", err: true }); return null; }
+    if (!r.ok) { setMsg({ text: j.error ?? t("common.saveFail"), err: true }); return null; }
     setMsg({ text: ok }); router.refresh();
     return j.brand as { logo?: Logo; favicon?: { key: string } };
   };
   async function upload(what: "logo" | "favicon", file: File) {
-    setUp({ what, text: "올리는 중…" }); setMsg(null);
+    setUp({ what, text: t("noticesAdmin.posting") }); setMsg(null);
     try {
       const a = await ask({ kind: "photo", name: file.name, type: file.type, size: file.size });
-      if (!a.id || !a.url || !a.fields) throw new Error(a.error ?? "올리지 못했어요.");
-      await putToS3(a.url, a.fields, file, (p) => setUp({ what, text: `올리는 중… ${p}%` }));
-      setUp({ what, text: "웹용으로 바꾸는 중…" });
+      if (!a.id || !a.url || !a.fields) throw new Error(a.error ?? t("mediaPanel.couldntUpload"));
+      await putToS3(a.url, a.fields, file, (p) => setUp({ what, text: t("seoAdmin.uploading", { p }) }));
+      setUp({ what, text: t("mediaPanel.convertingForTheWeb") });
       await waitReady(a.id);
-      if (what === "logo") { const b = await send({ logo: { type: "image", media: a.id } }, "로고를 바꿨어요."); if (b) setLogo(b.logo ?? null); }
-      else { const b = await send({ favicon: a.id }, "파비콘을 바꿨어요."); if (b) setFav(b.favicon?.key ?? null); }
+      if (what === "logo") { const b = await send({ logo: { type: "image", media: a.id } }, t("siteAdmin.changedTheLogo")); if (b) setLogo(b.logo ?? null); }
+      else { const b = await send({ favicon: a.id }, t("siteAdmin.changedTheFavicon")); if (b) setFav(b.favicon?.key ?? null); }
     } catch (e) { setMsg({ text: (e as Error).message, err: true }); }
     setUp(null);
   }
@@ -52,58 +54,58 @@ export function SiteAdmin({ brand, defaults, logo: initLogo, favicon: initFav, p
   return (
     <div className="site-admin">
       <section className="admin-box">
-        <h2>이름과 소개</h2>
-        <p className="hint">브라우저 탭, 검색 결과, 공유 카드, 구독 메일에 이 이름이 나와요.</p>
-        <label className="field"><span>사이트 이름</span><input type="text" maxLength={30} value={f.name} placeholder={defaults.name} onChange={set("name")} /></label>
-        <label className="field"><span>한 줄 설명</span><input type="text" maxLength={120} value={f.description} placeholder={defaults.description} onChange={set("description")} /><small>기본 스킨 첫 화면 제목과 검색 설명(관리 &gt; SEO에서 따로 정하지 않았을 때)에 써요.</small></label>
-        <label className="field"><span>첫 화면 소개</span><textarea rows={3} maxLength={300} value={f.about} placeholder={defaults.about} onChange={set("about")} /></label>
-        <label className="field"><span>운영자 이름</span><input type="text" maxLength={30} value={f.operator} placeholder={defaults.operator} onChange={set("operator")} /><small>바닥글 ©, 글쓴이, 개인정보처리방침에 나와요.</small></label>
+        <h2>{t("siteAdmin.nameAndIntro")}</h2>
+        <p className="hint">{t("siteAdmin.thisNameAppearsIn")}</p>
+        <label className="field"><span>{t("apiAdminBrand.siteName")}</span><input type="text" maxLength={30} value={f.name} placeholder={defaults.name} onChange={set("name")} /></label>
+        <label className="field"><span>{t("apiAdminBrand.oneLineDescription")}</span><input type="text" maxLength={120} value={f.description} placeholder={defaults.description} onChange={set("description")} /><small>{t("siteAdmin.usedForTheDefault")}</small></label>
+        <label className="field"><span>{t("apiAdminBrand.homeIntro")}</span><textarea rows={3} maxLength={300} value={f.about} placeholder={defaults.about} onChange={set("about")} /></label>
+        <label className="field"><span>{t("apiAdminBrand.operatorName")}</span><input type="text" maxLength={30} value={f.operator} placeholder={defaults.operator} onChange={set("operator")} /><small>{t("siteAdmin.shownInTheFooter")}</small></label>
         <div className="form-row">
-          <label className="field"><span>운영자 연락 메일</span><input type="email" maxLength={120} value={f.contact} placeholder={defaults.contact || "you@example.com"} onChange={set("contact")} /><small>개인정보처리방침의 문의처예요.</small></label>
-          <label className="field"><span>처리방침 시행일</span><input type="date" value={f.privacyEffective} placeholder={defaults.privacyEffective} onChange={set("privacyEffective")} /><small>처리방침을 바꾸면 새로 적어요.</small></label>
-          <label className="field"><span>시작 연도</span><input type="number" min={1990} max={2100} value={f.since} placeholder={defaults.since} onChange={set("since")} /><small>바닥글 © 옆에 나와요.</small></label>
+          <label className="field"><span>{t("siteAdmin.operatorContactEmail")}</span><input type="email" maxLength={120} value={f.contact} placeholder={defaults.contact || "you@example.com"} onChange={set("contact")} /><small>{t("siteAdmin.theContactAddressIn")}</small></label>
+          <label className="field"><span>{t("siteAdmin.privacyPolicyEffectiveDate")}</span><input type="date" value={f.privacyEffective} placeholder={defaults.privacyEffective} onChange={set("privacyEffective")} /><small>{t("siteAdmin.updateItWhenYou")}</small></label>
+          <label className="field"><span>{t("siteAdmin.startYear")}</span><input type="number" min={1990} max={2100} value={f.since} placeholder={defaults.since} onChange={set("since")} /><small>{t("siteAdmin.shownNextToIn")}</small></label>
         </div>
         <div className="row-acts">
-          <button type="button" className="btn solid" disabled={busy} onClick={() => send({ name: f.name, description: f.description, about: f.about, operator: f.operator, contact: f.contact, privacyEffective: f.privacyEffective, since: f.since }, "이름과 소개를 저장했어요.")}>저장</button>
+          <button type="button" className="btn solid" disabled={busy} onClick={() => send({ name: f.name, description: f.description, about: f.about, operator: f.operator, contact: f.contact, privacyEffective: f.privacyEffective, since: f.since }, t("siteAdmin.savedTheNameAnd"))}>{t("common.save")}</button>
         </div>
       </section>
 
       <section className="admin-box">
-        <h2>로고</h2>
-        <p className="hint">머리말 왼쪽에 나와요. 지금: <b>{preview.logo.type === "image" ? "사진 로고" : preview.logo.type === "text" ? `글자 "${preview.logo.text}"` : preview.logo.type === "skin" || preview.logo.type === "deltav" ? "스킨 로고" : `사이트 이름 "${preview.name}"`}</b></p>
-        {logo?.type === "image" && <div className="logo-prev"><img src={`/${logo.key}/640.webp`} alt="지금 로고" /></div>}
+        <h2>{t("siteAdmin.logo")}</h2>
+        <p className="hint">{t("siteAdmin.shownAtTheLeft")} <b>{preview.logo.type === "image" ? t("siteAdmin.imageLogo") : preview.logo.type === "text" ? t("siteAdmin.text", { text: preview.logo.text }) : preview.logo.type === "skin" || preview.logo.type === "deltav" ? t("siteAdmin.skinLogo") : t("siteAdmin.siteName", { name: preview.name })}</b></p>
+        {logo?.type === "image" && <div className="logo-prev"><img src={`/${logo.key}/640.webp`} alt={t("siteAdmin.currentLogo")} /></div>}
         <div className="logo-pick">
-          <label className="field"><span>글자 로고</span>
+          <label className="field"><span>{t("siteAdmin.textLogo")}</span>
             <div className="inline"><input type="text" maxLength={20} value={logoText} placeholder={f.name || defaults.name} onChange={(e) => setLogoText(e.target.value)} />
-              <button type="button" className="btn" disabled={busy || !logoText.trim()} onClick={async () => { const b = await send({ logo: { type: "text", text: logoText } }, "글자 로고로 바꿨어요."); if (b) setLogo(b.logo ?? null); }}>글자로 쓰기</button></div>
+              <button type="button" className="btn" disabled={busy || !logoText.trim()} onClick={async () => { const b = await send({ logo: { type: "text", text: logoText } }, t("siteAdmin.switchedToAText")); if (b) setLogo(b.logo ?? null); }}>{t("siteAdmin.useText")}</button></div>
           </label>
-          <div className="field"><span>사진 로고</span>
+          <div className="field"><span>{t("siteAdmin.imageLogo")}</span>
             <div className="inline">
-              <label className="btn">{up?.what === "logo" ? up.text : "사진 올리기"}<input type="file" accept="image/png,image/webp,image/jpeg" hidden disabled={!!up} onChange={(e) => { const x = e.target.files?.[0]; if (x) upload("logo", x); e.target.value = ""; }} /></label>
-              <small>가로로 긴 PNG(투명 배경)가 잘 어울려요. 높이 32px 안팎으로 보여요.</small>
+              <label className="btn">{up?.what === "logo" ? up.text : t("seoAdmin.uploadPhoto")}<input type="file" accept="image/png,image/webp,image/jpeg" hidden disabled={!!up} onChange={(e) => { const x = e.target.files?.[0]; if (x) upload("logo", x); e.target.value = ""; }} /></label>
+              <small>{t("siteAdmin.aWidePngWith")}</small>
             </div>
           </div>
           <div className="inline">
-            {skins.find((s) => s.id === f.skin)?.logo && logoNow !== "skin" && logoNow !== "deltav" && <button type="button" className="btn quiet" disabled={busy} onClick={async () => { const b = await send({ logo: { type: "skin" } }, "스킨 로고로 바꿨어요."); if (b) setLogo(b.logo ?? null); }}>스킨 로고 쓰기</button>}
-            {logo && <button type="button" className="btn quiet" disabled={busy} onClick={async () => { if (await send({ logo: null }, "설치할 때 정한 로고로 돌렸어요.")) { setLogo(null); setLogoText(""); } }}>처음 값으로</button>}
+            {skins.find((s) => s.id === f.skin)?.logo && logoNow !== "skin" && logoNow !== "deltav" && <button type="button" className="btn quiet" disabled={busy} onClick={async () => { const b = await send({ logo: { type: "skin" } }, t("siteAdmin.switchedToTheSkin")); if (b) setLogo(b.logo ?? null); }}>{t("siteAdmin.useSkinLogo")}</button>}
+            {logo && <button type="button" className="btn quiet" disabled={busy} onClick={async () => { if (await send({ logo: null }, t("siteAdmin.restoredTheLogoSet"))) { setLogo(null); setLogoText(""); } }}>{t("siteAdmin.reset")}</button>}
           </div>
         </div>
       </section>
 
       <section className="admin-box">
-        <h2>파비콘</h2>
-        <p className="hint">브라우저 탭과 휴대폰 홈 화면 아이콘이에요. 정사각형 사진을 올려 주세요(512×512 이상 권장).</p>
+        <h2>{t("siteAdmin.favicon")}</h2>
+        <p className="hint">{t("siteAdmin.theIconForBrowser")}</p>
         <div className="fav-row">
-          <span className="fav-prev">{fav ? <img src={`/${fav}/640.webp`} alt="지금 파비콘" /> : <img src="/icon.svg" alt="기본 파비콘" />}</span>
-          <label className="btn">{up?.what === "favicon" ? up.text : fav ? "바꾸기" : "사진 올리기"}<input type="file" accept="image/png,image/webp,image/jpeg" hidden disabled={!!up} onChange={(e) => { const x = e.target.files?.[0]; if (x) upload("favicon", x); e.target.value = ""; }} /></label>
-          {fav && <button type="button" className="btn quiet" disabled={busy} onClick={async () => { if (await send({ favicon: null }, "기본 파비콘으로 돌렸어요.")) setFav(null); }}>기본으로</button>}
+          <span className="fav-prev">{fav ? <img src={`/${fav}/640.webp`} alt={t("siteAdmin.currentFavicon")} /> : <img src="/icon.svg" alt={t("siteAdmin.defaultFavicon")} />}</span>
+          <label className="btn">{up?.what === "favicon" ? up.text : fav ? t("seoAdmin.change") : t("seoAdmin.uploadPhoto")}<input type="file" accept="image/png,image/webp,image/jpeg" hidden disabled={!!up} onChange={(e) => { const x = e.target.files?.[0]; if (x) upload("favicon", x); e.target.value = ""; }} /></label>
+          {fav && <button type="button" className="btn quiet" disabled={busy} onClick={async () => { if (await send({ favicon: null }, t("siteAdmin.restoredTheDefaultFavicon"))) setFav(null); }}>{t("siteAdmin.useDefault")}</button>}
         </div>
-        <small className="hint">브라우저가 예전 아이콘을 기억하고 있으면 바뀐 모습이 늦게 보일 수 있어요.</small>
+        <small className="hint">{t("siteAdmin.ifTheBrowserRemembers")}</small>
       </section>
 
       <section className="admin-box">
-        <h2>{skins.length > 1 ? "스킨과 강조색" : "강조색"}</h2>
-        {skins.length > 1 && <div className="skin-pick" role="radiogroup" aria-label="스킨">
+        <h2>{skins.length > 1 ? t("siteAdmin.skinAndAccentColor") : t("siteAdmin.accentColor")}</h2>
+        {skins.length > 1 && <div className="skin-pick" role="radiogroup" aria-label={t("siteAdmin.skin")}>
           {skins.map((s) => (
             <label key={s.id} className={f.skin === s.id ? "on" : undefined}>
               <input type="radio" name="skin" checked={f.skin === s.id} onChange={() => setF({ ...f, skin: s.id })} />
@@ -112,11 +114,11 @@ export function SiteAdmin({ brand, defaults, logo: initLogo, favicon: initFav, p
           ))}
         </div>}
         <div className="color-row">
-          <label className="field"><span>강조색(밝은 화면)</span><div className="inline"><input type="color" value={f.accent || "#2563eb"} onChange={set("accent")} /><code>{f.accent || "스킨 기본"}</code>{f.accent && <button type="button" className="btn quiet" onClick={() => setF({ ...f, accent: "" })}>기본으로</button>}</div></label>
-          <label className="field"><span>강조색(어두운 화면)</span><div className="inline"><input type="color" value={f.accentDark || "#60a5fa"} onChange={set("accentDark")} /><code>{f.accentDark || "스킨 기본"}</code>{f.accentDark && <button type="button" className="btn quiet" onClick={() => setF({ ...f, accentDark: "" })}>기본으로</button>}</div></label>
+          <label className="field"><span>{t("siteAdmin.accentColorLight")}</span><div className="inline"><input type="color" value={f.accent || "#2563eb"} onChange={set("accent")} /><code>{f.accent || t("siteAdmin.skinDefault")}</code>{f.accent && <button type="button" className="btn quiet" onClick={() => setF({ ...f, accent: "" })}>{t("siteAdmin.useDefault")}</button>}</div></label>
+          <label className="field"><span>{t("siteAdmin.accentColorDark")}</span><div className="inline"><input type="color" value={f.accentDark || "#60a5fa"} onChange={set("accentDark")} /><code>{f.accentDark || t("siteAdmin.skinDefault")}</code>{f.accentDark && <button type="button" className="btn quiet" onClick={() => setF({ ...f, accentDark: "" })}>{t("siteAdmin.useDefault")}</button>}</div></label>
         </div>
         <div className="row-acts">
-          <button type="button" className="btn solid" disabled={busy} onClick={() => send({ skin: f.skin, accent: f.accent || null, accentDark: f.accentDark || null }, skins.length > 1 ? "스킨과 강조색을 저장했어요. 다른 창은 새로고침하면 바뀌어요." : "강조색을 저장했어요.")}>저장</button>
+          <button type="button" className="btn solid" disabled={busy} onClick={() => send({ skin: f.skin, accent: f.accent || null, accentDark: f.accentDark || null }, skins.length > 1 ? t("siteAdmin.savedTheSkinAnd") : t("siteAdmin.savedTheAccentColor"))}>{t("common.save")}</button>
         </div>
       </section>
 

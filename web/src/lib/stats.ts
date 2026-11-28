@@ -1,12 +1,15 @@
 import "server-only";
 import { QueryCommand, UpdateCommand } from "@aws-sdk/lib-dynamodb";
 import { ddb, TABLE } from "./aws";
+import { ymd } from "./zone";
+import { getZone } from "./zone-server";
 
 /* 방문 통계: 쿠키나 IP 없이 하루 단위로 "주소별 조회 수"와 "들어온 경로별 수"만 센다.
    PK STAT#<KST 날짜>, SK TOTAL | P#<주소> | R#<경로 종류> | H#<들어온 사이트>. 400일 뒤 TTL로 지워진다. */
-const kstDay = (t = Date.now()) => new Date(t + 9 * 3600000).toISOString().slice(0, 10);
+const siteDay = async (t = Date.now()) => ymd(await getZone(), t);
 
-export const SOURCES: Record<string, string> = { direct: "직접 방문", youtube: "YouTube", search: "검색", sns: "SNS", other: "다른 사이트" };
+/** 들어온 경로 종류. 이름은 사전 admin source.<종류> */
+export const SOURCES = ["direct", "youtube", "search", "sns", "other"] as const;
 export function sourceOf(ref: string, selfHost: string): { kind: string; host?: string } | null {
   if (!ref) return { kind: "direct" };
   let host: string;
@@ -19,7 +22,7 @@ export function sourceOf(ref: string, selfHost: string): { kind: string; host?: 
 }
 
 export async function addHit(path: string, src: { kind: string; host?: string } | null) {
-  const pk = `STAT#${kstDay()}`;
+  const pk = `STAT#${await siteDay()}`;
   const ttl = Math.floor(Date.now() / 1000) + 400 * 86400;
   const add = (sk: string) => ddb().send(new UpdateCommand({ TableName: TABLE, Key: { PK: pk, SK: sk }, UpdateExpression: "ADD n :one SET #t = :ttl", ExpressionAttributeNames: { "#t": "ttl" }, ExpressionAttributeValues: { ":one": 1, ":ttl": ttl } }));
   await Promise.all([add("TOTAL"), add(`P#${path}`), ...(src ? [add(`R#${src.kind}`), ...(src.host ? [add(`H#${src.host}`)] : [])] : [])]);
@@ -28,12 +31,12 @@ export async function addHit(path: string, src: { kind: string; host?: string } 
 /** 끝까지 읽음(글 화면에서 끝까지 내려가 일정 시간 머문 경우) */
 export async function addRead(path: string) {
   const ttl = Math.floor(Date.now() / 1000) + 400 * 86400;
-  await ddb().send(new UpdateCommand({ TableName: TABLE, Key: { PK: `STAT#${kstDay()}`, SK: `RD#${path}` }, UpdateExpression: "ADD n :one SET #t = :ttl", ExpressionAttributeNames: { "#t": "ttl" }, ExpressionAttributeValues: { ":one": 1, ":ttl": ttl } }));
+  await ddb().send(new UpdateCommand({ TableName: TABLE, Key: { PK: `STAT#${await siteDay()}`, SK: `RD#${path}` }, UpdateExpression: "ADD n :one SET #t = :ttl", ExpressionAttributeNames: { "#t": "ttl" }, ExpressionAttributeValues: { ":one": 1, ":ttl": ttl } }));
 }
 
 export type StatSummary = { days: { day: string; n: number }[]; total: number; paths: [string, number][]; sources: [string, number][]; hosts: [string, number][]; reads: { path: string; views: number; reads: number }[] };
 export async function summary(nDays: number): Promise<StatSummary> {
-  const days = Array.from({ length: nDays }, (_, i) => kstDay(Date.now() - (nDays - 1 - i) * 86400000));
+  const days = await Promise.all(Array.from({ length: nDays }, (_, i) => siteDay(Date.now() - (nDays - 1 - i) * 86400000)));
   const rows = await Promise.all(days.map(async (d) => {
     const r = await ddb().send(new QueryCommand({ TableName: TABLE, KeyConditionExpression: "PK = :p", ExpressionAttributeValues: { ":p": `STAT#${d}` } }));
     return (r.Items ?? []) as { SK: string; n: number }[];

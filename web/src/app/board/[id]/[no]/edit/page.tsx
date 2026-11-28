@@ -8,10 +8,17 @@ import { currentUser } from "@/lib/auth/session";
 import { OTP_REQUIRED } from "@/lib/auth/users";
 import { bstatus, getBoard, getBoardPost } from "@/lib/boards";
 import { formTimes } from "@/lib/board-form";
+import { getZone } from "@/lib/zone-server";
+import { getT } from "@/i18n/server";
 
-export const metadata: Metadata = { title: "글 고치기", robots: { index: false } };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT("public");
+  return { title: t("boardIdNoEdit.editPost"), robots: { index: false } };
+}
 
 export default async function BoardEdit({ params }: PageProps<"/board/[id]/[no]/edit">) {
+  const t = await getT("public");
+  const z = await getZone();
   const { id, no } = await params;
   const board = await getBoard(id);
   const p = board && /^\d+$/.test(no) ? await getBoardPost(board.id, Number(no)) : null;
@@ -24,10 +31,10 @@ export default async function BoardEdit({ params }: PageProps<"/board/[id]/[no]/
   return (
     <div className="admin bwrite">
       <header className="bpost-head">
-        <Link className="bpost-board" href={`/board/${board.id}/${p.no}`}><Icon name="left" />{board.name} {p.no}번</Link>
-        <h1>글 고치기</h1>
+        <Link className="bpost-board" href={`/board/${board.id}/${p.no}`}><Icon name="left" />{t("boardIdNoEdit.text", { name: board.name, no: p.no })}</Link>
+        <h1>{t("boardIdNoEdit.editPost")}</h1>
       </header>
-      <BoardForm init={{ board: board.id, boardName: board.name, no: p.no, title: p.title, body: p.body, secret: !!p.secret, ai: p.ai, allowSecret: board.secret, allowFiles: board.files, needPhoto: !!board.needPhoto, allowAi: allows(me.user.grade, boardRules(board).aiPost), timed: !!(p.publishAt || p.expireAt), photos: p.photos, files: p.files, ...formTimes() }} />
+      <BoardForm init={{ board: board.id, boardName: board.name, no: p.no, title: p.title, body: p.body, secret: !!p.secret, ai: p.ai, allowSecret: board.secret, allowFiles: board.files, needPhoto: !!board.needPhoto, allowAi: allows(me.user.grade, boardRules(board).aiPost), timed: !!(p.publishAt || p.expireAt), photos: p.photos, files: p.files, ...formTimes(z) }} />
     </div>
   );
 }

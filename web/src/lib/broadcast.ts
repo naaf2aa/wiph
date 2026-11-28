@@ -6,6 +6,7 @@ import { catRules } from "./access";
 import { broadcastPage } from "./push";
 import { mailPage } from "./mail";
 import { SITE_URL } from "@/site";
+import { getT } from "@/i18n/server";
 
 /* 새 글 알림 돌리기(5분마다 예약 작업이 부른다).
    SITE/BCAST { since, queue: [{ slug, stage: push|mail, cursor }] }
@@ -16,6 +17,7 @@ type Job = { slug: string; title: string; excerpt: string; image?: string; stage
 type State = { since: string; queue: Job[] };
 
 export async function runBroadcast(budgetMs = 20_000): Promise<{ queued: number; push: number; mail: number; left: number }> {
+  const t = await getT("public");
   const t0 = Date.now();
   const r = await ddb().send(new GetCommand({ TableName: TABLE, Key: { PK: "SITE", SK: "BCAST" } }));
   const st: State = r.Item ? { since: r.Item.since, queue: r.Item.queue ?? [] } : { since: new Date().toISOString(), queue: [] };
@@ -35,7 +37,7 @@ export async function runBroadcast(budgetMs = 20_000): Promise<{ queued: number;
     const j = st.queue[0];
     const url = `${SITE_URL}/posts/${j.slug}`;
     if (j.stage === "push") {
-      const o = await broadcastPage({ title: j.title, body: j.excerpt || "새 글이 올라왔어요.", url, tag: `post-${j.slug}` }, j.cursor);
+      const o = await broadcastPage({ title: j.title, body: j.excerpt || t("broadcast.aNewPostIs"), url, tag: `post-${j.slug}` }, j.cursor);
       push += o.sent;
       if (o.next) j.cursor = o.next; else { j.stage = "mail"; j.cursor = undefined; }
     } else {

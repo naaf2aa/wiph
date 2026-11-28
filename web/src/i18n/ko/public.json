@@ -1,0 +1,964 @@
+{
+  "otpBanner": {
+    "setup": "지금 설정",
+    "grace": {
+      "title": "보안 설정(OTP)을 해 주세요.",
+      "body": "{n}일 남았어요. 기한이 지나면 새 글과 댓글을 쓸 수 없고, 쓴 글이 다른 사람에게 가려져요."
+    },
+    "overdue": {
+      "title": "OTP 설정 기한이 지났어요.",
+      "body": "지금은 새 글과 댓글을 쓸 수 없고, 쓴 글이 다른 사람에게 가려져 있어요. 설정하면 바로 다시 보여요."
+    },
+    "required": {
+      "title": "관리자·운영진은 OTP를 꼭 설정해야 해요.",
+      "body": "설정 전에는 관리 기능을 쓸 수 없어요."
+    }
+  },
+  "shell": {
+    "skip": "본문으로 건너뛰기",
+    "home": "{name} 처음으로",
+    "searchPlaceholder": "검색어를 넣고 Enter",
+    "searchLabel": "검색어",
+    "searchClose": "검색 닫기",
+    "mainNav": "주 메뉴",
+    "search": "검색",
+    "mode": {
+      "auto": "자동(기기 설정)",
+      "light": "라이트",
+      "dark": "다크"
+    },
+    "modeSwitch": "화면 모드: {now}. 누르면 {next}",
+    "modeNow": "화면 모드: {now}",
+    "dms": "쪽지함",
+    "dmsUnread": "쪽지함, 안 읽은 쪽지 {n}통",
+    "noti": "알림",
+    "notiUnread": "알림, 안 읽은 알림 {n}개",
+    "admin": "관리",
+    "me": "내 정보: {nick}",
+    "login": "로그인",
+    "menuOpen": "메뉴 열기",
+    "menu": "메뉴",
+    "menuClose": "메뉴 닫기",
+    "allNav": "전체 메뉴",
+    "privacy": "개인정보처리방침",
+    "searchGo": "찾기"
+  },
+  "nav": {
+    "latest": "최신 글",
+    "archive": "아카이브",
+    "boards": "게시판"
+  },
+  "time": {
+    "justNow": "방금",
+    "minutesAgo": "{n}분 전",
+    "hoursAgo": "{n}시간 전",
+    "daysAgo": "{n}일 전"
+  },
+  "notif": {
+    "title": "알림",
+    "lead": "내 글에 달린 댓글, 내 댓글의 답글, 나를 부른 댓글을 알려 드려요. 90일이 지난 알림은 지워져요.",
+    "dmsUnread": "쪽지함 · 안 읽은 쪽지 {n}통",
+    "empty": "아직 알림이 없어요.",
+    "what": {
+      "comment": "{from} 님이 내 글에 댓글을 달았어요",
+      "reply": "{from} 님이 내 댓글에 답글을 달았어요",
+      "mention": "{from} 님이 댓글에서 나를 불렀어요"
+    }
+  },
+  "grade": {
+    "admin": "관리자",
+    "staff": "운영진",
+    "member": "정회원",
+    "new": "새내기"
+  },
+  "auth": {
+    "badResponse": "서버 응답을 읽지 못했어요. 잠시 뒤 다시 시도해 주세요.",
+    "checking": "확인하는 중…",
+    "logout": "로그아웃",
+    "nick": {
+      "label": "닉네임",
+      "rule": "2~12자, 한글·영문·숫자·밑줄(_)",
+      "length": "2~12자로 정해 주세요.",
+      "chars": "한글, 영문, 숫자, 밑줄(_)만 쓸 수 있어요.",
+      "example": "예: 납땜하는곰",
+      "checkOnSubmit": "제출하면 이미 쓰는 닉네임인지 확인해요.",
+      "preview": "댓글에는 이렇게 보여요.",
+      "agree": "이용 규칙과 {privacy}에 동의해요 (필수)",
+      "finish": "가입 마치기"
+    },
+    "recovery": {
+      "title": "복구 코드",
+      "lead": "휴대폰을 잃어버렸을 때 6자리 숫자 대신 쓰는 코드예요. 한 코드는 한 번만 쓸 수 있어요. 지금만 보여 주니 안전한 곳에 저장해 두세요.",
+      "copy": "코드 복사",
+      "copied": "복구 코드를 복사했어요.",
+      "copyFail": "복사하지 못했어요. 코드를 직접 적어 두세요.",
+      "saved": "복구 코드를 안전한 곳에 저장했어요"
+    },
+    "otp": {
+      "finish": "설정 마치기",
+      "needAppCode": "앱에 뜬 6자리 숫자를 넣어 주세요.",
+      "needCode": "6자리 숫자를 넣어 주세요.",
+      "codeLabel": "6자리 인증 숫자",
+      "confirm": "확인",
+      "withRecovery": "복구 코드로 로그인",
+      "useApp": "인증 앱 숫자로 로그인할게요",
+      "noPhone": "휴대폰이 없어요. 복구 코드로 로그인할게요"
+    },
+    "rename": {
+      "hint": "30일에 한 번 바꿀 수 있어요. 지난 글의 이름도 같이 바뀌어요.",
+      "same": "지금 닉네임과 같아요.",
+      "done": "닉네임을 {nick}(으)로 바꿨어요.",
+      "label": "새 닉네임",
+      "submit": "바꾸기"
+    },
+    "withdraw": {
+      "open": "탈퇴하기",
+      "confirm": "확인을 위해 닉네임 {nick}을(를) 그대로 써 주세요",
+      "submit": "탈퇴할게요"
+    }
+  },
+  "common": {
+    "cancel": "취소",
+    "save": "저장",
+    "close": "닫기"
+  },
+  "passkey": {
+    "failed": "요청을 처리하지 못했어요.",
+    "thisDevice": "이 기기",
+    "continue": "계속",
+    "recoveryLead": "패스키가 있는 기기를 잃어버렸거나 사이트 주소가 바뀌었을 때, 닉네임과 이 코드로 들어와 새 패스키를 만들 수 있어요. 한 코드는 한 번만 쓸 수 있어요. 지금만 보여 주니 안전한 곳에 저장해 두세요.",
+    "loginFail": "로그인하지 못했어요.",
+    "login": "패스키로 로그인",
+    "join": "패스키로 가입하기",
+    "recover": "복구 코드로 들어가기",
+    "enter": "들어가기",
+    "startSetup": "사이트 설정 시작",
+    "joinFail": "가입하지 못했어요.",
+    "setupCode": "설치 코드",
+    "setupCodeWhere": "AWS 콘솔의 스택 출력(Outputs)에 있어요",
+    "setupCodeHint": "이 코드로 가입한 첫 사람이 관리자가 돼요. 한 번 쓰면 닫혀요.",
+    "nickOnly": "글과 댓글에는 닉네임만 보여요.",
+    "unsupported": "이 브라우저는 패스키를 쓸 수 없어요. 최신 Safari, Chrome, Edge, Firefox에서 열어 주세요.",
+    "creating": "패스키 만드는 중…",
+    "createJoin": "패스키 만들고 가입",
+    "about": "비밀번호 대신 이 기기의 지문·얼굴·화면 잠금으로 로그인해요. iCloud 키체인이나 Google 비밀번호 관리자에 저장하면 다른 기기에서도 쓸 수 있어요.",
+    "addFail": "패스키를 더하지 못했어요.",
+    "removeConfirm": "이 패스키를 지울까요? 그 기기로는 더 로그인할 수 없어요.",
+    "recoveredPrompt": "복구 코드로 들어왔어요. 이 기기에 새 패스키를 만들어 두세요.",
+    "otherHost": "(다른 주소에서 만든 것)",
+    "created": "{date} 만듦",
+    "lastUsed": "{date} 마지막 사용",
+    "remove": "지우기",
+    "none": "아직 패스키가 없어요. 만들어 두면 이 기기의 지문·얼굴·화면 잠금으로 로그인할 수 있어요.",
+    "creatingShort": "만드는 중…",
+    "createHere": "이 기기에 패스키 만들기"
+  },
+  "login": {
+    "joiner": "·",
+    "lead": "{name}는 패스키로 가입하고 로그인해요. 비밀번호를 따로 만들지 않아요.",
+    "leadWith": "{name}는 패스키나 {names} 계정으로 가입하고 로그인해요. 비밀번호를 따로 만들지 않아요.",
+    "continueWith": "{provider}로 계속하기",
+    "passkeyAbout": "패스키는 이 기기의 지문·얼굴·화면 잠금으로 로그인하는 방법이에요. 사이트는 공개 열쇠만 저장해요.",
+    "providerAbout": "다른 서비스로 처음 로그인하면 닉네임을 정하는 화면으로 넘어가요. 그 서비스에서는 계정 고유 번호와 이메일 주소(주는 경우)만 받고, 이름과 프로필 사진은 받지 않아요.",
+    "more": "자세한 내용은 {privacy}에 있어요."
+  },
+  "join": {
+    "title": "가입",
+    "setupTitle": "관리자 만들기",
+    "setupLead": "{name}을(를) 설치했어요. 설치 코드와 닉네임을 넣고, 이 기기에 패스키를 만들면 관리자 계정이 생겨요.",
+    "lead": "{name}에 패스키로 가입해요. 비밀번호를 따로 만들지 않아요.",
+    "already": "이미 가입했다면 {login}해 주세요."
+  },
+  "provider": {
+    "google": "Google",
+    "kakao": "카카오",
+    "naver": "네이버"
+  },
+  "err": {
+    "badRequest": "잘못된 요청이에요.",
+    "needStaff": "관리자 로그인과 OTP 확인이 필요해요.",
+    "adminOnly": "관리자만 할 수 있어요.",
+    "needLogin": "로그인이 필요해요.",
+    "loginAgain": "다시 로그인해 주세요.",
+    "noUser": "회원 정보를 찾지 못했어요.",
+    "alreadyIn": "이미 로그인했어요.",
+    "mustAgree": "이용 규칙과 개인정보처리방침에 동의해 주세요.",
+    "unknownAction": "알 수 없는 요청이에요.",
+    "blockedForever": "이용이 영구 정지된 계정이에요.",
+    "blockedTemp": "이용이 일시 정지된 계정이에요.",
+    "blockedTempRetry": "이용이 일시 정지된 계정이에요. 정지가 끝난 뒤 다시 로그인해 주세요.",
+    "blocked": "이용이 정지된 계정이에요.",
+    "setupCodeBad": "설치 코드가 맞지 않거나 이미 쓴 코드예요.",
+    "setupCodeUsed": "설치 코드가 이미 쓰였어요. 처음부터 다시 해 주세요.",
+    "lastPasskey": "마지막 패스키는 지울 수 없어요. 새 패스키를 먼저 더해 주세요.",
+    "passkeyNotFound": "패스키를 찾지 못했어요.",
+    "registerExpired": "등록 시간이 지났어요. 다시 해 주세요.",
+    "loginExpired": "로그인 시간이 지났어요. 다시 해 주세요.",
+    "passkeyVerify": "패스키를 확인하지 못했어요.",
+    "passkeyOtherSite": "이 사이트에 등록된 패스키가 아니에요. 도메인을 바꿨다면 복구 코드로 들어와 다시 등록해 주세요.",
+    "goneUser": "탈퇴했거나 없는 회원이에요.",
+    "recoveryBad": "닉네임이나 복구 코드가 맞지 않아요.",
+    "locked15": "여러 번 틀려서 15분 동안 잠겼어요.",
+    "loginCancelled": "{provider} 로그인을 취소했어요.",
+    "loginMismatch": "로그인 요청이 맞지 않아요. 다시 시도해 주세요.",
+    "loginFail": "로그인하지 못했어요.",
+    "loginStartFail": "로그인을 시작하지 못했어요.",
+    "transferExpired": "넘기기 표가 지났어요. 복구 코드로 들어와 주세요.",
+    "otpLocked": "여러 번 틀려서 10분 동안 막았어요. 잠시 뒤에 다시 시도해 주세요.",
+    "otpLockedShort": "여러 번 틀려서 10분 동안 막았어요.",
+    "otpWrongLeft": "숫자가 맞지 않아요. {n}번 더 시도할 수 있어요.",
+    "otpNeedCode": "앱에 뜬 6자리 숫자를 넣어 주세요.",
+    "otpWrongSetup": "숫자가 맞지 않아요. 앱에 새로 뜬 숫자를 넣어 주세요. 휴대폰 시간이 자동으로 맞춰져 있는지도 확인해 주세요.",
+    "nickOnce30": "닉네임은 30일에 한 번 바꿀 수 있어요.",
+    "nickTaken": "이미 쓰고 있는 닉네임이에요.",
+    "nickRuleAdmin": "2~12자, 한글·영문·숫자·밑줄만 쓸 수 있어요.",
+    "nickReserved": "운영자로 오해할 수 있는 낱말은 쓸 수 없어요.",
+    "adminNoWithdraw": "관리자 계정은 탈퇴할 수 없어요.",
+    "nickMismatch": "닉네임이 맞지 않아요.",
+    "providerOff": "이 로그인 수단은 켜져 있지 않아요.",
+    "providerDisabled": "이 로그인 수단은 꺼져 있어요.",
+    "noLoginInfo": "로그인 정보를 받지 못했어요. 다시 시도해 주세요.",
+    "loginTimeout": "로그인 시간이 지났어요. 다시 시도해 주세요.",
+    "googleNoId": "Google 응답에 신원 정보가 없어요.",
+    "googleUnverified": "이메일이 확인된 Google 계정만 쓸 수 있어요.",
+    "kakaoNoId": "카카오 응답에 신원 정보가 없어요. 카카오 개발자 콘솔에서 OpenID Connect를 켜 주세요.",
+    "naverNoToken": "네이버 응답에 접근 토큰이 없어요.",
+    "naverNoUser": "네이버 회원 정보를 받지 못했어요.",
+    "pickReason": "신고 이유를 골라 주세요.",
+    "commentLevel": "이곳은 {level}만 댓글을 쓸 수 있어요.",
+    "otpComment": "OTP 설정 기한이 지났어요. 내 정보에서 OTP를 설정하면 다시 댓글을 쓸 수 있어요."
+  },
+  "otpSetup": {
+    "title": "보안 설정 (OTP)",
+    "already": "이미 설정했어요. 휴대폰을 바꿨다면 관리자에게 OTP 초기화를 요청한 뒤 다시 설정해 주세요.",
+    "toMe": "내 정보로",
+    "lead": "로그인할 때 쓰는 계정에 더해, 휴대폰 인증 앱에 뜨는 6자리 숫자를 한 번 더 확인해요. 누가 내 로그인 계정에 들어가도 이 사이트의 글과 계정을 지킬 수 있어요.",
+    "required": "{grade}는 꼭 설정해야 해요. 설정 전에는 관리 기능을 쓸 수 없어요.",
+    "overdue": "기한이 지났어요. 지금 설정하면 새 글과 댓글 쓰기가 다시 열리고 가려진 글도 바로 보여요.",
+    "until": "{date}까지 설정해 주세요. 기한이 지나면 새 글과 댓글을 쓸 수 없고, 쓴 글이 다른 사람에게 가려져요.",
+    "step1": "인증 앱 설치",
+    "step1Hint": "Google Authenticator, Microsoft Authenticator, 1Password처럼 6자리 숫자를 만드는 앱이면 돼요.",
+    "step2": "QR 코드 찍기",
+    "qrLabel": "인증 앱에 등록할 QR 코드",
+    "keyHint": "QR을 찍을 수 없으면 이 키를 앱에 직접 넣어요.",
+    "step3": "앱에 뜬 6자리 숫자 넣기",
+    "later": "나중에 하기"
+  },
+  "otpVerify": {
+    "title": "2단계 인증",
+    "lead": "{nick} 님, 인증 앱에 뜬 6자리 숫자를 넣어 주세요.",
+    "lost": "복구 코드도 모두 잃어버렸다면 관리자에게 OTP 초기화를 요청하세요."
+  },
+  "welcome": {
+    "title": "닉네임 정하기",
+    "lead": "글과 댓글에는 닉네임만 보여요. 나중에 30일에 한 번 바꿀 수 있어요."
+  },
+  "me": {
+    "title": "내 정보",
+    "renameFrom": "{date}부터 다시 바꿀 수 있어요.",
+    "otp": {
+      "title": "보안 (OTP)",
+      "on": "설정함",
+      "required": "필수 · 아직 안 함",
+      "left": "{n}일 남음",
+      "overdue": "기한 지남"
+    },
+    "usedRecovery": "복구 코드 하나를 썼어요. 휴대폰을 잃어버렸다면 관리자에게 OTP 초기화를 요청한 뒤 다시 설정해 주세요.",
+    "joined": "{date} 가입",
+    "emailPrivate": "이메일은 나에게만 보여요",
+    "dm": {
+      "title": "쪽지",
+      "hint": "회원끼리 주고받는 1:1 쪽지예요.",
+      "open": "쪽지함 열기"
+    },
+    "saved": {
+      "title": "읽기 목록",
+      "hint": "나중에 읽으려고 저장한 글이에요. 글 아래 “저장”을 누르면 들어가요.",
+      "open": "읽기 목록 열기"
+    },
+    "pushHint": "사이트 안 알림(종 모양)은 늘 쌓여요. 아래는 이 기기·이 브라우저로 바로 오는 알림이에요.",
+    "passkeys": "패스키",
+    "rename": "닉네임 바꾸기",
+    "ai": {
+      "title": "AI 연결",
+      "shared": "지금은 사이트 공용 키({provider})를 쓰고 있어요. 내 키를 넣으면 그쪽을 먼저 써요."
+    },
+    "withdraw": {
+      "title": "회원 탈퇴",
+      "p1": "닉네임, 이메일은 바로 보이지 않게 되고 30일 뒤 완전히 지워요.",
+      "p2": "쓴 글과 댓글은 지워지지 않고 작성자가 “탈퇴한 회원”으로 바뀌어요. 지우고 싶은 글은 탈퇴 전에 직접 지워 주세요."
+    }
+  },
+  "saveButton": {
+    "logInToAdd": "로그인하면 읽기 목록에 넣을 수 있어요",
+    "save": "저장",
+    "addedToYourReading": "읽기 목록에 넣었어요.",
+    "removedFromYourReading": "읽기 목록에서 뺐어요.",
+    "saved": "저장됨",
+    "viewList": "목록 보기"
+  },
+  "notFound": {
+    "pageNotFound": "찾는 화면이 없어요",
+    "theAddressMayHave": "주소가 바뀌었거나 지워진 글일 수 있어요.",
+    "goToLatestPosts": "최신 글로 가기"
+  },
+  "comments": {
+    "labelShown": "붙는 표시",
+    "aiLabel": "AI 표시",
+    "undoAiInsert": "AI 넣기 전으로",
+    "getAiHelp": "AI 도움받기",
+    "comments": "댓글",
+    "comment": "댓글 {n}개",
+    "acceptedAnswer": "채택된 답",
+    "thisCommentWasDeleted": "삭제된 댓글이에요.",
+    "writtenByAnAi": "관리자가 만든 AI 회원이 쓴 댓글이에요",
+    "aiMember": "AI 회원",
+    "edited": " · 고침",
+    "reply": "답글",
+    "edit": "수정",
+    "delete": "삭제",
+    "report": "신고",
+    "unacceptedTheAnswer": "채택을 취소했어요.",
+    "unaccept": "채택 취소",
+    "acceptedThisAnswerThe": "이 답을 채택했어요. 목록에 '해결됨'이 붙어요.",
+    "accept": "채택",
+    "editComment": "댓글 고치기",
+    "commentUpdated": "댓글을 고쳤어요.",
+    "confirmCommentDeletion": "댓글 지우기 확인",
+    "deleteThisComment": "이 댓글을 지울까요?",
+    "commentDeleted": "댓글을 지웠어요.",
+    "reportedAsModeratorsWill": "'{reason}'(으)로 신고했어요. 운영진이 확인할게요.",
+    "reportComment": "댓글 신고",
+    "reason": "신고 이유",
+    "detailsOptional": "자세한 내용 (선택)",
+    "details": "자세한 내용",
+    "onlyModeratorsCanSee": "누가 신고했는지는 운영진에게만 보여요.",
+    "report2": "신고하기",
+    "pleaseWriteYourReply": "답글 내용을 써 주세요.",
+    "replyPosted": "답글을 달았어요.",
+    "writeAReply": "답글 쓰기",
+    "leaveAReplyUse": "답글을 남겨 주세요. @닉네임으로 다른 회원을 부를 수 있어요.",
+    "posting": "올리는 중…",
+    "postReply": "답글 달기",
+    "noCommentsYetBe": "아직 댓글이 없어요. 첫 댓글을 남겨 주세요.",
+    "yourOtpSetupDeadline": "OTP 설정 기한이 지나 댓글을 쓸 수 없어요. OTP를 설정하면 바로 다시 쓸 수 있어요.",
+    "setUpOtp": "OTP 설정하기",
+    "pleaseWriteYourComment": "댓글 내용을 써 주세요.",
+    "commentPosted": "댓글을 달았어요.",
+    "writeAComment": "댓글 쓰기",
+    "leaveACommentUse": "{me} 님, 댓글을 남겨 주세요. @닉네임으로 다른 회원을 부를 수 있어요.",
+    "postComment": "댓글 달기",
+    "logInToComment": "댓글은 로그인한 뒤에 쓸 수 있어요.",
+    "formerAiMember": "탈퇴한 AI 회원",
+    "formerMember": "탈퇴한 회원"
+  },
+  "follow": {
+    "couldntTurnOnNotifications": "알림을 켜지 못했어요.",
+    "getNewPostAlerts": "새 글 알림 받기",
+    "couldntReadTheServer": "서버 응답을 읽지 못했어요.",
+    "weSentAConfirmation": "{email}로 확인 메일을 보냈어요. 메일의 '구독 확인하기'를 누르면 끝나요. 안 보이면 스팸함도 봐 주세요.",
+    "followNewPostsFrom": "{siteName}의 새 글 받기",
+    "collapse": "접기",
+    "thisDeviceGetsNew": "이 기기로 새 글 알림을 받고 있어요.",
+    "turnOff": "끄기",
+    "turnOnBrowserNotifications": "브라우저 알림 켜기",
+    "emailAddress": "메일 주소",
+    "sending": "보내는 중…",
+    "getByEmail": "메일로 받기",
+    "iAgreeToThe": "새 글 알림을 보내려고 메일 주소를 모으는 데 동의해요. 메일마다 있는 ‘그만 받기’로 언제든 끊을 수 있고, 끊으면 주소를 바로 지워요.",
+    "newPosts": "새 글",
+    "commentsOnMyPosts": "내 글의 댓글, 답글, 나를 부른 댓글",
+    "turnOffAlertsOn": "이 기기 알림 끄기",
+    "turnOnAlertsOn": "이 기기에서 알림 켜기",
+    "youreSubscribedWellEmail": "구독을 마쳤어요. 새 글이 올라오면 메일로 알려 드릴게요.",
+    "unsubscribedAndDeletedYour": "구독을 끊고 메일 주소를 지웠어요.",
+    "couldntCompleteThat": "처리하지 못했어요.",
+    "goToHome": "첫 화면으로",
+    "getNewPostAlerts2": "주소로 새 글 알림을 받을까요?",
+    "stopNewPostAlerts": "주소로 오는 새 글 알림을 그만 받을까요?",
+    "confirmSubscription": "구독 확인하기",
+    "unsubscribe": "그만 받기",
+    "pushIosHome": "아이폰은 공유 버튼 > 홈 화면에 추가로 사이트를 홈 화면에 둔 뒤, 거기서 열면 알림을 켤 수 있어요.",
+    "pushUnsupported": "이 브라우저는 알림을 받을 수 없어요.",
+    "pushDenied": "브라우저에서 이 사이트 알림을 막아 두었어요. 주소창의 사이트 설정에서 알림을 허용해 주세요."
+  },
+  "commentAi": {
+    "theAiReturnedAn": "AI가 빈 결과를 돌려줬어요. 다시 해 주세요.",
+    "commentAi": "댓글 AI",
+    "noAiConnectionAdd": "AI 연결이 없어요. {link}에서 내 API 키를 넣으면 쓸 수 있어요. 요금은 그 키의 계정으로 나가요.",
+    "myAccountAiConnection": "내 정보 > AI 연결",
+    "readingThePostAnd": "글과 댓글 읽는 중…",
+    "suggestOthers": "다른 추천 받기",
+    "getSuggestions": "추천 받기",
+    "readsThePostAnd": "글과 달린 댓글을 읽고 세 가지를 골라 줘요.",
+    "whatToAskThe": "AI에게 부탁할 내용",
+    "howShouldItBe": "어떻게 고칠까요? (비우면 다듬기)",
+    "whatCommentShouldIt": "어떤 댓글을 쓸까요? 예: 장소 묻기",
+    "writing": "쓰는 중…",
+    "writeWithAi": "AI로 쓰기",
+    "usuallyTakes515": "보통 5~15초 걸려요.",
+    "stopWaiting": "그만 기다리기",
+    "commentWrittenByAi": "AI가 쓴 댓글",
+    "insertIntoCommentBox": "댓글 칸에 넣기",
+    "thePostAndComments": "글과 댓글 내용이 내 AI 서비스로 보내져요. AI가 쓴 댓글은 내 말로 고쳐서 올려 주세요. 넣은 분량에 따라 ‘AI 도움’이나 ‘AI 작성’ 표시가 붙어요."
+  },
+  "report": {
+    "reason": {
+      "spam": "스팸·광고",
+      "abuse": "욕설·비하",
+      "privacy": "개인정보 노출",
+      "copyright": "저작권 침해",
+      "etc": "기타"
+    }
+  },
+  "aiBadge": {
+    "help": "AI 도움",
+    "write": "AI 작성"
+  },
+  "boardForm": {
+    "pleaseWriteATitle": "제목을 써 주세요.",
+    "pleaseWriteTheContent": "내용을 써 주세요.",
+    "addAtLeastTwo": "투표에 고를 것을 두 개 이상 써 주세요.",
+    "title": "제목",
+    "youCantChangeThe": "공개 예정이거나 사라지는 글이라 제목을 바꿀 수 없어요.",
+    "content": "내용",
+    "editingMode": "편집 방식",
+    "markdown": "마크다운",
+    "writeAsItWill": "보이는 그대로 써요. 언제든 마크다운으로 바꿔 고칠 수 있어요.",
+    "writeInMarkdown": "마크다운으로 써요.",
+    "upTo20000": "2만 자까지.",
+    "thisIsAPhoto": "이 게시판은 사진 게시판이에요. 사진을 한 장 이상 올려 주세요. 첫 사진이 목록에 보여요.",
+    "upTo20mbPer": "한 장에 20MB까지.",
+    "contentWrittenWithAi": "AI로 쓴 내용이 들어가서 글 제목 옆에 표시돼요. 일부만 도움을 받았으면 ‘AI 도움’, 절반 이상을 AI가 썼으면 ‘AI 작성’이에요.",
+    "privatePostOnlyYou": "비밀글 (쓴 사람과 운영진만 볼 수 있어요)",
+    "publishTime": "공개 시각",
+    "publishNow": "지금 공개",
+    "schedule": "예약",
+    "publishDateAndTime": "공개할 날짜와 시각",
+    "disappearTime": "사라지는 시각",
+    "doesntDisappear": "사라지지 않음",
+    "setATime": "시각 정하기",
+    "disappearDateAndTime": "사라질 날짜와 시각",
+    "itMustStayVisible": "공개된 뒤 최소 1시간은 보여야 해요. 사라진 뒤에도 제목은 남고, 내용은 서버에 보관돼요.",
+    "youCantChangeThe2": "공개 예정이거나 사라지는 글은 올린 뒤 제목을 바꿀 수 없어요.",
+    "poll": "투표",
+    "addAPollTo": "이 글에 투표 넣기 (올린 뒤에는 바꿀 수 없어요)",
+    "option": "고를 것 {v}",
+    "removeOption": "고를 것 {v} 빼기",
+    "remove": "빼기",
+    "addOption": "고를 것 더하기",
+    "allowMultipleChoices": "여러 개 고를 수 있게",
+    "setAClosingTime": "마감 시각 정하기",
+    "pollClosingDateAnd": "투표 마감 날짜와 시각",
+    "staysOpenWithNo": "마감 없이 계속 받아요.",
+    "schedule2": "예약하기",
+    "post": "올리기",
+    "aiAutoPicked": "지금은 넣은 분량으로 '{label}'을 골라 두었어요."
+  },
+  "boardList": {
+    "pages": "페이지",
+    "previousPage": "이전 페이지",
+    "nextPage": "다음 페이지",
+    "siteNotice": "전체 공지",
+    "notice": "공지",
+    "hiddenPost": "가려진 글",
+    "likes": " · 추천 {likes}",
+    "no": "번호",
+    "author": "글쓴이",
+    "date": "날짜",
+    "views": "조회",
+    "likes2": "추천",
+    "currentPost": "보는 글",
+    "hiddenBecauseTheAuthor": "작성자가 보안 설정(OTP)을 마치지 않아 가려진 글이에요",
+    "privatePost": "비밀글",
+    "solved": "해결됨",
+    "blinded": "블라인드",
+    "schedExp": "공개 {at} · 사라짐 {gone}",
+    "sched": "{at} 공개",
+    "expiring": "{at}에 사라짐",
+    "gone": "사라진 글"
+  },
+  "postActions": {
+    "confirmPostDeletion": "글 지우기 확인",
+    "deleteThisPostIts": "이 글을 지울까요? 지운 글의 번호({no}번)는 다시 쓰지 않아요.",
+    "reportPost": "글 신고",
+    "couldntLikeThePost": "추천하지 못했어요."
+  },
+  "noticeTools": {
+    "edit": "고치기",
+    "takeDownThisNotice": "이 공지를 내릴까요? 되돌릴 수 없어요.",
+    "takeDown": "내리기",
+    "saving": "저장하는 중…",
+    "saveChanges": "고친 내용 저장"
+  },
+  "pollBox": {
+    "youCanChooseSeveral": "여러 개 고를 수 있어요",
+    "youCanChooseOne": "하나만 고를 수 있어요",
+    "voted": "명 참여",
+    "closed": "끝남",
+    "until": "{endsLabel}까지",
+    "myChoice": "· 내 선택",
+    "voting": "내는 중…",
+    "vote": "투표하기",
+    "toVote": "하면 투표할 수 있어요.",
+    "youCanVoteIf": "이 게시판에 댓글을 쓸 수 있는 등급이면 투표할 수 있어요."
+  },
+  "editor": {
+    "loading": "편집기를 불러오는 중…"
+  },
+  "boardIdNo": {
+    "postNotFound": "글을 찾을 수 없어요",
+    "itDisappearsAtAfter": " 공개된 뒤 {fmtMdhm}에 사라져요.",
+    "theTitleIsVisible": "제목은 미리 보이고, 내용은 공개 시각부터 보여요.",
+    "thisPostDisappearedAt": "{fmtMdhm}에 사라진 글이에요. 제목만 남아 있어요.",
+    "loggingInMayLet": " 로그인하면 볼 수 있을 수도 있어요.",
+    "hiddenBecauseTheAuthor": "작성자가 기한 안에 보안 설정(OTP)을 마치지 않아 가려진 글이에요. 작성자가 설정을 마치면 다시 보여요.",
+    "thisIsAPrivate": "비밀글이에요. 쓴 사람과 운영진만 볼 수 있어요.",
+    "thisPostDisappearsAt": "{fmtMdhm}에 사라지는 글이에요. 그 뒤에는 제목만 남아요.",
+    "download": "받기",
+    "thisIsAPrivate2": "비밀글이에요",
+    "moreThanHalfOf": "절반 이상을 AI가 쓴 글이에요",
+    "writtenWithAiHelp": "AI 도움을 받아 쓴 글이에요",
+    "text": "{no}번",
+    "views": "조회 {v}",
+    "likes": "추천 {likes}",
+    "comments": "댓글 {v}",
+    "list": "목록",
+    "write": "글쓰기",
+    "onThisBoardOnly": "이 게시판은 {v}만 댓글을 쓸 수 있어요.",
+    "posts": "{name} 글 목록",
+    "scheduled": "{at}에 공개되는 글이에요.",
+    "gated": "{level}만 읽을 수 있는 게시판이에요."
+  },
+  "boardId": {
+    "postingAndAbove": "{desc} 글쓰기는 {tp} 이상.",
+    "upTo5Notices": "공지는 모든 페이지 맨 위에 최대 5개까지 고정돼요. 한 페이지에 글 {PER_PAGE}개씩 보여요.",
+    "noPostsMatchTry": "\"{q}\"에 맞는 글이 없어요. 다른 낱말로 찾아보세요.",
+    "noPostsYetWrite": "아직 글이 없어요. 첫 글을 써 보세요.",
+    "clearSearch": "검색 지우기",
+    "searchIn": "검색 범위",
+    "search": "{name}에서 찾기"
+  },
+  "postsSlug": {
+    "membersOnlyPost": "{name} 회원 전용 글",
+    "youCanSeeIt": " 등급이 오르면 볼 수 있어요.",
+    "pleaseLogIn": " 로그인해 주세요.",
+    "attachments": "첨부 파일",
+    "comingSoon": "준비 중",
+    "series": "연재 {series}",
+    "series2": "연재",
+    "part": "{no}화 · {title}",
+    "previousPart": "이전 화",
+    "nextPart": "다음 화",
+    "theNextPartIs": "다음 화를 준비하고 있어요",
+    "onThisPostOnly": "이 글은 {v}만 댓글을 쓸 수 있어요.",
+    "minRead": " · 읽는 데 {readMinutes}분",
+    "archive": "· 아카이브",
+    "thisPostWasFirst": "이 글은 처음 {a}에 실렸어요.",
+    "moreInThisCategory": "같은 카테고리의 다른 글",
+    "previousPost": "이전 글",
+    "nextPost": "다음 글",
+    "gated": "{level}만 읽을 수 있는 글이에요."
+  },
+  "listPage": {
+    "post": "글 {n}개",
+    "thisCategoryIsArchived": "아카이브된 카테고리예요. {v}에 보관했어요. 최신 글 목록에는 나오지 않아요.",
+    "posts": "{v}{v2}글 {n}개",
+    "fromLoginServicesWe": "로그인 서비스에서 받는 정보는 계정 고유 번호와 이메일 주소뿐이고, 회원 확인과 부정 이용 방지에만 써요.",
+    "weDontStorePasswords": "비밀번호는 저장하지 않아요.",
+    "explore": "둘러보기",
+    "categories": "카테고리",
+    "joinWith": "글은 누구나 로그인 없이 볼 수 있어요. 댓글과 게시판을 쓰려면 패스키나 {names} 계정으로 가입해요.",
+    "join": "글은 누구나 로그인 없이 볼 수 있어요. 댓글과 게시판을 쓰려면 패스키로 가입해요."
+  },
+  "postList": {
+    "view": "보기 방식",
+    "photos": "사진",
+    "noPostsYet": "아직 글이 없어요.",
+    "gallery": "갤러리",
+    "list": "리스트",
+    "photos2": "사진 {photoCount}장",
+    "minRead": "읽는 데 {minutes}분"
+  },
+  "home": {
+    "latestBlogPosts": "블로그 최신 글",
+    "more": "더 보기",
+    "part": "{series} {v}화",
+    "popular": "인기 글",
+    "likes": "{name} · 추천 {likes}",
+    "questionsWaitingForAnswers": "답을 기다리는 질문",
+    "qABoard": "질문 게시판",
+    "partsLatestPart": "{n}편 · 최신 {no}화 {title}",
+    "about": "소개",
+    "areaLatest": "{area} 최신 글",
+    "block": {
+      "posts": "블로그 최신 글",
+      "board": "게시판 최신 글",
+      "area": "영역 최신 글",
+      "notice": "공지",
+      "popular": "인기 글",
+      "qna": "답을 기다리는 질문",
+      "series": "연재",
+      "about": "사이트 소개"
+    }
+  },
+  "level": {
+    "all": "누구나",
+    "new": "새내기 이상",
+    "member": "정회원 이상",
+    "staff": "운영진 이상",
+    "admin": "관리자만",
+    "off": "끔",
+    "on": "켬"
+  },
+  "search": {
+    "text": "{name} {no}번",
+    "searchesBlogPostsIncluding": "블로그 글(본문 포함), 페이지, 게시판 글 제목에서 찾아요. 비밀글과 공개 전 글은 찾지 않아요.",
+    "wordsToFind": "찾을 낱말",
+    "tryFewerWordsOr": "{q}”에 맞는 결과가 없어요. 낱말을 줄이거나 다른 표현으로 찾아보세요.",
+    "blogPosts": "블로그 글",
+    "boardPosts": "게시판 글"
+  },
+  "archive": {
+    "noPosts": "글 없음",
+    "olderFinishedProjectsAnd": "끝난 지 오래된 프로젝트와 사진 모음을 보관해요. 여기 있는 글은 최신 글 목록에 나오지 않아요.",
+    "posts": "{period} · 글 {n}개",
+    "noArchivedCategoriesYet": "아직 보관한 카테고리가 없어요."
+  },
+  "noticeId": {},
+  "messages": {
+    "privateOneToOne": "회원끼리 주고받는 1:1 쪽지예요. 운영진도 내용을 보지 않아요. 댓글이나 글쓴이 이름 옆 “쪽지”로 보낼 수 있어요. 받고 싶지 않으면 {link}에서 끌 수 있어요.",
+    "noMessagesYet": "아직 주고받은 쪽지가 없어요.",
+    "messageFrom": "{nick}님의 쪽지"
+  },
+  "messagesNick": {},
+  "dmThread": {
+    "couldntLoadTheMessages": "쪽지를 불러오지 못했어요.",
+    "backToMessages": "쪽지함으로 돌아가기",
+    "loading": "불러오는 중…",
+    "read": "· 읽음 {readAt}",
+    "unread": "· 안 읽음",
+    "sendTheFirstMessage": "첫 쪽지를 보내 보세요.",
+    "doesntAcceptMessages": "{name} 님은 쪽지를 받지 않아요.",
+    "writeAMessageTo": "{name} 님에게 쪽지 쓰기",
+    "message": "쪽지 내용",
+    "send": "보내기"
+  },
+  "dmPopup": {
+    "couldntLoadYourMessages": "쪽지함을 불러오지 못했어요.",
+    "closeMessages": "쪽지함 닫기",
+    "noMessagesYetSend": "아직 주고받은 쪽지가 없어요. 댓글이나 글쓴이 이름 옆 “쪽지”로 보낼 수 있어요."
+  },
+  "subscribe": {
+    "subscription": "구독",
+    "confirmSubscription": "구독 확인",
+    "unsubscribe": "구독 그만하기",
+    "thisLinkHasExpired": "링크가 만료됐거나 이미 처리됐어요.",
+    "pleaseSubscribeAgainFrom": " 글 아래 구독 칸에서 다시 신청해 주세요.",
+    "youreAlreadySubscribedWell": "이미 구독 중이에요. {name}의 새 글을 메일로 보내 드릴게요."
+  },
+  "rss": {
+    "rssFeeds": "RSS 피드",
+    "wholeBlog": "블로그 전체",
+    "theLatest20Posts": "최신 글 20개. 아카이브된 카테고리는 빠져요.",
+    "category": "카테고리 · {name}",
+    "includesPostsInSubcategories": "하위 카테고리 글도 포함해요.",
+    "board": "게시판 · {name}",
+    "privateUnpublishedAndDisappeared": "비밀글, 공개 전 글, 사라진 글은 빠져요.",
+    "getNewBlogAnd": "블로그와 게시판의 새 글을 RSS 리더로 받아볼 수 있어요. 페이지(장비 등)는 피드에 넣지 않아요."
+  },
+  "meSaved": {
+    "postsYouSavedOnly": "저장한 글이에요. 나에게만 보여요. 글이 지워지거나 비공개가 되면 열리지 않을 수 있어요."
+  },
+  "categoryId": {
+    "postsInOn": "{name}의 「{name2}」 글 모음"
+  },
+  "mentionArea": {
+    "memberToMention": "부를 회원",
+    "searchingMembersSuggestionsAppear": "회원 찾는 중 · 네 글자부터 후보를 보여 줘요",
+    "searching": "찾는 중",
+    "noMembersFound": "찾는 회원이 없어요"
+  },
+  "reactions": {
+    "reactToThisPost": "이 글에 반응 남기기",
+    "logInToReact": "{label} {n}, 로그인하면 남길 수 있어요",
+    "logInToReact2": "{label} · 로그인하면 남길 수 있어요"
+  },
+  "homeBlocks": {
+    "noQuestionsWaitingFor": "답을 기다리는 질문이 없어요."
+  },
+  "savedList": {
+    "noSavedPostsYet": "아직 저장한 글이 없어요. 글 아래 “저장”을 누르면 여기에 모여요.",
+    "removed": "'{title}'을 뺐어요."
+  },
+  "useChrome": {
+    "copiedTheCode": "코드를 복사했어요.",
+    "couldntCopyPleaseSelect": "복사하지 못했어요. 코드를 직접 선택해 주세요.",
+    "viewPhotoLarger": "사진 크게 보기"
+  },
+  "copyFeed": {
+    "copied": "복사했어요",
+    "pleaseSelectTheAddress": "주소를 직접 선택해 주세요",
+    "copyAddress": "주소 복사"
+  },
+  "chrome": {
+    "all": "{label} 전체",
+    "navWithin": "{name} 안에서 이동"
+  },
+  "dmToggle": {
+    "youWontReceiveMessages": "이제 쪽지를 받지 않아요(운영진 쪽지는 받아요).",
+    "youllReceiveMessagesAgain": "다시 쪽지를 받아요.",
+    "couldntSave": "저장하지 못했어요.",
+    "dontReceiveMessages": "쪽지 받지 않기"
+  },
+  "boardIdWrite": {
+    "cantPostOnThis": "{tp}는 이 게시판에 글을 쓸 수 없어요. {tp2} 이상만 쓸 수 있어요.",
+    "andAboveCanPost": "이상 쓸 수 있어요.",
+    "locationDataIsRemoved": " 사진을 올리면 위치 정보는 자동으로 지워져요.",
+    "blocked": "이용이 정지된 동안에는 글을 쓸 수 없어요.",
+    "otp": "보안 설정(OTP) 기한이 지나 새 글을 쓸 수 없어요. 내 정보에서 OTP를 설정하면 바로 다시 쓸 수 있어요."
+  },
+  "boardIdNoEdit": {
+    "editPost": "글 고치기",
+    "text": "{name}{no}번"
+  },
+  "shareButton": {
+    "copiedTheAddress": "주소를 복사했어요.",
+    "share": "공유"
+  },
+  "ads": {
+    "ad": "광고"
+  },
+  "latest": {},
+  "path": {},
+  "apiBoardsPosts": {
+    "couldntFindTheBoard": "게시판을 찾지 못했어요.",
+    "youCantPost": "글을 쓸 수 없어요.",
+    "use180Characters": "제목은 1~80자로 써 주세요.",
+    "contentCanBeUp": "내용은 2만 자까지 쓸 수 있어요.",
+    "aPollNeedsAt": "투표는 고를 것이 두 개 이상이어야 하고, 마감은 10분 뒤부터 1년 안으로 정해 주세요.",
+    "chooseAPublishTime": "공개 시각을 지금 이후로 골라 주세요.",
+    "theDisappearTimeMust": "사라지는 시각은 공개 시각보다 1시간 이상 뒤여야 해요.",
+    "youCanPostOnce": "글은 1분에 한 번 쓸 수 있어요.",
+    "thisBoardRequiresAt": "이 게시판은 사진을 한 장 이상 올려야 해요.",
+    "couldntFindThePost": "글을 찾지 못했어요.",
+    "youCanOnlyEdit": "내가 쓴 글만 고칠 수 있어요.",
+    "disappearedPostsCantBe": "사라진 글은 고칠 수 없어요.",
+    "youCantChangeThe": "공개 예정이거나 사라지는 글은 제목을 바꿀 수 없어요.",
+    "contentMustBe1": "내용은 1~2만 자로 써 주세요.",
+    "youDontHavePermission": "지울 수 있는 권한이 없어요.",
+    "whyLogin": "로그인한 뒤에 쓸 수 있어요.",
+    "whyGrade": "이 게시판에 글을 쓸 수 있는 등급이 아니에요."
+  },
+  "apiComments": {
+    "logInToPost": "로그인한 뒤에 쓸 수 있어요.",
+    "youCantCommentWhile": "이용이 정지된 동안에는 댓글을 쓸 수 없어요.",
+    "commentsCanBeUp": "댓글은 {MAX}자까지 쓸 수 있어요.",
+    "pleaseSlowDownYou": "조금 천천히 써 주세요. 10초 뒤에 다시 달 수 있어요.",
+    "couldntFindTheComment": "답글을 달 댓글을 찾지 못했어요.",
+    "member": "회원",
+    "couldntFindTheComment2": "댓글을 찾지 못했어요.",
+    "youCanOnlyEdit": "내가 쓴 댓글만 고칠 수 있어요.",
+    "postNotFound": "댓글을 달 수 있는 글을 찾지 못했어요."
+  },
+  "apiMessages": {
+    "couldntFindTheRecipient": "받는 사람을 찾지 못했어요.",
+    "youCantSendA": "나에게는 보낼 수 없어요.",
+    "youCantSendMessages": "이용이 정지된 동안에는 쪽지를 보낼 수 없어요.",
+    "yourOtpSetupDeadline": "OTP 설정 기한이 지나 지금은 쪽지를 보낼 수 없어요.",
+    "messagesCanBeUp": "쪽지는 {DM_MAX}자까지 쓸 수 있어요.",
+    "youCantSendMessages2": "AI 회원에게는 쪽지를 보낼 수 없어요.",
+    "thisMemberDoesntAccept": "이 회원은 쪽지를 받지 않아요.",
+    "youCanSendUp": "쪽지는 한 시간에 30통까지 보낼 수 있어요."
+  },
+  "apiBoardsPoll": {
+    "logInToVote": "로그인하면 투표할 수 있어요.",
+    "youCantVoteRight": "지금은 투표할 수 없어요.",
+    "couldntFindThePoll": "투표를 찾지 못했어요.",
+    "yourGradeCantVote": "이 게시판에서는 투표할 수 없는 등급이에요.",
+    "thisPollHasClosed": "끝난 투표예요.",
+    "chooseAnOption": "고를 것을 골라 주세요.",
+    "youCanChooseOnly": "하나만 고를 수 있어요.",
+    "youAlreadyVoted": "이미 투표했어요."
+  },
+  "apiBoardsSolve": {
+    "thisIsntAQ": "질문 게시판이 아니에요.",
+    "onlyThePersonWho": "질문을 쓴 사람만 채택할 수 있어요.",
+    "youCantAcceptThe": "질문한 사람의 댓글은 채택할 수 없어요.",
+    "youCantAcceptA": "AI 회원의 댓글은 채택할 수 없어요."
+  },
+  "apiMeSaved": {
+    "logInToUse": "로그인하면 읽기 목록을 쓸 수 있어요.",
+    "thisPostCantBe": "읽기 목록에 넣을 수 없는 글이에요.",
+    "theReadingListHolds": "읽기 목록은 {MAX_SAVED}개까지예요. 다 읽은 글을 빼 주세요.",
+    "blog": "블로그"
+  },
+  "apiReports": {
+    "logInToReport": "로그인한 뒤에 신고할 수 있어요.",
+    "youCantReportYour": "내 댓글은 신고할 수 없어요.",
+    "youCantReportYour2": "내 글은 신고할 수 없어요.",
+    "unknownReportTarget": "신고할 대상을 알 수 없어요."
+  },
+  "apiSubscribe": {
+    "theConfirmationLinkHas": "확인 링크가 만료됐어요. 다시 구독해 주세요.",
+    "emailSubscriptionsArentOpen": "지금은 이메일 구독을 받지 않아요.",
+    "pleaseCheckTheEmail": "메일 주소를 확인해 주세요.",
+    "pleaseAgreeToThe": "메일 주소 수집·이용에 동의해 주세요.",
+    "pleaseTryAgainShortly": "조금 뒤에 다시 해 주세요. 확인 메일을 보낸 지 얼마 안 됐어요.",
+    "couldntSendTheConfirmation": "확인 메일을 보내지 못했어요. 잠시 뒤 다시 해 주세요."
+  },
+  "apiReactions": {
+    "logInToReact": "로그인하면 반응을 남길 수 있어요.",
+    "youCantReactWhile": "이용이 정지된 동안에는 반응을 남길 수 없어요.",
+    "chooseAReaction": "반응을 골라 주세요."
+  },
+  "apiBoardsLike": {
+    "logInToLike": "로그인한 뒤에 추천할 수 있어요.",
+    "thisPostCantBe": "추천할 수 없는 글이에요.",
+    "youCantLikeYour": "내 글에는 추천할 수 없어요."
+  },
+  "apiPush": {
+    "theNotificationSubscriptionIs": "알림 구독 정보가 올바르지 않아요."
+  },
+  "boardIdRssxml": {
+    "noSuchBoard": "없는 게시판이에요.",
+    "thisBoardIsFor": "회원 전용 게시판이에요.",
+    "postsBy": "{v}님의 글"
+  },
+  "categoryIdRssxml": {
+    "noSuchCategory": "없는 카테고리예요."
+  },
+  "apiAi": {
+    "couldntFindTheJob": "작업을 찾을 수 없어요.",
+    "siteSharedKey": " (사이트 공용 키)",
+    "chooseAService": "서비스를 골라 주세요.",
+    "theModelNameIsnt": "모델 이름이 올바르지 않아요.",
+    "theApiKeyFormat": "API 키 형식이 올바르지 않아요.",
+    "enterTheApiKey": "API 키를 넣어 주세요.",
+    "yourOtpSetupDeadline": "OTP 설정 기한이 지나 지금은 글을 쓸 수 없어요.",
+    "aiIsntAvailableOn": "이 화면에서는 AI를 쓸 수 없어요.",
+    "aiWritingIsntAvailable": "이 게시판에서는 AI 글쓰기를 쓸 수 없어요.",
+    "noAiConnectionAdd": "AI 연결이 없어요. 내 정보 > AI 연결에서 API 키를 넣어 주세요.",
+    "describeWhatToWrite": "무엇을 쓸지 적어 주세요.",
+    "theContentIsEmpty": "본문이 비어 있어요.",
+    "youCantCommentRight": "지금은 댓글을 쓸 수 없어요.",
+    "commentAiIsntAvailable": "여기서는 댓글 AI를 쓸 수 없어요.",
+    "describeWhatCommentTo": "어떤 댓글을 쓸지 적어 주세요."
+  },
+  "mod": {
+    "banned": "이 사이트에서 쓸 수 없는 낱말이 들어 있어요. 고친 뒤 다시 올려 주세요.",
+    "noLinks": "새내기는 링크를 넣을 수 없어요. 정회원이 되면 넣을 수 있어요.",
+    "maxLinks": "새내기는 링크를 {n}개까지 넣을 수 있어요.",
+    "dup": "같은 내용을 방금 올렸어요. 잠시 뒤에 다시 해 주세요."
+  },
+  "boards": {},
+  "markdown": {
+    "code": "코드"
+  },
+  "aiClient": {
+    "couldntHandItTo": "AI에 맡기지 못했어요.",
+    "itsTakingTooLong": "시간이 너무 오래 걸려요. 잠시 뒤 다시 해 주세요.",
+    "couldntGetTheAi": "AI 결과를 받지 못했어요."
+  },
+  "ai": {
+    "aiCanBeUsed": "AI는 한 시간에 {PER_HOUR}번까지 쓸 수 있어요. 잠시 뒤 다시 해 주세요."
+  },
+  "work": {
+    "untitledWork": "제목 없는 작업"
+  },
+  "backup": {
+    "invalidFile": "잘못된 파일이에요.",
+    "thisIsntAJson": "JSON 파일이 아니에요.",
+    "thisIsntABackup": "이 사이트의 백업 파일이 아니에요.",
+    "savingWasThrottledAnd": "저장이 밀려서 끝까지 넣지 못했어요. 잠시 뒤 다시 해 주세요(이미 넣은 항목은 그대로 둬도 돼요)."
+  },
+  "migrations": {
+    "step": "{v}번 단계: {message}"
+  },
+  "deploy": {
+    "theDeployHelperFailed": "배포 도우미가 실패했어요. 잠시 뒤 다시 해 주세요.",
+    "starting": "시작하는 중"
+  },
+  "broadcast": {
+    "aNewPostIs": "새 글이 올라왔어요."
+  },
+  "ogPostsSlug": {
+    "noSuchPost": "없는 글이에요."
+  },
+  "skinAssetsPath": {
+    "noSuchFile": "없는 파일이에요."
+  },
+  "reaction": {
+    "like": "좋아요",
+    "love": "멋져요",
+    "wow": "놀라워요",
+    "think": "궁금해요",
+    "thanks": "고마워요"
+  },
+  "md": {
+    "zoom": "{cap} 크게 보기",
+    "youtube": "YouTube 영상",
+    "copy": "복사",
+    "terminal": "터미널"
+  },
+  "sw": {
+    "newNotif": "새 알림"
+  },
+  "importer": {
+    "theAddressFormatIsnt": "주소 형식이 올바르지 않아요.",
+    "onlyHttpSAddresses": "http(s) 주소만 가져올 수 있어요.",
+    "thisAddressCantBe": "이 주소는 가져올 수 없어요.",
+    "couldntFindTheAddress": "주소를 찾지 못했어요.",
+    "couldntReadThePage": "글을 읽지 못했어요({status}).",
+    "itsTooLargeTo": "너무 커서 가져올 수 없어요.",
+    "theAddressRedirectsToo": "주소가 너무 여러 번 옮겨져요.",
+    "itIsntAWeb": "글 화면(HTML)이 아니라서 가져올 수 없어요.",
+    "couldntFindTheMain": "본문을 찾지 못했어요. 로그인해야 보이는 글은 가져올 수 없어요.",
+    "importedPost": "가져온 글"
+  },
+  "tskin": {
+    "couldntFindTheUploaded": "올린 파일을 찾지 못했어요.",
+    "couldntOpenTheZip": "zip 파일을 열지 못했어요.",
+    "skinJsonIsMissing": "skin.json이 없어요.",
+    "itIsntValidJson": "JSON 형식이 아니에요.",
+    "theIdMustBe": "id는 영문 소문자·숫자·하이픈 2~32자예요.",
+    "nameTheSkinName": "name(스킨 이름)이 필요해요.",
+    "thisSkinNeedsWiphcore": "이 스킨은 WIPHCore {core} 이상이 필요해요(지금 {version}).",
+    "theSharedFrameLayout": "공통 틀(layout.liquid)이 필요해요.",
+    "theFileNameIsnt": "파일 이름이 올바르지 않아요.",
+    "templatesCanBeUp": "템플릿은 200KB까지예요.",
+    "unknownScreenUseOne": "알 수 없는 화면이에요. {v} 중 하나거나 snippets/ 안에 두세요.",
+    "styleCssCanBe": "style.css는 300KB까지예요.",
+    "imagesAndFontsCan": "그림·글꼴은 한 파일에 2MB까지예요.",
+    "theSvgContainsScripts": "SVG 안에 스크립트·이벤트·바깥 주소가 있어요.",
+    "thisFileIsntAllowed": "쓸 수 없는 파일이에요(템플릿·style.css·assets/·preview만).",
+    "upToFiles": "파일은 {files}개까지예요.",
+    "aSkinCanBe": "스킨은 모두 합쳐 6MB까지예요.",
+    "syntaxError": "문법 오류: {v}"
+  },
+  "setup": {
+    "chooseHowYoullRun": "운영 형태를 골라 주세요.",
+    "theAddressMustBe": "주소 \"{id}\"는 영문 소문자, 숫자, 하이픈으로 2~64자여야 해요.",
+    "use130Characters": "이름은 1~30자로 정해 주세요.",
+    "theAddressesOverlap": "주소가 겹쳐요."
+  },
+  "people": {
+    "unknown": "알 수 없음",
+    "boardPostReport": "(게시판 글 신고)"
+  },
+  "skinBan": {
+    "script": "<script> 태그는 쓸 수 없어요. 동작은 data-wip 속성으로 붙여요.",
+    "tag": "<{tag}> 태그는 쓸 수 없어요.",
+    "on": "on… 속성(onclick 등)은 쓸 수 없어요. 동작은 data-wip 속성으로 붙여요.",
+    "js": "javascript: 주소는 쓸 수 없어요.",
+    "attr": "이 속성은 쓸 수 없어요",
+    "include": "{% include %}·{% layout %} 대신 {% render \"snippets/이름\" %}을 써요.",
+    "css": {
+      "import": "@import는 쓸 수 없어요. CSS는 style.css 하나에 모아요.",
+      "exec": "실행되는 CSS(expression, behavior 등)는 쓸 수 없어요.",
+      "style": "</style>는 쓸 수 없어요."
+    },
+    "external": "바깥 주소는 쓸 수 없어요: url({url}). 그림과 글꼴은 assets/ 폴더에 넣어요.",
+    "assetsOnly": "assets/ 안의 그림·글꼴만 쓸 수 있어요: {url}"
+  }
+}

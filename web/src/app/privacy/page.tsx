@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
-import { enabledProviders, PROVIDER_NAME } from "@/lib/auth/providers";
-import { krDate, SITE_HOST } from "@/site";
+import { enabledProviders } from "@/lib/auth/providers";
+import { SITE_HOST } from "@/site";
 import { adsLive, getAds } from "@/lib/ads";
 import { getSite } from "@/lib/brand";
+import { fmtLongDay } from "@/lib/zone";
+import { getZone } from "@/lib/zone-server";
+import { getT } from "@/i18n/server";
 
 export const metadata: Metadata = { title: "개인정보처리방침" };
 
@@ -10,9 +13,11 @@ export const metadata: Metadata = { title: "개인정보처리방침" };
 // 내용을 바꾸면 시행일을 새로 적고 7일 전에 공지한다.
 // 이 문서는 개인 블로그·소규모 커뮤니티용 기본 틀이다. 운영 형태에 맞는지 설치하는 사람이 직접 확인해야 한다.
 export default async function PrivacyPage() {
+  const tp = await getT("public");
+  const z = await getZone();
   const providers = await enabledProviders();
   const sv = await getSite();
-  const effective = krDate(sv.privacyEffective);
+  const effective = fmtLongDay(sv.privacyEffective, z);
   const ads = adsLive(await getAds().catch(() => ({})));
   return (
     <article className="page privacy">
@@ -23,7 +28,7 @@ export default async function PrivacyPage() {
         <h2>1. 수집하는 정보</h2>
         <ul>
           <li>패스키로 가입할 때: 패스키의 공개 열쇠와 자격 증명 번호, 만든 기기 종류(예: iPhone). 지문·얼굴 같은 생체 정보는 기기 밖으로 나오지 않아 사이트가 받지 않아요.</li>
-          {providers.map((p) => <li key={p}>{PROVIDER_NAME[p]}로 가입할 때: {PROVIDER_NAME[p]} 계정 고유 번호, 이메일 주소{p === "google" ? "" : "(제공에 동의한 경우)"}</li>)}
+          {providers.map((p) => <li key={p}>{tp(`provider.${p}`)}로 가입할 때: {tp(`provider.${p}`)} 계정 고유 번호, 이메일 주소{p === "google" ? "" : "(제공에 동의한 경우)"}</li>)}
           <li>가입할 때 직접 정하는 것: 닉네임</li>
           <li>보안 설정(OTP)이나 패스키를 만들 때: 인증 앱용 비밀키(암호화해서 저장), 복구 코드(되돌릴 수 없는 형태로 저장)</li>
           <li>AI 글쓰기를 연결할 때(선택): 회원이 직접 넣은 AI 서비스 API 키(암호화해서 저장, 끝 4자리만 화면에 보여요)</li>

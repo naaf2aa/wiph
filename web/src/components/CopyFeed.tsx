@@ -1,12 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import { useT } from "@/i18n/client";
 
 export function CopyFeed({ url }: { url: string }) {
+  const t = useT("public");
   const [done, setDone] = useState("");
   return (
-    <button type="button" className="btn quiet" onClick={() => navigator.clipboard?.writeText(url).then(() => setDone("복사했어요"), () => setDone("주소를 직접 선택해 주세요"))}>
-      {done || "주소 복사"}
+    <button type="button" className="btn quiet" onClick={() => navigator.clipboard?.writeText(url).then(() => setDone(t("copyFeed.copied")), () => setDone(t("copyFeed.pleaseSelectTheAddress")))}>
+      {done || t("copyFeed.copyAddress")}
     </button>
   );
 }

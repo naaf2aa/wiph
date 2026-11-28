@@ -22,10 +22,6 @@ export function readMinutes(body: string): number {
   return Math.max(1, Math.round(text.length / 500));
 }
 
-export const longDate = (iso: string) => {
-  const k = new Date(Date.parse(iso) + 9 * 3600000);
-  return `${k.getUTCFullYear()}년 ${k.getUTCMonth() + 1}월 ${k.getUTCDate()}일`;
-};
 
 export type Thumb = { src: string; w: number; h: number; alt: string };
 export const thumbOf = (ph: Photo): Thumb => ({ src: photoSrc(ph), w: ph.w, h: ph.h, alt: ph.cap ?? "" });

@@ -1,0 +1,23 @@
+{
+  "confirm": {
+    "subject": "[{name}] Veuillez confirmer votre abonnement",
+    "title": "Veuillez confirmer votre abonnement",
+    "textLead": "Pour recevoir par e-mail les nouveaux articles de {name}, ouvrez l'adresse ci-dessous et confirmez.",
+    "htmlLead": "Pour recevoir par e-mail les nouveaux articles de {name}, appuyez sur le bouton ci-dessous.",
+    "button": "Confirmer l'abonnement",
+    "ignore": "Si vous n'êtes pas à l'origine de cette demande, ignorez cet e-mail. Elle expirera dans 3 jours."
+  },
+  "post": {
+    "readText": "Lire : {url}",
+    "read": "Lire l'article",
+    "why": "Vous recevez cet e-mail car vous vous êtes abonné aux nouveaux articles de {name}.",
+    "unsub": "Se désabonner",
+    "unsubText": "Se désabonner : {url}"
+  },
+  "test": {
+    "subject": "[{name}] E-mail de test",
+    "title": "E-mail de test",
+    "ok": "L'envoi d'e-mails fonctionne.",
+    "body": "L'envoi d'e-mails fonctionne. Si cet e-mail est arrivé dans les courriers indésirables, vérifiez l'authentification du domaine (DKIM)."
+  }
+}

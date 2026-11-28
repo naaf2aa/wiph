@@ -4,6 +4,7 @@ import { firstPhoto } from "./boards";
 import { bumpContent } from "./content-cache";
 import type { Photo } from "./types";
 import { ddb, TABLE } from "./aws";
+import { getT } from "@/i18n/server";
 
 /* 데이터 변경(마이그레이션). 새 버전이 예전 데이터 모양을 바꿔야 할 때 여기에 순서대로 더한다.
    SITE/SCHEMA 에 마지막으로 마친 번호(v)를 두고, 앱이 처음 뜰 때(Lambda 인스턴스마다 한 번) 남은 것을 실행한다.
@@ -12,8 +13,8 @@ import { ddb, TABLE } from "./aws";
 type Migration = { v: number; name: string; run: () => Promise<void> };
 
 export const MIGRATIONS: Migration[] = [
-  { v: 1, name: "기준점(0.9.0 데이터 모양)", run: async () => {} },
-  { v: 2, name: "0.10.0: 게시판 글의 대표 사진(thumb) 채우기", run: fillBoardThumbs },
+  { v: 1, name: "기준점(0.9.0 데이터 모양)", run: async () => {} }, // 내부 이름 i18n-ok
+  { v: 2, name: "0.10.0: 게시판 글의 대표 사진(thumb) 채우기", run: fillBoardThumbs }, // 내부 이름 i18n-ok
 ];
 export const SCHEMA_VERSION = MIGRATIONS[MIGRATIONS.length - 1].v;
 
@@ -27,6 +28,7 @@ export function ensureMigrated(): Promise<void> {
 }
 
 async function run(): Promise<void> {
+  const tt = await getT("public");
   const st = (await ddb().send(new GetCommand({ TableName: TABLE, Key: { PK: "SITE", SK: "SCHEMA" } }))).Item as (SchemaState & { lockUntil?: number }) | undefined;
   const from = Number(st?.v ?? 0);
   if (from >= SCHEMA_VERSION) return;
@@ -40,7 +42,7 @@ async function run(): Promise<void> {
     await ddb().send(new PutCommand({ TableName: TABLE, Item: { PK: "SITE", SK: "SCHEMA", v, at: new Date().toISOString() } }));
     if (v > from) await bumpContent(); // 바뀐 데이터가 화면 캐시에 반영되게
   } catch (e) {
-    await ddb().send(new PutCommand({ TableName: TABLE, Item: { PK: "SITE", SK: "SCHEMA", v, error: `${v + 1}번 단계: ${(e as Error).message}`.slice(0, 500), at: new Date().toISOString() } }));
+    await ddb().send(new PutCommand({ TableName: TABLE, Item: { PK: "SITE", SK: "SCHEMA", v, error: tt("migrations.step", { v: v + 1, message: (e as Error).message }).slice(0, 500), at: new Date().toISOString() } }));
     throw e;
   }
 }

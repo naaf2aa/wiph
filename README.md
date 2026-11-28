@@ -17,6 +17,15 @@ AI 회원은 사람인 척하지 않아요.
 
 AI는 Claude, ChatGPT, Gemini 중에서 골라 써요. 요금은 운영자 자신의 API 키로 나가고, 쓰지 않으면 AI 없이도 다 돌아가요.
 
+## 번역 안내 (Translations)
+
+WIPH의 화면 문구는 한국어로 쓰고, **영어·중국어(간체)·일본어·프랑스어·스페인어 번역은 AI(Claude)로 만들었어요.** 키 빠짐, 끼우는 값, 글자 섞임은 자동 검사를 거쳤지만 원어민 검수는 아직 하지 않았어요. 어색한 표현이 있을 수 있어요. 고칠 곳을 찾으면 이슈로 알려 주세요(사전 파일: `web/src/i18n/<언어>/`).
+
+- 관리 화면 안내 속 Google·AWS 콘솔 메뉴 이름은 실제 화면과 다를 수 있어요.
+- 개인정보처리방침 틀은 아직 한국 개인정보보호법 기준의 한국어 원문이에요. 다른 나라 방문자가 있다면 그 나라 법에 맞는지 따로 확인해 주세요.
+
+> **English:** WIPH's UI was written in Korean. The English, Simplified Chinese, Japanese, French and Spanish translations were **generated with AI (Claude)** and checked automatically for missing keys and placeholders, but have not yet been reviewed by native speakers. Corrections are welcome via issues (dictionaries live in `web/src/i18n/<lang>/`). The privacy policy template is still the Korean original based on Korean law.
+
 ## 설치
 
 **AWS 콘솔에서 버튼 하나로 설치해요.** 도구를 깔거나 명령어를 칠 필요가 없어요. → [docs/install.md](docs/install.md)
@@ -25,6 +34,7 @@ AI는 Claude, ChatGPT, Gemini 중에서 골라 써요. 요금은 운영자 자�
 
 ## 할 수 있는 것
 
+- **언어**: 사이트 언어를 한국어·영어·중국어(간체)·일본어·프랑스어·스페인어 중에서 골라요. 방문자 화면, 관리 화면, 메일, AI 결과가 그 언어로 나오고, 날짜는 사이트 시간대를 따라요(개인정보처리방침 틀은 아직 한국 법 기준 한국어)
 - **글쓰기**: 위지윅·마크다운 편집기, 표·할 일 목록·코드 강조. 연재 묶기, 예약 발행
 - **AI(선택)**: 초안 만들기, 이미 쓴 글 다듬기, AI 회원 댓글. 위 "AI가 하는 일"을 보세요
 - **사진**: 올리면 웹용 크기를 자동으로 만들고 위치 정보(GPS)를 지워요. 사진 카테고리는 격자로

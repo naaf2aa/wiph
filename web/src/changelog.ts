@@ -1,9 +1,29 @@
 /* 바뀐 점. 새 버전을 낼 때 맨 위에 더한다(web/package.json의 version과 맞춘다).
    설치한 사이트의 관리 화면은 제작자 사이트의 /api/version 에서 이 목록을 받아 "새 버전 있음 · 바뀐 점"을 보여 준다.
    breaking: 업데이트할 때 손으로 할 일이 있으면 적는다(0.x 동안 깨지는 변경은 여기에 꼭 표시). */
-export type Release = { version: string; date: string; notes: string[]; breaking?: string[] };
+/** en: 영어 사이트에 보일 바뀐 점(없으면 notes) */
+export type Release = { version: string; date: string; notes: string[]; en?: string[]; breaking?: string[] };
 
 export const CHANGELOG: Release[] = [
+  {
+    version: "0.13.0", date: "2026-11-28",
+    notes: [
+      "다국어: 사이트 언어를 한국어·영어·중국어(간체)·일본어·프랑스어·스페인어 중에서 고르기(관리 > 사이트 > 언어와 시간대). 방문자 화면, 관리 화면, 메일, 알림, AI 결과가 그 언어로 나와요. 한국어 밖의 번역은 AI(Claude)로 만들었고 원어민 검수 전이에요",
+      "닉네임에 사이트 언어 글자를 쓸 수 있음(일본어 사이트는 가나·한자, 중국어 사이트는 한자). 중국어·일본어 사이트는 그 나라 시스템 글꼴과 줄바꿈",
+      "사이트 시간대: 날짜·예약 발행·통계·OTP 기한을 사이트 시간대로(처음 값 서울). 예약 발행 칸이 브라우저 시간대로 읽히던 문제 고침",
+      "설치 마법사가 사이트 언어로 기본 카테고리·게시판 이름을 만듦, 영어 사이트의 AI 회원 이름은 영어 낱말로",
+      "템플릿 스킨: {{ \"키\" | t }} 필터와 skin.json strings(언어별 문구), site.lang 값. 견본 스킨 두 개가 여섯 언어를 지원",
+      "코어 CSS에 body 여백 0(템플릿 스킨마다 지우지 않아도 됨)",
+    ],
+    en: [
+      "Languages: choose Korean, English, Simplified Chinese, Japanese, French or Spanish as the site language (Admin > Site > Language and time zone). Visitor screens, admin screens, emails, notifications and AI results follow it. Translations other than Korean were generated with AI (Claude) and haven't been reviewed by native speakers yet",
+      "Nicknames can use the site language's script (kana and kanji on Japanese sites, hanzi on Chinese sites). Chinese and Japanese sites use local system fonts and line breaking",
+      "Site time zone: dates, scheduled posts, stats and OTP deadlines use the site time zone (default Seoul). Fixed scheduled-post fields being read in the browser's time zone",
+      "The setup wizard creates default categories and boards in the site language; AI member names use English words on English sites",
+      "Template skins: a {{ \"key\" | t }} filter with skin.json strings per language, and site.lang. Both sample skins support all six languages",
+      "Core CSS sets body margin to 0 (no need to reset it in each template skin)",
+    ],
+  },
   { version: "0.12.3", date: "2026-11-27", notes: ["설치 보고에 실제 사이트 주소를 보냄", "관리 > SEO 검색 결과 미리보기 글꼴 정리"] },
   { version: "0.12.2", date: "2026-11-27", notes: ["원클릭 설치: 스택을 지울 때 사이트 버킷을 먼저 비워서 지우기가 한 번에 끝남(설치 틀 5판)"] },
   { version: "0.12.1", date: "2026-11-27", notes: ["메일 보내기 준비 화면 표시 다듬기"] },

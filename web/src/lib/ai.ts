@@ -3,6 +3,7 @@ import { randomBytes } from "node:crypto";
 import { DeleteCommand, GetCommand, PutCommand, UpdateCommand } from "@aws-sdk/lib-dynamodb";
 import { ddb, decryptFor, encryptFor, TABLE } from "./aws";
 import type { Grade } from "./auth/users";
+import { getLang, getT } from "@/i18n/server";
 
 /* AI 글쓰기 연결과 작업.
    - 연결: 회원마다 자기 API 키를 넣는다. USER#<sub>/AI { provider, model, keyEnc(KMS 암호문), keyHint(끝 4자리) }.
@@ -65,6 +66,7 @@ export type AiJob = { status: "pending" | "done" | "error"; text?: string; error
 /** 한 사람이 동시에 돌릴 수 있는 작업은 하나. 한 시간에 30번까지(키 주인의 요금과 서버 부담을 함께 막는다). */
 const PER_HOUR = 30;
 export async function createAiJob(by: string, ref: Ref, j: { mode: AiMode; prompt?: string; context?: string; title?: string; work?: string; draft?: string; kind?: string; file?: string }): Promise<string | { error: string }> {
+  const t = await getT("public");
   const now = Date.now(), hour = Math.floor(now / 3600000);
   try {
     await ddb().send(new UpdateCommand({
@@ -72,9 +74,10 @@ export async function createAiJob(by: string, ref: Ref, j: { mode: AiMode; promp
       UpdateExpression: "ADD n :one SET #ttl = :ttl", ConditionExpression: "attribute_not_exists(n) OR n < :max",
       ExpressionAttributeNames: { "#ttl": "ttl" }, ExpressionAttributeValues: { ":one": 1, ":max": PER_HOUR, ":ttl": Math.floor(now / 1000) + 7200 },
     }));
-  } catch { return { error: `AI는 한 시간에 ${PER_HOUR}번까지 쓸 수 있어요. 잠시 뒤 다시 해 주세요.` }; }
+  } catch { return { error: t("ai.aiCanBeUsed", { PER_HOUR }) }; }
   const id = randomBytes(12).toString("hex");
-  await ddb().send(new PutCommand({ TableName: TABLE, Item: { PK: `AIJOB#${id}`, SK: "META", status: "pending", by, keyPK: ref.PK, keySK: ref.SK, ...j, at: new Date(now).toISOString(), ttl: Math.floor(now / 1000) + 86400 } }));
+  const lang = await getLang(); // AI 함수가 결과를 사이트 언어로 쓴다
+  await ddb().send(new PutCommand({ TableName: TABLE, Item: { PK: `AIJOB#${id}`, SK: "META", status: "pending", by, keyPK: ref.PK, keySK: ref.SK, lang, ...j, at: new Date(now).toISOString(), ttl: Math.floor(now / 1000) + 86400 } }));
   return id;
 }
 

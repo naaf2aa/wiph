@@ -1,16 +1,17 @@
+import type { TFn } from "@/i18n/core";
 /* 브라우저: AI 작업을 맡기고 결과가 나올 때까지 2초마다 확인한다(최대 limitMs). stop.current가 true면 그만둔다. */
-export async function runAiJob(body: Record<string, unknown>, stop: { current: boolean }, limitMs = 3 * 60_000): Promise<{ text: string; truncated?: boolean } | null> {
+export async function runAiJob(body: Record<string, unknown>, stop: { current: boolean }, tt: TFn<"public">, limitMs = 3 * 60_000): Promise<{ text: string; truncated?: boolean } | null> {
   const r = await fetch("/api/ai", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
-  const j = await r.json().catch(() => ({ error: "서버 응답을 읽지 못했어요." }));
-  if (!r.ok) throw new Error(j.error ?? "AI에 맡기지 못했어요.");
+  const j = await r.json().catch(() => ({ error: tt("follow.couldntReadTheServer") }));
+  if (!r.ok) throw new Error(j.error ?? tt("aiClient.couldntHandItTo"));
   const until = Date.now() + limitMs;
   while (!stop.current) {
-    if (Date.now() > until) throw new Error("시간이 너무 오래 걸려요. 잠시 뒤 다시 해 주세요.");
+    if (Date.now() > until) throw new Error(tt("aiClient.itsTakingTooLong"));
     await new Promise((ok) => setTimeout(ok, 2000));
     if (stop.current) break;
     const s = await (await fetch(`/api/ai?job=${j.job}`)).json().catch(() => ({}));
     if (s.status === "done") return { text: s.text, truncated: s.truncated };
-    if (s.status === "error") throw new Error(s.error || "AI 결과를 받지 못했어요.");
+    if (s.status === "error") throw new Error(s.error || tt("aiClient.couldntGetTheAi"));
   }
   return null;
 }

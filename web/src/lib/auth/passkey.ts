@@ -8,6 +8,7 @@ import {
 } from "@simplewebauthn/server";
 import { ddb, SITE_URL, TABLE } from "../aws";
 import { getUser, updateUser, type User } from "./users";
+import { getT } from "@/i18n/server";
 
 /* 패스키(WebAuthn). 비밀번호 없이 기기(지문·얼굴·화면 잠금)로 가입·로그인한다.
    - 자격 증명: PASSKEY#<id> / META { sub, publicKey, counter, transports, rpID, name }, 회원별 목록은 GSI1 PASSKEYS#<sub>
@@ -57,15 +58,15 @@ export async function registrationOptions(p: { user?: User; nick: string; extra?
 /** 등록 확인. 맞으면 자격 증명을 저장하고 시작할 때 맡긴 값(sub, nick, isNew, …)을 돌려준다 */
 export async function verifyRegistration(response: RegistrationResponseJSON, name: string): Promise<{ sub: string; nick: string; isNew: boolean; extra: Record<string, unknown> } | { error: string }> {
   const ch = await takeChallenge();
-  if (!ch || ch.kind !== "register") return { error: "등록 시간이 지났어요. 다시 해 주세요." };
+  if (!ch || ch.kind !== "register") return { error: (await getT("public"))("err.registerExpired") };
   let v;
   try { v = await verifyRegistrationResponse({ response, expectedChallenge: String(ch.challenge), expectedOrigin: origin(), expectedRPID: rpID(), requireUserVerification: false }); }
-  catch (e) { console.error("passkey register", e); return { error: "패스키를 확인하지 못했어요." }; }
-  if (!v.verified) return { error: "패스키를 확인하지 못했어요." };
+  catch (e) { console.error("passkey register", e); return { error: (await getT("public"))("err.passkeyVerify") }; }
+  if (!v.verified) return { error: (await getT("public"))("err.passkeyVerify") };
   const c = v.registrationInfo.credential, sub = String(ch.sub), now = new Date().toISOString();
   await ddb().send(new PutCommand({
     TableName: TABLE,
-    Item: { PK: `PASSKEY#${c.id}`, SK: "META", GSI1PK: `PASSKEYS#${sub}`, GSI1SK: now, id: c.id, sub, publicKey: b64u(c.publicKey), counter: c.counter, transports: c.transports ?? [], rpID: rpID(), name: name.slice(0, 40) || "패스키", createdAt: now },
+    Item: { PK: `PASSKEY#${c.id}`, SK: "META", GSI1PK: `PASSKEYS#${sub}`, GSI1SK: now, id: c.id, sub, publicKey: b64u(c.publicKey), counter: c.counter, transports: c.transports ?? [], rpID: rpID(), name: name.slice(0, 40) || "Passkey", createdAt: now },
     ConditionExpression: "attribute_not_exists(PK)",
   }));
   const { PK: _a, SK: _b, challenge: _c, kind: _d, sub: _e, nick, isNew, ttl: _f, ...extra } = ch;
@@ -82,18 +83,18 @@ export async function authenticationOptions() {
 
 export async function verifyAuthentication(response: AuthenticationResponseJSON): Promise<{ user: User } | { error: string }> {
   const ch = await takeChallenge();
-  if (!ch || ch.kind !== "login") return { error: "로그인 시간이 지났어요. 다시 해 주세요." };
+  if (!ch || ch.kind !== "login") return { error: (await getT("public"))("err.loginExpired") };
   const k = (await ddb().send(new GetCommand({ TableName: TABLE, Key: { PK: `PASSKEY#${response.id}`, SK: "META" } }))).Item as Passkey | undefined;
-  if (!k || k.rpID !== rpID()) return { error: "이 사이트에 등록된 패스키가 아니에요. 도메인을 바꿨다면 복구 코드로 들어와 다시 등록해 주세요." };
+  if (!k || k.rpID !== rpID()) return { error: (await getT("public"))("err.passkeyOtherSite") };
   let v;
   try {
     v = await verifyAuthenticationResponse({ response, expectedChallenge: String(ch.challenge), expectedOrigin: origin(), expectedRPID: rpID(), requireUserVerification: false,
       credential: { id: k.id, publicKey: new Uint8Array(Buffer.from(k.publicKey, "base64url")), counter: k.counter, transports: k.transports } });
-  } catch (e) { console.error("passkey login", e); return { error: "패스키를 확인하지 못했어요." }; }
-  if (!v.verified) return { error: "패스키를 확인하지 못했어요." };
+  } catch (e) { console.error("passkey login", e); return { error: (await getT("public"))("err.passkeyVerify") }; }
+  if (!v.verified) return { error: (await getT("public"))("err.passkeyVerify") };
   await ddb().send(new UpdateCommand({ TableName: TABLE, Key: { PK: `PASSKEY#${k.id}`, SK: "META" }, UpdateExpression: "SET #c = :c, usedAt = :t", ExpressionAttributeNames: { "#c": "counter" }, ExpressionAttributeValues: { ":c": v.authenticationInfo.newCounter, ":t": new Date().toISOString() } }));
   const user = await getUser(k.sub);
-  return user ? { user } : { error: "탈퇴했거나 없는 회원이에요." };
+  return user ? { user } : { error: (await getT("public"))("err.goneUser") };
 }
 
 export async function removePasskey(sub: string, id: string): Promise<boolean> {
@@ -116,9 +117,9 @@ export async function newRecoveryCodes(sub: string): Promise<string[]> {
 export async function redeemRecovery(nick: string, code: string): Promise<{ user: User } | { error: string }> {
   const n = (await ddb().send(new GetCommand({ TableName: TABLE, Key: { PK: `NICK#${nick.trim().toLowerCase()}`, SK: "META" } }))).Item;
   const u = n ? await getUser(String(n.sub)) : null;
-  const fail = { error: "닉네임이나 복구 코드가 맞지 않아요." };
+  const fail = { error: (await getT("public"))("err.recoveryBad") };
   if (!u || !u.recovery?.length) return fail;
-  if ((u.otpFails ?? 0) >= 5 && u.otpFailAt && Date.now() - u.otpFailAt < 15 * 60000) return { error: "여러 번 틀려서 15분 동안 잠겼어요." };
+  if ((u.otpFails ?? 0) >= 5 && u.otpFailAt && Date.now() - u.otpFailAt < 15 * 60000) return { error: (await getT("public"))("err.locked15") };
   const h = recHash(u.sub, code);
   if (!u.recovery.includes(h)) { await updateUser(u.sub, { otpFails: (u.otpFails ?? 0) + 1, otpFailAt: Date.now() }); return fail; }
   await updateUser(u.sub, { recovery: u.recovery.filter((x) => x !== h), otpFails: 0 });

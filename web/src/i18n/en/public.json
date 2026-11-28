@@ -1,0 +1,991 @@
+{
+  "otpBanner": {
+    "setup": "Set up now",
+    "grace": {
+      "title": "Please set up two-step verification (OTP).",
+      "body": {
+        "one": "{n} day left. After the deadline you can't write new posts or comments, and your posts are hidden from others.",
+        "other": "{n} days left. After the deadline you can't write new posts or comments, and your posts are hidden from others."
+      }
+    },
+    "overdue": {
+      "title": "Your OTP setup deadline has passed.",
+      "body": "You can't write new posts or comments right now, and your posts are hidden from others. They reappear as soon as you set it up."
+    },
+    "required": {
+      "title": "Admins and moderators must set up OTP.",
+      "body": "Admin features are unavailable until you do."
+    }
+  },
+  "shell": {
+    "skip": "Skip to content",
+    "home": "{name} home",
+    "searchPlaceholder": "Search and press Enter",
+    "searchLabel": "Search terms",
+    "searchClose": "Close search",
+    "mainNav": "Main menu",
+    "search": "Search",
+    "mode": {
+      "auto": "Auto (device setting)",
+      "light": "Light",
+      "dark": "Dark"
+    },
+    "modeSwitch": "Display mode: {now}. Press for {next}",
+    "modeNow": "Display mode: {now}",
+    "dms": "Messages",
+    "dmsUnread": "Messages, {n} unread",
+    "noti": "Notifications",
+    "notiUnread": "Notifications, {n} unread",
+    "admin": "Admin",
+    "me": "My account: {nick}",
+    "login": "Log in",
+    "menuOpen": "Open menu",
+    "menu": "Menu",
+    "menuClose": "Close menu",
+    "allNav": "Full menu",
+    "privacy": "Privacy policy",
+    "searchGo": "Search"
+  },
+  "nav": {
+    "latest": "Latest",
+    "archive": "Archive",
+    "boards": "Boards"
+  },
+  "time": {
+    "justNow": "just now",
+    "minutesAgo": {
+      "one": "{n} minute ago",
+      "other": "{n} minutes ago"
+    },
+    "hoursAgo": {
+      "one": "{n} hour ago",
+      "other": "{n} hours ago"
+    },
+    "daysAgo": {
+      "one": "{n} day ago",
+      "other": "{n} days ago"
+    }
+  },
+  "notif": {
+    "title": "Notifications",
+    "lead": "Comments on your posts, replies to your comments, and comments that mention you. Notifications older than 90 days are deleted.",
+    "dmsUnread": "Messages · {n} unread",
+    "empty": "No notifications yet.",
+    "what": {
+      "comment": "{from} commented on your post",
+      "reply": "{from} replied to your comment",
+      "mention": "{from} mentioned you in a comment"
+    }
+  },
+  "grade": {
+    "admin": "Admin",
+    "staff": "Moderator",
+    "member": "Member",
+    "new": "Newcomer"
+  },
+  "auth": {
+    "badResponse": "Couldn't read the server response. Please try again shortly.",
+    "checking": "Checking…",
+    "logout": "Log out",
+    "nick": {
+      "label": "Nickname",
+      "rule": "2–12 characters: letters (including accented), numbers, underscore (_)",
+      "length": "Use 2–12 characters.",
+      "chars": "Only letters, numbers and underscore (_) are allowed.",
+      "example": "e.g. SolderingBear",
+      "checkOnSubmit": "We'll check whether it's taken when you submit.",
+      "preview": "This is how you'll appear in comments.",
+      "agree": "I agree to the community rules and the {privacy} (required)",
+      "finish": "Finish sign-up"
+    },
+    "recovery": {
+      "title": "Recovery codes",
+      "lead": "Use one of these instead of the 6-digit code if you lose your phone. Each code works once. They're shown only now, so keep them somewhere safe.",
+      "copy": "Copy codes",
+      "copied": "Copied the recovery codes.",
+      "copyFail": "Couldn't copy. Please write the codes down.",
+      "saved": "I've saved my recovery codes somewhere safe"
+    },
+    "otp": {
+      "finish": "Finish setup",
+      "needAppCode": "Enter the 6-digit code shown in your app.",
+      "needCode": "Enter the 6-digit code.",
+      "codeLabel": "6-digit verification code",
+      "confirm": "Confirm",
+      "withRecovery": "Log in with a recovery code",
+      "useApp": "Use my authenticator app code instead",
+      "noPhone": "I don't have my phone. Use a recovery code"
+    },
+    "rename": {
+      "hint": "You can change it once every 30 days. Your name on past posts changes too.",
+      "same": "That's your current nickname.",
+      "done": "Changed your nickname to {nick}.",
+      "label": "New nickname",
+      "submit": "Change"
+    },
+    "withdraw": {
+      "open": "Delete account",
+      "confirm": "To confirm, type your nickname {nick} exactly",
+      "submit": "Delete my account"
+    }
+  },
+  "common": {
+    "cancel": "Cancel",
+    "save": "Save",
+    "close": "Close"
+  },
+  "passkey": {
+    "failed": "Couldn't complete the request.",
+    "thisDevice": "This device",
+    "continue": "Continue",
+    "recoveryLead": "If you lose the device with your passkey, or the site's address changes, you can sign in with your nickname and one of these codes and create a new passkey. Each code works once. They're shown only now, so keep them somewhere safe.",
+    "loginFail": "Couldn't log in.",
+    "login": "Log in with a passkey",
+    "join": "Sign up with a passkey",
+    "recover": "Use a recovery code",
+    "enter": "Sign in",
+    "startSetup": "Start site setup",
+    "joinFail": "Couldn't sign up.",
+    "setupCode": "Setup code",
+    "setupCodeWhere": "Find it in the stack Outputs in the AWS console",
+    "setupCodeHint": "The first person to sign up with this code becomes the admin. It closes after one use.",
+    "nickOnly": "Only your nickname appears on posts and comments.",
+    "unsupported": "This browser can't use passkeys. Please open the site in a recent Safari, Chrome, Edge or Firefox.",
+    "creating": "Creating passkey…",
+    "createJoin": "Create passkey and sign up",
+    "about": "Log in with this device's fingerprint, face or screen lock instead of a password. Save it to iCloud Keychain or Google Password Manager to use it on your other devices.",
+    "addFail": "Couldn't add the passkey.",
+    "removeConfirm": "Remove this passkey? You won't be able to log in with that device anymore.",
+    "recoveredPrompt": "You signed in with a recovery code. Create a new passkey on this device.",
+    "otherHost": "(created on another address)",
+    "created": "Created {date}",
+    "lastUsed": "last used {date}",
+    "remove": "Remove",
+    "none": "No passkeys yet. Create one to log in with this device's fingerprint, face or screen lock.",
+    "creatingShort": "Creating…",
+    "createHere": "Create a passkey on this device"
+  },
+  "login": {
+    "joiner": ", ",
+    "lead": "{name} uses passkeys to sign up and log in. There's no separate password.",
+    "leadWith": "Sign up and log in to {name} with a passkey or your {names} account. There's no separate password.",
+    "continueWith": "Continue with {provider}",
+    "passkeyAbout": "A passkey lets you log in with this device's fingerprint, face or screen lock. The site stores only a public key.",
+    "providerAbout": "The first time you log in with another service, you'll choose a nickname. We receive only your account ID and email address (if provided) from that service, not your name or profile photo.",
+    "more": "See the {privacy} for details."
+  },
+  "join": {
+    "title": "Sign up",
+    "setupTitle": "Create the admin account",
+    "setupLead": "{name} is installed. Enter the setup code and a nickname, then create a passkey on this device to make the admin account.",
+    "lead": "Sign up to {name} with a passkey. There's no separate password.",
+    "already": "Already have an account? {login}."
+  },
+  "provider": {
+    "google": "Google",
+    "kakao": "Kakao",
+    "naver": "Naver"
+  },
+  "err": {
+    "badRequest": "Invalid request.",
+    "needStaff": "Admin login with OTP verification is required.",
+    "adminOnly": "Only admins can do this.",
+    "needLogin": "Please log in.",
+    "loginAgain": "Please log in again.",
+    "noUser": "Couldn't find the member.",
+    "alreadyIn": "You're already logged in.",
+    "mustAgree": "Please agree to the community rules and the privacy policy.",
+    "unknownAction": "Unknown request.",
+    "blockedForever": "This account is permanently suspended.",
+    "blockedTemp": "This account is temporarily suspended.",
+    "blockedTempRetry": "This account is temporarily suspended. Please log in again after the suspension ends.",
+    "blocked": "This account is suspended.",
+    "setupCodeBad": "The setup code is wrong or has already been used.",
+    "setupCodeUsed": "The setup code has already been used. Please start over.",
+    "lastPasskey": "You can't remove your last passkey. Add a new one first.",
+    "passkeyNotFound": "Couldn't find the passkey.",
+    "registerExpired": "Registration timed out. Please try again.",
+    "loginExpired": "Login timed out. Please try again.",
+    "passkeyVerify": "Couldn't verify the passkey.",
+    "passkeyOtherSite": "This passkey isn't registered for this site. If the domain changed, sign in with a recovery code and register again.",
+    "goneUser": "This member has left or doesn't exist.",
+    "recoveryBad": "The nickname or recovery code is incorrect.",
+    "locked15": "Too many attempts. Locked for 15 minutes.",
+    "loginCancelled": "{provider} login was cancelled.",
+    "loginMismatch": "The login request didn't match. Please try again.",
+    "loginFail": "Couldn't log in.",
+    "loginStartFail": "Couldn't start the login.",
+    "transferExpired": "The transfer ticket has expired. Please sign in with a recovery code.",
+    "otpLocked": "Too many attempts. Blocked for 10 minutes. Please try again later.",
+    "otpLockedShort": "Too many attempts. Blocked for 10 minutes.",
+    "otpWrongLeft": {
+      "one": "Incorrect code. {n} attempt left.",
+      "other": "Incorrect code. {n} attempts left."
+    },
+    "otpNeedCode": "Enter the 6-digit code shown in your app.",
+    "otpWrongSetup": "Incorrect code. Enter the new code shown in the app, and check that your phone's clock is set automatically.",
+    "nickOnce30": "You can change your nickname once every 30 days.",
+    "nickTaken": "That nickname is already taken.",
+    "nickRuleAdmin": "2–12 characters: letters, numbers and underscore only.",
+    "nickReserved": "Words that could be mistaken for staff aren't allowed.",
+    "adminNoWithdraw": "Admin accounts can't be deleted.",
+    "nickMismatch": "The nickname doesn't match.",
+    "providerOff": "This login method isn't enabled.",
+    "providerDisabled": "This login method is turned off.",
+    "noLoginInfo": "Couldn't receive the login details. Please try again.",
+    "loginTimeout": "Login timed out. Please try again.",
+    "googleNoId": "The Google response had no identity information.",
+    "googleUnverified": "Only Google accounts with a verified email can be used.",
+    "kakaoNoId": "The Kakao response had no identity information. Turn on OpenID Connect in the Kakao developer console.",
+    "naverNoToken": "The Naver response had no access token.",
+    "naverNoUser": "Couldn't get the Naver member information.",
+    "pickReason": "Choose a reason.",
+    "commentLevel": "Here, only {level} can comment.",
+    "otpComment": "Your OTP setup deadline has passed. Set up OTP in My account to comment again."
+  },
+  "otpSetup": {
+    "title": "Security setup (OTP)",
+    "already": "It's already set up. If you changed phones, ask an admin to reset your OTP and set it up again.",
+    "toMe": "Back to my account",
+    "lead": "In addition to your login account, you'll confirm a 6-digit code from an authenticator app on your phone. Even if someone gets into your login account, your posts and account here stay protected.",
+    "required": "{grade} accounts must set this up. Admin features are unavailable until you do.",
+    "overdue": "The deadline has passed. Set it up now to write posts and comments again and unhide your posts.",
+    "until": "Please set it up by {date}. After that you can't write new posts or comments, and your posts are hidden from others.",
+    "step1": "Install an authenticator app",
+    "step1Hint": "Any app that makes 6-digit codes works, like Google Authenticator, Microsoft Authenticator or 1Password.",
+    "step2": "Scan the QR code",
+    "qrLabel": "QR code to add to your authenticator app",
+    "keyHint": "If you can't scan the QR code, enter this key in the app.",
+    "step3": "Enter the 6-digit code from the app",
+    "later": "Do it later"
+  },
+  "otpVerify": {
+    "title": "Two-step verification",
+    "lead": "{nick}, enter the 6-digit code shown in your authenticator app.",
+    "lost": "If you've lost your recovery codes too, ask an admin to reset your OTP."
+  },
+  "welcome": {
+    "title": "Choose a nickname",
+    "lead": "Only your nickname appears on posts and comments. You can change it once every 30 days."
+  },
+  "me": {
+    "title": "My account",
+    "renameFrom": "You can change it again from {date}.",
+    "otp": {
+      "title": "Security (OTP)",
+      "on": "On",
+      "required": "Required · not set up",
+      "left": {
+        "one": "{n} day left",
+        "other": "{n} days left"
+      },
+      "overdue": "Overdue"
+    },
+    "usedRecovery": "You used a recovery code. If you lost your phone, ask an admin to reset your OTP and set it up again.",
+    "joined": "Joined {date}",
+    "emailPrivate": "only you can see your email",
+    "dm": {
+      "title": "Messages",
+      "hint": "Private one-to-one messages between members.",
+      "open": "Open messages"
+    },
+    "saved": {
+      "title": "Reading list",
+      "hint": "Posts you saved to read later. Press “Save” under a post to add it.",
+      "open": "Open reading list"
+    },
+    "pushHint": "In-site notifications (the bell) always collect. Below are notifications sent straight to this device and browser.",
+    "passkeys": "Passkeys",
+    "rename": "Change nickname",
+    "ai": {
+      "title": "AI connection",
+      "shared": "You're using the site's shared key ({provider}). Add your own key to use it first."
+    },
+    "withdraw": {
+      "title": "Delete account",
+      "p1": "Your nickname and email are hidden right away and fully deleted after 30 days.",
+      "p2": "Your posts and comments stay, with the author shown as “Former member”. Delete any posts you want removed before leaving."
+    }
+  },
+  "saveButton": {
+    "logInToAdd": "Log in to add this to your reading list",
+    "save": "Save",
+    "addedToYourReading": "Added to your reading list.",
+    "removedFromYourReading": "Removed from your reading list.",
+    "saved": "Saved",
+    "viewList": "View list"
+  },
+  "notFound": {
+    "pageNotFound": "Page not found",
+    "theAddressMayHave": "The address may have changed, or the post was deleted.",
+    "goToLatestPosts": "Go to latest posts"
+  },
+  "comments": {
+    "labelShown": "Label shown",
+    "aiLabel": "AI label",
+    "undoAiInsert": "Undo AI insert",
+    "getAiHelp": "Get AI help",
+    "comments": "Comments",
+    "comment": {
+      "one": "{n} comment",
+      "other": "{n} comments"
+    },
+    "acceptedAnswer": "Accepted answer",
+    "thisCommentWasDeleted": "This comment was deleted.",
+    "writtenByAnAi": "Written by an AI member created by the admin",
+    "aiMember": "AI member",
+    "edited": "· edited",
+    "reply": "Reply",
+    "edit": "Edit",
+    "delete": "Delete",
+    "report": "Report",
+    "unacceptedTheAnswer": "Unaccepted the answer.",
+    "unaccept": "Unaccept",
+    "acceptedThisAnswerThe": "Accepted this answer. The list now shows 'Solved'.",
+    "accept": "Accept",
+    "editComment": "Edit comment",
+    "commentUpdated": "Comment updated.",
+    "confirmCommentDeletion": "Confirm comment deletion",
+    "deleteThisComment": "Delete this comment?",
+    "commentDeleted": "Comment deleted.",
+    "reportedAsModeratorsWill": "Reported as '{reason}'. Moderators will review it.",
+    "reportComment": "Report comment",
+    "reason": "Reason",
+    "detailsOptional": "Details (optional)",
+    "details": "Details",
+    "onlyModeratorsCanSee": "Only moderators can see who reported.",
+    "report2": "Report",
+    "pleaseWriteYourReply": "Please write your reply.",
+    "replyPosted": "Reply posted.",
+    "writeAReply": "Write a reply",
+    "leaveAReplyUse": "Leave a reply. Use @nickname to mention another member.",
+    "posting": "Posting…",
+    "postReply": "Post reply",
+    "noCommentsYetBe": "No comments yet. Be the first to comment.",
+    "yourOtpSetupDeadline": "Your OTP setup deadline has passed, so you can't comment. Set up OTP to comment again right away.",
+    "setUpOtp": "Set up OTP",
+    "pleaseWriteYourComment": "Please write your comment.",
+    "commentPosted": "Comment posted.",
+    "writeAComment": "Write a comment",
+    "leaveACommentUse": "{me}, leave a comment. Use @nickname to mention another member.",
+    "postComment": "Post comment",
+    "logInToComment": "Log in to comment.",
+    "formerAiMember": "Former AI member",
+    "formerMember": "Former member"
+  },
+  "follow": {
+    "couldntTurnOnNotifications": "Couldn't turn on notifications.",
+    "getNewPostAlerts": "Get new post alerts",
+    "couldntReadTheServer": "Couldn't read the server response.",
+    "weSentAConfirmation": "We sent a confirmation email to {email}. Click 'Confirm subscription' in the email to finish. Check your spam folder if you don't see it.",
+    "followNewPostsFrom": "Follow new posts from {siteName}",
+    "collapse": "Collapse",
+    "thisDeviceGetsNew": "This device gets new post alerts.",
+    "turnOff": "Turn off",
+    "turnOnBrowserNotifications": "Turn on browser notifications",
+    "emailAddress": "Email address",
+    "sending": "Sending…",
+    "getByEmail": "Get by email",
+    "iAgreeToThe": "I agree to the collection of my email address to receive new post alerts. You can stop anytime with the ‘Unsubscribe’ link in each email, and your address is deleted right away.",
+    "newPosts": "New posts",
+    "commentsOnMyPosts": "Comments on my posts, replies, and mentions",
+    "turnOffAlertsOn": "Turn off alerts on this device",
+    "turnOnAlertsOn": "Turn on alerts on this device",
+    "youreSubscribedWellEmail": "You're subscribed. We'll email you when there's a new post.",
+    "unsubscribedAndDeletedYour": "Unsubscribed and deleted your email address.",
+    "couldntCompleteThat": "Couldn't complete that.",
+    "goToHome": "Go to home",
+    "getNewPostAlerts2": "— get new post alerts at this address?",
+    "stopNewPostAlerts": "— stop new post alerts to this address?",
+    "confirmSubscription": "Confirm subscription",
+    "unsubscribe": "Unsubscribe",
+    "pushIosHome": "On iPhone, use Share > Add to Home Screen, then open the site from there to turn on notifications.",
+    "pushUnsupported": "This browser can't receive notifications.",
+    "pushDenied": "Notifications for this site are blocked in your browser. Allow them in the site settings next to the address bar."
+  },
+  "commentAi": {
+    "theAiReturnedAn": "The AI returned an empty result. Please try again.",
+    "commentAi": "Comment AI",
+    "noAiConnectionAdd": "No AI connection. Add your own API key in {link} to use it. Usage is billed to that key's account.",
+    "myAccountAiConnection": "My account > AI connection",
+    "readingThePostAnd": "Reading the post and comments…",
+    "suggestOthers": "Suggest others",
+    "getSuggestions": "Get suggestions",
+    "readsThePostAnd": "Reads the post and its comments and suggests three options.",
+    "whatToAskThe": "What to ask the AI",
+    "howShouldItBe": "How should it be revised? (leave empty to polish)",
+    "whatCommentShouldIt": "What comment should it write? e.g. ask about the place",
+    "writing": "Writing…",
+    "writeWithAi": "Write with AI",
+    "usuallyTakes515": "Usually takes 5–15 seconds.",
+    "stopWaiting": "Stop waiting",
+    "commentWrittenByAi": "Comment written by AI",
+    "insertIntoCommentBox": "Insert into comment box",
+    "thePostAndComments": "The post and comments are sent to your AI service. Please rewrite AI comments in your own words before posting. Depending on how much you used, an ‘AI help’ or ‘AI written’ label is added."
+  },
+  "report": {
+    "reason": {
+      "spam": "Spam or ads",
+      "abuse": "Abuse or hate",
+      "privacy": "Exposes personal info",
+      "copyright": "Copyright violation",
+      "etc": "Other"
+    }
+  },
+  "aiBadge": {
+    "help": "AI help",
+    "write": "AI written"
+  },
+  "boardForm": {
+    "pleaseWriteATitle": "Please write a title.",
+    "pleaseWriteTheContent": "Please write the content.",
+    "addAtLeastTwo": "Add at least two poll options.",
+    "title": "Title",
+    "youCantChangeThe": "You can't change the title of a scheduled or expiring post.",
+    "content": "Content",
+    "editingMode": "Editing mode",
+    "markdown": "Markdown",
+    "writeAsItWill": "Write as it will look. You can switch to Markdown anytime.",
+    "writeInMarkdown": "Write in Markdown.",
+    "upTo20000": "Up to 20,000 characters.",
+    "thisIsAPhoto": "This is a photo board. Please add at least one photo. The first photo appears in the list.",
+    "upTo20mbPer": "Up to 20MB per photo.",
+    "contentWrittenWithAi": "Content written with AI is included, so a label appears next to the title. Use ‘AI help’ if AI helped with part of it, or ‘AI written’ if AI wrote more than half.",
+    "privatePostOnlyYou": "Private post (only you and moderators can see it)",
+    "publishTime": "Publish time",
+    "publishNow": "Publish now",
+    "schedule": "Schedule",
+    "publishDateAndTime": "Publish date and time",
+    "disappearTime": "Disappear time",
+    "doesntDisappear": "Doesn't disappear",
+    "setATime": "Set a time",
+    "disappearDateAndTime": "Disappear date and time",
+    "itMustStayVisible": "It must stay visible for at least 1 hour after publishing. After it disappears, the title stays and the content is kept on the server.",
+    "youCantChangeThe2": "You can't change the title of a scheduled or expiring post after posting.",
+    "poll": "Poll",
+    "addAPollTo": "Add a poll to this post (can't be changed after posting)",
+    "option": "Option {v}",
+    "removeOption": "Remove option {v}",
+    "remove": "Remove",
+    "addOption": "Add option",
+    "allowMultipleChoices": "Allow multiple choices",
+    "setAClosingTime": "Set a closing time",
+    "pollClosingDateAnd": "Poll closing date and time",
+    "staysOpenWithNo": "Stays open with no deadline.",
+    "schedule2": "Schedule",
+    "post": "Post",
+    "aiAutoPicked": "Based on how much AI text you inserted, '{label}' is selected for now."
+  },
+  "boardList": {
+    "pages": "Pages",
+    "previousPage": "Previous page",
+    "nextPage": "Next page",
+    "siteNotice": "Site notice",
+    "notice": "Notice",
+    "hiddenPost": "Hidden post",
+    "likes": "· {likes} likes",
+    "no": "No.",
+    "author": "Author",
+    "date": "Date",
+    "views": "Views",
+    "likes2": "Likes",
+    "currentPost": "Current post",
+    "hiddenBecauseTheAuthor": "Hidden because the author hasn't finished security setup (OTP)",
+    "privatePost": "Private post",
+    "solved": "Solved",
+    "blinded": "Blinded",
+    "schedExp": "Publishes {at} · disappears {gone}",
+    "sched": "Publishes {at}",
+    "expiring": "Disappears {at}",
+    "gone": "Disappeared post"
+  },
+  "postActions": {
+    "confirmPostDeletion": "Confirm post deletion",
+    "deleteThisPostIts": "Delete this post? Its number (#{no}) won't be reused.",
+    "reportPost": "Report post",
+    "couldntLikeThePost": "Couldn't like the post."
+  },
+  "noticeTools": {
+    "edit": "Edit",
+    "takeDownThisNotice": "Take down this notice? This can't be undone.",
+    "takeDown": "Take down",
+    "saving": "Saving…",
+    "saveChanges": "Save changes"
+  },
+  "pollBox": {
+    "youCanChooseSeveral": "You can choose several",
+    "youCanChooseOne": "You can choose one",
+    "voted": " voted",
+    "closed": "Closed",
+    "until": "until {endsLabel}",
+    "myChoice": "· my choice",
+    "voting": "Voting…",
+    "vote": "Vote",
+    "toVote": " to vote.",
+    "youCanVoteIf": "You can vote if your grade can comment on this board."
+  },
+  "editor": {
+    "loading": "Loading the editor…"
+  },
+  "boardIdNo": {
+    "postNotFound": "Post not found",
+    "itDisappearsAtAfter": "It disappears at {fmtMdhm} after publishing.",
+    "theTitleIsVisible": "The title is visible now; the content appears at the publish time.",
+    "thisPostDisappearedAt": "This post disappeared at {fmtMdhm}. Only the title remains.",
+    "loggingInMayLet": "Logging in may let you see it.",
+    "hiddenBecauseTheAuthor": "Hidden because the author didn't finish security setup (OTP) in time. It reappears once they finish.",
+    "thisIsAPrivate": "This is a private post. Only the author and moderators can see it.",
+    "thisPostDisappearsAt": "This post disappears at {fmtMdhm}. After that only the title remains.",
+    "download": "Download",
+    "thisIsAPrivate2": "This is a private post",
+    "moreThanHalfOf": "More than half of this post was written by AI",
+    "writtenWithAiHelp": "Written with AI help",
+    "text": "#{no}",
+    "views": "{v} views",
+    "likes": "{likes} likes",
+    "comments": "{v} comments",
+    "list": "List",
+    "write": "Write",
+    "onThisBoardOnly": "On this board, only {v} can comment.",
+    "posts": "{name} posts",
+    "scheduled": "This post will be published at {at}.",
+    "gated": "Only {level} can read this board."
+  },
+  "boardId": {
+    "postingAndAbove": "{desc} Posting: {tp} and above.",
+    "upTo5Notices": "Up to 5 notices are pinned at the top of every page. {PER_PAGE} posts per page.",
+    "noPostsMatchTry": "No posts match \"{q}\". Try other words.",
+    "noPostsYetWrite": "No posts yet. Write the first one.",
+    "clearSearch": "Clear search",
+    "searchIn": "Search in",
+    "search": "Search {name}"
+  },
+  "postsSlug": {
+    "membersOnlyPost": "{name} members-only post",
+    "youCanSeeIt": "You can see it once your grade goes up.",
+    "pleaseLogIn": "Please log in.",
+    "attachments": "Attachments",
+    "comingSoon": "Coming soon",
+    "series": "Series {series}",
+    "series2": "Series",
+    "part": "Part {no} · {title}",
+    "previousPart": "Previous part",
+    "nextPart": "Next part",
+    "theNextPartIs": "The next part is in the works",
+    "onThisPostOnly": "On this post, only {v} can comment.",
+    "minRead": "· {readMinutes} min read",
+    "archive": "· Archive",
+    "thisPostWasFirst": "This post was first published on {a}.",
+    "moreInThisCategory": "More in this category",
+    "previousPost": "Previous post",
+    "nextPost": "Next post",
+    "gated": "Only {level} can read this post."
+  },
+  "listPage": {
+    "post": {
+      "one": "{n} post",
+      "other": "{n} posts"
+    },
+    "thisCategoryIsArchived": "This category is archived. It was archived in {v} and doesn't appear in the latest posts.",
+    "posts": "{v}{v2}{n} posts",
+    "fromLoginServicesWe": "From login services we receive only your account ID and email address, used only to identify members and prevent abuse.",
+    "weDontStorePasswords": "We don't store passwords.",
+    "explore": "Explore",
+    "categories": "Categories",
+    "joinWith": "Anyone can read posts without logging in. To comment and use the boards, sign up with a passkey or your {names} account.",
+    "join": "Anyone can read posts without logging in. To comment and use the boards, sign up with a passkey."
+  },
+  "postList": {
+    "view": "View",
+    "photos": "Photos",
+    "noPostsYet": "No posts yet.",
+    "gallery": "Gallery",
+    "list": "List",
+    "photos2": "{photoCount} photos",
+    "minRead": "{minutes} min read"
+  },
+  "home": {
+    "latestBlogPosts": "Latest blog posts",
+    "more": "More",
+    "part": "{series} part {v}",
+    "popular": "Popular",
+    "likes": "{name} · {likes} likes",
+    "questionsWaitingForAnswers": "Questions waiting for answers",
+    "qABoard": "Q&A board",
+    "partsLatestPart": "{n} parts · latest part {no}: {title}",
+    "about": "About",
+    "areaLatest": "Latest in {area}",
+    "block": {
+      "posts": "Latest blog posts",
+      "board": "Latest board posts",
+      "area": "Latest in an area",
+      "notice": "Notices",
+      "popular": "Popular",
+      "qna": "Questions waiting for answers",
+      "series": "Series",
+      "about": "About the site"
+    }
+  },
+  "level": {
+    "all": "Everyone",
+    "new": "Newcomers and up",
+    "member": "Members and up",
+    "staff": "Moderators and up",
+    "admin": "Admins only",
+    "off": "Off",
+    "on": "On"
+  },
+  "search": {
+    "text": "{name} #{no}",
+    "searchesBlogPostsIncluding": "Searches blog posts (including text), pages, and board post titles. Private and unpublished posts aren't included.",
+    "wordsToFind": "Words to find",
+    "tryFewerWordsOr": "{q}” — no results. Try fewer words or different wording.",
+    "blogPosts": "Blog posts",
+    "boardPosts": "Board posts"
+  },
+  "archive": {
+    "noPosts": "No posts",
+    "olderFinishedProjectsAnd": "Older finished projects and photo collections are kept here. Posts here don't appear in the latest posts.",
+    "posts": "{period} · {n} posts",
+    "noArchivedCategoriesYet": "No archived categories yet."
+  },
+  "noticeId": {},
+  "messages": {
+    "privateOneToOne": "Private one-to-one messages between members. Moderators don't read them either. Send one with “Message” next to a commenter's or author's name. You can turn messages off in {link}.",
+    "noMessagesYet": "No messages yet.",
+    "messageFrom": "Message from {nick}"
+  },
+  "messagesNick": {},
+  "dmThread": {
+    "couldntLoadTheMessages": "Couldn't load the messages.",
+    "backToMessages": "Back to messages",
+    "loading": "Loading…",
+    "read": "· read {readAt}",
+    "unread": "· unread",
+    "sendTheFirstMessage": "Send the first message.",
+    "doesntAcceptMessages": "{name} doesn't accept messages.",
+    "writeAMessageTo": "Write a message to {name}",
+    "message": "Message",
+    "send": "Send"
+  },
+  "dmPopup": {
+    "couldntLoadYourMessages": "Couldn't load your messages.",
+    "closeMessages": "Close messages",
+    "noMessagesYetSend": "No messages yet. Send one with “Message” next to a commenter's or author's name."
+  },
+  "subscribe": {
+    "subscription": "Subscription",
+    "confirmSubscription": "Confirm subscription",
+    "unsubscribe": "Unsubscribe",
+    "thisLinkHasExpired": "This link has expired or was already used.",
+    "pleaseSubscribeAgainFrom": "Please subscribe again from the box below a post.",
+    "youreAlreadySubscribedWell": "You're already subscribed. We'll email you new posts from {name}."
+  },
+  "rss": {
+    "rssFeeds": "RSS feeds",
+    "wholeBlog": "Whole blog",
+    "theLatest20Posts": "The latest 20 posts. Archived categories are left out.",
+    "category": "Category · {name}",
+    "includesPostsInSubcategories": "Includes posts in subcategories.",
+    "board": "Board · {name}",
+    "privateUnpublishedAndDisappeared": "Private, unpublished and disappeared posts are left out.",
+    "getNewBlogAnd": "Get new blog and board posts in an RSS reader. Pages (like gear lists) aren't included in feeds."
+  },
+  "meSaved": {
+    "postsYouSavedOnly": "Posts you saved. Only you can see them. A post may not open if it was deleted or made private."
+  },
+  "categoryId": {
+    "postsInOn": "Posts in “{name2}” on {name}"
+  },
+  "mentionArea": {
+    "memberToMention": "Member to mention",
+    "searchingMembersSuggestionsAppear": "Searching members · suggestions appear from four characters",
+    "searching": "Searching",
+    "noMembersFound": "No members found"
+  },
+  "reactions": {
+    "reactToThisPost": "React to this post",
+    "logInToReact": "{label} {n}, log in to react",
+    "logInToReact2": "{label} · log in to react"
+  },
+  "homeBlocks": {
+    "noQuestionsWaitingFor": "No questions waiting for answers."
+  },
+  "savedList": {
+    "noSavedPostsYet": "No saved posts yet. Press “Save” under a post to collect it here.",
+    "removed": "Removed '{title}'."
+  },
+  "useChrome": {
+    "copiedTheCode": "Copied the code.",
+    "couldntCopyPleaseSelect": "Couldn't copy. Please select the code yourself.",
+    "viewPhotoLarger": "View photo larger"
+  },
+  "copyFeed": {
+    "copied": "Copied",
+    "pleaseSelectTheAddress": "Please select the address yourself",
+    "copyAddress": "Copy address"
+  },
+  "chrome": {
+    "all": "All {label}",
+    "navWithin": "Navigate within {name}"
+  },
+  "dmToggle": {
+    "youWontReceiveMessages": "You won't receive messages now (messages from moderators still arrive).",
+    "youllReceiveMessagesAgain": "You'll receive messages again.",
+    "couldntSave": "Couldn't save.",
+    "dontReceiveMessages": "Don't receive messages"
+  },
+  "boardIdWrite": {
+    "cantPostOnThis": "{tp} can't post on this board. Only {tp2} and above can post.",
+    "andAboveCanPost": "and above can post.",
+    "locationDataIsRemoved": "Location data is removed automatically from photos you upload.",
+    "blocked": "You can't post while your account is suspended.",
+    "otp": "Your OTP setup deadline has passed, so you can't write new posts. Set up OTP in My account to write again right away."
+  },
+  "boardIdNoEdit": {
+    "editPost": "Edit post",
+    "text": "{name} #{no}"
+  },
+  "shareButton": {
+    "copiedTheAddress": "Copied the address.",
+    "share": "Share"
+  },
+  "ads": {
+    "ad": "Ad"
+  },
+  "latest": {},
+  "path": {},
+  "apiBoardsPosts": {
+    "couldntFindTheBoard": "Couldn't find the board.",
+    "youCantPost": "You can't post.",
+    "use180Characters": "Use 1–80 characters for the title.",
+    "contentCanBeUp": "Content can be up to 20,000 characters.",
+    "aPollNeedsAt": "A poll needs at least two options, and the deadline must be between 10 minutes and 1 year from now.",
+    "chooseAPublishTime": "Choose a publish time after now.",
+    "theDisappearTimeMust": "The disappear time must be at least 1 hour after the publish time.",
+    "youCanPostOnce": "You can post once per minute.",
+    "thisBoardRequiresAt": "This board requires at least one photo.",
+    "couldntFindThePost": "Couldn't find the post.",
+    "youCanOnlyEdit": "You can only edit your own posts.",
+    "disappearedPostsCantBe": "Disappeared posts can't be edited.",
+    "youCantChangeThe": "You can't change the title of a scheduled or expiring post.",
+    "contentMustBe1": "Content must be 1–20,000 characters.",
+    "youDontHavePermission": "You don't have permission to delete it.",
+    "whyLogin": "Log in to post.",
+    "whyGrade": "Your grade can't post on this board."
+  },
+  "apiComments": {
+    "logInToPost": "Log in to post.",
+    "youCantCommentWhile": "You can't comment while your account is suspended.",
+    "commentsCanBeUp": "Comments can be up to {MAX} characters.",
+    "pleaseSlowDownYou": "Please slow down. You can comment again in 10 seconds.",
+    "couldntFindTheComment": "Couldn't find the comment to reply to.",
+    "member": "Member",
+    "couldntFindTheComment2": "Couldn't find the comment.",
+    "youCanOnlyEdit": "You can only edit your own comments.",
+    "postNotFound": "Couldn't find a post you can comment on."
+  },
+  "apiMessages": {
+    "couldntFindTheRecipient": "Couldn't find the recipient.",
+    "youCantSendA": "You can't send a message to yourself.",
+    "youCantSendMessages": "You can't send messages while your account is suspended.",
+    "yourOtpSetupDeadline": "Your OTP setup deadline has passed, so you can't send messages right now.",
+    "messagesCanBeUp": "Messages can be up to {DM_MAX} characters.",
+    "youCantSendMessages2": "You can't send messages to AI members.",
+    "thisMemberDoesntAccept": "This member doesn't accept messages.",
+    "youCanSendUp": "You can send up to 30 messages per hour."
+  },
+  "apiBoardsPoll": {
+    "logInToVote": "Log in to vote.",
+    "youCantVoteRight": "You can't vote right now.",
+    "couldntFindThePoll": "Couldn't find the poll.",
+    "yourGradeCantVote": "Your grade can't vote on this board.",
+    "thisPollHasClosed": "This poll has closed.",
+    "chooseAnOption": "Choose an option.",
+    "youCanChooseOnly": "You can choose only one.",
+    "youAlreadyVoted": "You already voted."
+  },
+  "apiBoardsSolve": {
+    "thisIsntAQ": "This isn't a Q&A board.",
+    "onlyThePersonWho": "Only the person who asked can accept an answer.",
+    "youCantAcceptThe": "You can't accept the asker's own comment.",
+    "youCantAcceptA": "You can't accept a comment from an AI member."
+  },
+  "apiMeSaved": {
+    "logInToUse": "Log in to use the reading list.",
+    "thisPostCantBe": "This post can't be added to the reading list.",
+    "theReadingListHolds": "The reading list holds up to {MAX_SAVED} items. Remove posts you've finished.",
+    "blog": "Blog"
+  },
+  "apiReports": {
+    "logInToReport": "Log in to report.",
+    "youCantReportYour": "You can't report your own comment.",
+    "youCantReportYour2": "You can't report your own post.",
+    "unknownReportTarget": "Unknown report target."
+  },
+  "apiSubscribe": {
+    "theConfirmationLinkHas": "The confirmation link has expired. Please subscribe again.",
+    "emailSubscriptionsArentOpen": "Email subscriptions aren't open right now.",
+    "pleaseCheckTheEmail": "Please check the email address.",
+    "pleaseAgreeToThe": "Please agree to the collection and use of your email address.",
+    "pleaseTryAgainShortly": "Please try again shortly. A confirmation email was just sent.",
+    "couldntSendTheConfirmation": "Couldn't send the confirmation email. Please try again shortly."
+  },
+  "apiReactions": {
+    "logInToReact": "Log in to react.",
+    "youCantReactWhile": "You can't react while your account is suspended.",
+    "chooseAReaction": "Choose a reaction."
+  },
+  "apiBoardsLike": {
+    "logInToLike": "Log in to like.",
+    "thisPostCantBe": "This post can't be liked.",
+    "youCantLikeYour": "You can't like your own post."
+  },
+  "apiPush": {
+    "theNotificationSubscriptionIs": "The notification subscription is invalid."
+  },
+  "boardIdRssxml": {
+    "noSuchBoard": "No such board.",
+    "thisBoardIsFor": "This board is for members only.",
+    "postsBy": "Posts by {v}"
+  },
+  "categoryIdRssxml": {
+    "noSuchCategory": "No such category."
+  },
+  "apiAi": {
+    "couldntFindTheJob": "Couldn't find the job.",
+    "siteSharedKey": "(site shared key)",
+    "chooseAService": "Choose a service.",
+    "theModelNameIsnt": "The model name isn't valid.",
+    "theApiKeyFormat": "The API key format isn't valid.",
+    "enterTheApiKey": "Enter the API key.",
+    "yourOtpSetupDeadline": "Your OTP setup deadline has passed, so you can't write right now.",
+    "aiIsntAvailableOn": "AI isn't available on this screen.",
+    "aiWritingIsntAvailable": "AI writing isn't available on this board.",
+    "noAiConnectionAdd": "No AI connection. Add an API key in My account > AI connection.",
+    "describeWhatToWrite": "Describe what to write.",
+    "theContentIsEmpty": "The content is empty.",
+    "youCantCommentRight": "You can't comment right now.",
+    "commentAiIsntAvailable": "Comment AI isn't available here.",
+    "describeWhatCommentTo": "Describe what comment to write."
+  },
+  "mod": {
+    "banned": "It contains a word that isn't allowed on this site. Please edit it and try again.",
+    "noLinks": "Newcomers can't include links. You can once you become a member.",
+    "maxLinks": {
+      "one": "Newcomers can include up to {n} link.",
+      "other": "Newcomers can include up to {n} links."
+    },
+    "dup": "You just posted the same content. Please try again in a moment."
+  },
+  "boards": {},
+  "markdown": {
+    "code": "Code"
+  },
+  "aiClient": {
+    "couldntHandItTo": "Couldn't hand it to the AI.",
+    "itsTakingTooLong": "It's taking too long. Please try again shortly.",
+    "couldntGetTheAi": "Couldn't get the AI result."
+  },
+  "ai": {
+    "aiCanBeUsed": "AI can be used up to {PER_HOUR} times per hour. Please try again shortly."
+  },
+  "work": {
+    "untitledWork": "Untitled work"
+  },
+  "backup": {
+    "invalidFile": "Invalid file.",
+    "thisIsntAJson": "This isn't a JSON file.",
+    "thisIsntABackup": "This isn't a backup file for this site.",
+    "savingWasThrottledAnd": "Saving was throttled and couldn't finish. Please try again shortly (items already restored can stay as they are)."
+  },
+  "migrations": {
+    "step": "Step {v}: {message}"
+  },
+  "deploy": {
+    "theDeployHelperFailed": "The deploy helper failed. Please try again shortly.",
+    "starting": "Starting"
+  },
+  "broadcast": {
+    "aNewPostIs": "A new post is up."
+  },
+  "ogPostsSlug": {
+    "noSuchPost": "No such post."
+  },
+  "skinAssetsPath": {
+    "noSuchFile": "No such file."
+  },
+  "reaction": {
+    "like": "Like",
+    "love": "Love",
+    "wow": "Wow",
+    "think": "Hmm",
+    "thanks": "Thanks"
+  },
+  "md": {
+    "zoom": "View {cap} larger",
+    "youtube": "YouTube video",
+    "copy": "Copy",
+    "terminal": "Terminal"
+  },
+  "sw": {
+    "newNotif": "New notification"
+  },
+  "importer": {
+    "theAddressFormatIsnt": "The address format isn't valid.",
+    "onlyHttpSAddresses": "Only http(s) addresses can be imported.",
+    "thisAddressCantBe": "This address can't be imported.",
+    "couldntFindTheAddress": "Couldn't find the address.",
+    "couldntReadThePage": "Couldn't read the page ({status}).",
+    "itsTooLargeTo": "It's too large to import.",
+    "theAddressRedirectsToo": "The address redirects too many times.",
+    "itIsntAWeb": "It isn't a web page (HTML), so it can't be imported.",
+    "couldntFindTheMain": "Couldn't find the main text. Pages that require login can't be imported.",
+    "importedPost": "Imported post"
+  },
+  "tskin": {
+    "couldntFindTheUploaded": "Couldn't find the uploaded file.",
+    "couldntOpenTheZip": "Couldn't open the zip file.",
+    "skinJsonIsMissing": "skin.json is missing.",
+    "itIsntValidJson": "It isn't valid JSON.",
+    "theIdMustBe": "The id must be 2–32 lowercase letters, numbers or hyphens.",
+    "nameTheSkinName": "name (the skin name) is required.",
+    "thisSkinNeedsWiphcore": "This skin needs WIPHCore {core} or later (currently {version}).",
+    "theSharedFrameLayout": "The shared frame (layout.liquid) is required.",
+    "theFileNameIsnt": "The file name isn't valid.",
+    "templatesCanBeUp": "Templates can be up to 200KB.",
+    "unknownScreenUseOne": "Unknown screen. Use one of {v}, or put it in snippets/.",
+    "styleCssCanBe": "style.css can be up to 300KB.",
+    "imagesAndFontsCan": "Images and fonts can be up to 2MB per file.",
+    "theSvgContainsScripts": "The SVG contains scripts, events or external addresses.",
+    "thisFileIsntAllowed": "This file isn't allowed (templates, style.css, assets/ and preview only).",
+    "upToFiles": "Up to {files} files.",
+    "aSkinCanBe": "A skin can be up to 6MB in total.",
+    "syntaxError": "Syntax error: {v}"
+  },
+  "setup": {
+    "chooseHowYoullRun": "Choose how you'll run the site.",
+    "theAddressMustBe": "The address \"{id}\" must be 2–64 characters of lowercase letters, numbers and hyphens.",
+    "use130Characters": "Use 1–30 characters for the name.",
+    "theAddressesOverlap": "The addresses overlap."
+  },
+  "people": {
+    "unknown": "Unknown",
+    "boardPostReport": "(board post report)"
+  },
+  "skinBan": {
+    "script": "<script> tags aren't allowed. Add behavior with data-wip attributes.",
+    "tag": "<{tag}> tags aren't allowed.",
+    "on": "on… attributes (onclick, etc.) aren't allowed. Add behavior with data-wip attributes.",
+    "js": "javascript: addresses aren't allowed.",
+    "attr": "This attribute isn't allowed",
+    "include": "Use {% render \"snippets/name\" %} instead of {% include %} or {% layout %}.",
+    "css": {
+      "import": "@import isn't allowed. Keep all CSS in style.css.",
+      "exec": "Executable CSS (expression, behavior, etc.) isn't allowed.",
+      "style": "</style> isn't allowed."
+    },
+    "external": "External addresses aren't allowed: url({url}). Put images and fonts in the assets/ folder.",
+    "assetsOnly": "Only images and fonts inside assets/ can be used: {url}"
+  }
+}

@@ -8,6 +8,7 @@ import { Readability } from "@mozilla/readability";
 import { parseHTML } from "linkedom";
 import TurndownService from "turndown";
 import { ddb, REGION, TABLE } from "./aws";
+import { getT } from "@/i18n/server";
 
 /* 관리 > 가져오기: 웹 주소의 글을 가져온다.
    - 서버가 주소를 읽고(내부망·사설 주소는 막는다), 본문만 골라(Readability) 마크다운으로 바꾼다.
@@ -29,31 +30,33 @@ function privateIp(ip: string): boolean {
   return v === "::" || v === "::1" || v.startsWith("fc") || v.startsWith("fd") || v.startsWith("fe8") || v.startsWith("fe9") || v.startsWith("fea") || v.startsWith("feb");
 }
 async function checkUrl(raw: string): Promise<URL> {
+  const t = await getT("public");
   let u: URL;
-  try { u = new URL(raw); } catch { throw new Error("주소 형식이 올바르지 않아요."); }
-  if (!/^https?:$/.test(u.protocol) || u.username || u.password) throw new Error("http(s) 주소만 가져올 수 있어요.");
-  if (u.port && !["80", "443"].includes(u.port)) throw new Error("이 주소는 가져올 수 없어요.");
+  try { u = new URL(raw); } catch { throw new Error(t("importer.theAddressFormatIsnt")); }
+  if (!/^https?:$/.test(u.protocol) || u.username || u.password) throw new Error(t("importer.onlyHttpSAddresses"));
+  if (u.port && !["80", "443"].includes(u.port)) throw new Error(t("importer.thisAddressCantBe"));
   const host = u.hostname.replace(/^\[|\]$/g, "");
-  if (/^(localhost|.*\.local|.*\.internal)$/i.test(host)) throw new Error("이 주소는 가져올 수 없어요.");
-  const addrs = isIP(host) ? [{ address: host }] : await lookup(host, { all: true }).catch(() => { throw new Error("주소를 찾지 못했어요."); });
-  if (!addrs.length || addrs.some((a) => privateIp(a.address))) throw new Error("이 주소는 가져올 수 없어요.");
+  if (/^(localhost|.*\.local|.*\.internal)$/i.test(host)) throw new Error(t("importer.thisAddressCantBe"));
+  const addrs = isIP(host) ? [{ address: host }] : await lookup(host, { all: true }).catch(() => { throw new Error(t("importer.couldntFindTheAddress")); });
+  if (!addrs.length || addrs.some((a) => privateIp(a.address))) throw new Error(t("importer.thisAddressCantBe"));
   return u;
 }
 /** 리디렉션을 직접 따라가며 매번 주소를 다시 확인한다 */
 async function safeFetch(raw: string, accept: string, max: number): Promise<{ url: string; type: string; body: Buffer }> {
+  const t = await getT("public");
   let url = raw;
   for (let i = 0; i < 5; i++) {
     const u = await checkUrl(url);
     const r = await fetch(u, { redirect: "manual", headers: { "user-agent": UA, accept, "accept-language": "ko,en;q=0.8" }, signal: AbortSignal.timeout(10_000) });
     if (r.status >= 300 && r.status < 400 && r.headers.get("location")) { url = new URL(r.headers.get("location")!, u).href; continue; }
-    if (!r.ok) throw new Error(`글을 읽지 못했어요(${r.status}).`);
+    if (!r.ok) throw new Error(t("importer.couldntReadThePage", { status: r.status }));
     const len = Number(r.headers.get("content-length") ?? 0);
-    if (len > max) throw new Error("너무 커서 가져올 수 없어요.");
+    if (len > max) throw new Error(t("importer.itsTooLargeTo"));
     const reader = r.body?.getReader(); const parts: Uint8Array[] = []; let n = 0;
-    while (reader) { const { done, value } = await reader.read(); if (done) break; n += value.length; if (n > max) { await reader.cancel(); throw new Error("너무 커서 가져올 수 없어요."); } parts.push(value); }
+    while (reader) { const { done, value } = await reader.read(); if (done) break; n += value.length; if (n > max) { await reader.cancel(); throw new Error(t("importer.itsTooLargeTo")); } parts.push(value); }
     return { url: u.href, type: (r.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase(), body: Buffer.concat(parts) };
   }
-  throw new Error("주소가 너무 여러 번 옮겨져요.");
+  throw new Error(t("importer.theAddressRedirectsToo"));
 }
 function decode(buf: Buffer, type: string): string {
   const head = buf.subarray(0, 2048).toString("latin1");
@@ -79,8 +82,9 @@ const ytId = (src: string) => /(?:youtube(?:-nocookie)?\.com\/embed\/|youtu\.be\
 export type Imported = { title: string; markdown: string; excerpt: string; source: string; siteName?: string; published?: string; photos: { num: string; id: string }[]; skipped: number };
 
 export async function importUrl(raw: string, by: string): Promise<Imported> {
+  const t = await getT("public");
   let page = await safeFetch(raw.trim(), "text/html,application/xhtml+xml", HTML_MAX);
-  if (!/html|xml/.test(page.type)) throw new Error("글 화면(HTML)이 아니라서 가져올 수 없어요.");
+  if (!/html|xml/.test(page.type)) throw new Error(t("importer.itIsntAWeb"));
   let html = decode(page.body, page.type);
   // 네이버 블로그: 본문은 mainFrame 안쪽에 있다
   const frame = /<iframe[^>]+id=["']mainFrame["'][^>]+src=["']([^"']+)["']/i.exec(html)?.[1];
@@ -92,7 +96,7 @@ export async function importUrl(raw: string, by: string): Promise<Imported> {
   const published = meta('meta[property="article:published_time"]') ?? meta('meta[name="date"]');
   const siteName = meta('meta[property="og:site_name"]');
   const article = new Readability(document as unknown as Document, { charThreshold: 200 }).parse();
-  if (!article?.content) throw new Error("본문을 찾지 못했어요. 로그인해야 보이는 글은 가져올 수 없어요.");
+  if (!article?.content) throw new Error(t("importer.couldntFindTheMain"));
 
   const { document: doc } = parseHTML(`<!doctype html><html><body>${article.content}</body></html>`);
   // 사진: 지연 로딩 주소까지 보고 절대 주소로. 20장까지 받는다
@@ -127,6 +131,6 @@ export async function importUrl(raw: string, by: string): Promise<Imported> {
   td.addRule("pre", { filter: (n) => n.nodeName === "PRE", replacement: (_c, n) => `\n\n\`\`\`\n${(n.textContent ?? "").replace(/\n+$/, "")}\n\`\`\`\n\n` });
   let md = td.turndown(doc.body.innerHTML);
   md = md.replace(/^PHOTOMARK(\d{2})$/gm, "![](photo:$1)").replace(/\n{3,}/g, "\n\n").trim();
-  const title = (article.title || meta('meta[property="og:title"]') || "가져온 글").trim().slice(0, 80);
+  const title = (article.title || meta('meta[property="og:title"]') || t("importer.importedPost")).trim().slice(0, 80);
   return { title, markdown: md, excerpt: (article.excerpt ?? "").trim().slice(0, 140), source: base, siteName: siteName ?? article.siteName ?? undefined, published, photos, skipped };
 }

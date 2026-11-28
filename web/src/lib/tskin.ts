@@ -7,6 +7,7 @@ import { cmpVersion } from "@/changelog";
 import { CORE } from "@/core";
 import { ddb, REGION, TABLE } from "./aws";
 import { bumpContent, memo } from "./content-cache";
+import { getLang, getT } from "@/i18n/server";
 
 /* 템플릿 스킨: Liquid 템플릿 + CSS + 그림·글꼴. 자바스크립트는 받지 않는다(허용한 것만 쓰는 방식).
    - 올리기: 관리자가 zip을 S3 skins/incoming/ 에 올리고 install()을 부른다. 검사를 통과하면 skins/<id>/<버전>/ 에 풀어 둔다.
@@ -25,6 +26,8 @@ export type TSkinMeta = {
   id: string; name: string; version: string; ver: string; author?: string; core?: string; description?: string;
   settings: SettingDef[]; templates: string[]; snippets: string[]; hasCss: boolean; preview?: string;
   history: { ver: string; version: string; at: string }[]; uploadedAt: string; size: number;
+  /** 스킨 문구 사전(skin.json의 strings). { "ko": { "menu.open": "메뉴 열기" }, "en": { … } }. 템플릿에서 {{ "menu.open" | t }} */
+  strings?: Record<string, Record<string, string>>;
 };
 
 const LIMITS = { files: 120, total: 6 * 1024 * 1024, template: 200 * 1024, css: 300 * 1024, asset: 2 * 1024 * 1024 };
@@ -34,36 +37,37 @@ const ID_RE = /^[a-z0-9][a-z0-9-]{1,31}$/;
 
 /* ── 검사 ── */
 // 템플릿 원본에서 막는 것(그릴 때도 다시 거르지만, 올릴 때 알려 주어 고치게 한다)
-const TEMPLATE_BANS: [RegExp, string][] = [
-  [/<\s*script\b/i, "<script> 태그는 쓸 수 없어요. 동작은 data-wip 속성으로 붙여요."],
-  [/<\s*(iframe|frame|frameset|object|embed|applet|base|meta|link|form|style|template|portal)\b/i, "이 태그는 쓸 수 없어요"],
-  [/\son[a-z]+\s*=/i, "on… 속성(onclick 등)은 쓸 수 없어요. 동작은 data-wip 속성으로 붙여요."],
-  [/(javascript|vbscript)\s*:/i, "javascript: 주소는 쓸 수 없어요."],
-  [/\b(srcdoc|formaction)\s*=/i, "이 속성은 쓸 수 없어요"],
-  [/\{%-?\s*(include|layout)\b/i, "{% include %}·{% layout %} 대신 {% render \"snippets/이름\" %}을 써요."],
+type TT = Awaited<ReturnType<typeof getT<"public">>>;
+const TEMPLATE_BANS: [RegExp, "script" | "tag" | "on" | "js" | "attr" | "include"][] = [
+  [/<\s*script\b/i, "script"],
+  [/<\s*(iframe|frame|frameset|object|embed|applet|base|meta|link|form|style|template|portal)\b/i, "tag"],
+  [/\son[a-z]+\s*=/i, "on"],
+  [/(javascript|vbscript)\s*:/i, "js"],
+  [/\b(srcdoc|formaction)\s*=/i, "attr"],
+  [/\{%-?\s*(include|layout)\b/i, "include"],
 ];
-const CSS_BANS: [RegExp, string][] = [
-  [/@import/i, "@import는 쓸 수 없어요. CSS는 style.css 하나에 모아요."],
-  [/expression\s*\(|behavior\s*:|-moz-binding|javascript\s*:|vbscript\s*:/i, "실행되는 CSS(expression, behavior 등)는 쓸 수 없어요."],
-  [/<\s*\/\s*style/i, "</style>는 쓸 수 없어요."],
+const CSS_BANS: [RegExp, "import" | "exec" | "style"][] = [
+  [/@import/i, "import"],
+  [/expression\s*\(|behavior\s*:|-moz-binding|javascript\s*:|vbscript\s*:/i, "exec"],
+  [/<\s*\/\s*style/i, "style"],
 ];
 const SVG_BANS = /<\s*(script|foreignObject|iframe|object|embed)\b|\son[a-z]+\s*=|(javascript|vbscript)\s*:|xlink:href\s*=\s*["']?\s*(https?:|\/\/)/i;
 
 export type Problem = { file: string; line?: number; msg: string };
 const lineOf = (text: string, idx: number) => text.slice(0, idx).split("\n").length;
 
-function checkTemplate(file: string, text: string, out: Problem[]) {
-  for (const [re, msg] of TEMPLATE_BANS) { const m = re.exec(text); if (m) out.push({ file, line: lineOf(text, m.index), msg: msg === "이 태그는 쓸 수 없어요" ? `<${m[1]}> 태그는 쓸 수 없어요.` : msg }); }
+function checkTemplate(tt: TT, file: string, text: string, out: Problem[]) {
+  for (const [re, k] of TEMPLATE_BANS) { const m = re.exec(text); if (m) out.push({ file, line: lineOf(text, m.index), msg: k === "tag" ? tt("skinBan.tag", { tag: m[1] }) : tt(`skinBan.${k}`) }); }
 }
 /** CSS 검사 + url(assets/…)을 실제 주소로 바꾼다. 바깥 주소·data:(그림 제외)는 막는다 */
-export function checkCss(file: string, css: string, base: string, out: Problem[]): string {
-  for (const [re, msg] of CSS_BANS) { const m = re.exec(css); if (m) out.push({ file, line: lineOf(css, m.index), msg }); }
+export function checkCss(tt: TT, file: string, css: string, base: string, out: Problem[]): string {
+  for (const [re, k] of CSS_BANS) { const m = re.exec(css); if (m) out.push({ file, line: lineOf(css, m.index), msg: tt(`skinBan.css.${k}`) }); }
   return css.replace(/url\(\s*(['"]?)(.*?)\1\s*\)/gi, (all, q: string, u: string, idx: number) => {
     const v = u.trim();
     if (/^data:image\/(png|jpeg|webp|gif|avif);/i.test(v)) return all;
-    if (/^(https?:|\/\/|data:|\/)/i.test(v) || v.includes("..")) { out.push({ file, line: lineOf(css, idx), msg: `바깥 주소는 쓸 수 없어요: url(${v.slice(0, 60)}). 그림과 글꼴은 assets/ 폴더에 넣어요.` }); return "url()"; }
+    if (/^(https?:|\/\/|data:|\/)/i.test(v) || v.includes("..")) { out.push({ file, line: lineOf(css, idx), msg: tt("skinBan.external", { url: v.slice(0, 60) }) }); return "url()"; }
     const path = v.replace(/^\.\//, "");
-    if (!path.startsWith("assets/") || !assetType(path)) { out.push({ file, line: lineOf(css, idx), msg: `assets/ 안의 그림·글꼴만 쓸 수 있어요: ${v.slice(0, 60)}` }); return "url()"; }
+    if (!path.startsWith("assets/") || !assetType(path)) { out.push({ file, line: lineOf(css, idx), msg: tt("skinBan.assetsOnly", { url: v.slice(0, 60) }) }); return "url()"; }
     return `url("${base}${path}")`;
   });
 }
@@ -80,12 +84,20 @@ function makeEngine(files: Record<string, string>) {
     parseLimit: 1_000_000, renderLimit: 1500, memoryLimit: 20_000_000,
     relativeReference: false, extname: ".liquid",
     fs: {
-      readFileSync: (p: string) => { const k = norm(p); if (!(k in files)) throw new Error(`없는 조각: ${k}`); return files[k]; },
-      readFile: async (p: string) => { const k = norm(p); if (!(k in files)) throw new Error(`없는 조각: ${k}`); return files[k]; },
+      readFileSync: (p: string) => { const k = norm(p); if (!(k in files)) throw new Error(`없는 조각: ${k}`); return files[k]; }, // 스킨 제작자용 엔진 오류 i18n-ok
+      readFile: async (p: string) => { const k = norm(p); if (!(k in files)) throw new Error(`없는 조각: ${k}`); return files[k]; }, // i18n-ok
       existsSync: (p: string) => norm(p) in files, exists: async (p: string) => norm(p) in files,
       resolve: (_root: string, file: string, ext: string) => (file.endsWith(ext) ? file : file + ext),
       contains: async () => true, sep: "/", dirname: (p: string) => p.split("/").slice(0, -1).join("/"),
     },
+  });
+  // {{ "키" | t }}: 스킨 문구 사전에서 사이트 언어 문구(없으면 ko, 그래도 없으면 키). 그릴 때 __t로 그 언어 묶음을 넘긴다
+  // {{ "list.count" | t: page.count }}처럼 값 하나를 {n} 자리에 끼울 수 있다. 사전은 globals로 넘겨서 {% render %} 조각 안에서도 보인다
+  engine.registerFilter("t", function (this: { context: Context }, key: unknown, n?: unknown) {
+    const d = (this.context.globals as { __t?: Record<string, string> }).__t ?? {};
+    const k = String(key ?? "");
+    const v = Object.prototype.hasOwnProperty.call(d, k) ? d[k] : k;
+    return n === undefined ? v : v.replace(/\{n\}/g, String(n));
   });
   for (const name of BLOCKS) {
     engine.registerTag(name, class extends Tag {
@@ -97,14 +109,26 @@ function makeEngine(files: Record<string, string>) {
 }
 const norm = (p: string) => p.replace(/^\.?\/*/, "").replace(/\.liquid$/, "") + ".liquid";
 
+/** skin.json strings 다듬기: 언어 코드(2~8자) → { 키(영문 소문자·숫자·점·밑줄 40자) → 문구(300자) }, 언어마다 300개까지 */
+function cleanStrings(v: unknown): Record<string, Record<string, string>> | undefined {
+  if (!v || typeof v !== "object") return undefined;
+  const out: Record<string, Record<string, string>> = {};
+  for (const [lang, d] of Object.entries(v as Record<string, unknown>).slice(0, 12)) {
+    if (!/^[a-z]{2,3}(-[A-Za-z]{2,4})?$/.test(lang) || !d || typeof d !== "object") continue;
+    out[lang] = Object.fromEntries(Object.entries(d as Record<string, unknown>).filter(([k, x]) => /^[a-z][a-z0-9_.]{0,39}$/.test(k) && typeof x === "string").slice(0, 300).map(([k, x]) => [k, String(x).slice(0, 300)]));
+  }
+  return Object.keys(out).length ? out : undefined;
+}
+
 /* ── 설치(올린 zip 검사 → 풀기) ── */
 export async function install(zipKey: string, byAdmin: string): Promise<{ ok: true; meta: TSkinMeta } | { ok: false; problems: Problem[] }> {
-  if (!/^skins\/incoming\/[a-f0-9]{16}\.zip$/.test(zipKey)) return { ok: false, problems: [{ file: "zip", msg: "올린 파일을 찾지 못했어요." }] };
+  const tt = await getT("public");
+  if (!/^skins\/incoming\/[a-f0-9]{16}\.zip$/.test(zipKey)) return { ok: false, problems: [{ file: "zip", msg: tt("tskin.couldntFindTheUploaded") }] };
   const obj = await s3.send(new GetObjectCommand({ Bucket: BUCKET, Key: zipKey }));
   const bytes = await obj.Body!.transformToByteArray();
   let entries: Record<string, Uint8Array>;
   try { entries = unzipSync(bytes, { filter: (f) => !f.name.endsWith("/") && f.originalSize <= LIMITS.asset * 2 }); }
-  catch { return { ok: false, problems: [{ file: "zip", msg: "zip 파일을 열지 못했어요." }] }; }
+  catch { return { ok: false, problems: [{ file: "zip", msg: tt("tskin.couldntOpenTheZip") }] }; }
   // 폴더 하나로 감싼 zip이면 그 안을 기준으로
   const names = Object.keys(entries).filter((n) => !/(^|\/)(__MACOSX|\.DS_Store)/.test(n));
   const root = names.includes("skin.json") ? "" : (names.find((n) => /^[^/]+\/skin\.json$/.test(n))?.split("/")[0] ?? "") + "/";
@@ -112,18 +136,18 @@ export async function install(zipKey: string, byAdmin: string): Promise<{ ok: tr
   for (const n of names) if (n.startsWith(root === "/" ? "" : root)) files[n.slice(root === "/" ? 0 : root.length)] = entries[n];
   const problems: Problem[] = [];
   const dec = new TextDecoder("utf-8", { fatal: false });
-  if (!files["skin.json"]) return { ok: false, problems: [{ file: "skin.json", msg: "skin.json이 없어요." }] };
-  let manifest: { id?: string; name?: string; version?: string; author?: string; core?: string; description?: string; settings?: SettingDef[] };
-  try { manifest = JSON.parse(dec.decode(files["skin.json"])); } catch { return { ok: false, problems: [{ file: "skin.json", msg: "JSON 형식이 아니에요." }] }; }
+  if (!files["skin.json"]) return { ok: false, problems: [{ file: "skin.json", msg: tt("tskin.skinJsonIsMissing") }] };
+  let manifest: { id?: string; name?: string; version?: string; author?: string; core?: string; description?: string; settings?: SettingDef[]; strings?: unknown };
+  try { manifest = JSON.parse(dec.decode(files["skin.json"])); } catch { return { ok: false, problems: [{ file: "skin.json", msg: tt("tskin.itIsntValidJson") }] }; }
   const id = String(manifest.id ?? "").toLowerCase();
-  if (!ID_RE.test(id)) problems.push({ file: "skin.json", msg: "id는 영문 소문자·숫자·하이픈 2~32자예요." });
+  if (!ID_RE.test(id)) problems.push({ file: "skin.json", msg: tt("tskin.theIdMustBe") });
   const name = String(manifest.name ?? "").trim().slice(0, 40);
-  if (!name) problems.push({ file: "skin.json", msg: "name(스킨 이름)이 필요해요." });
+  if (!name) problems.push({ file: "skin.json", msg: tt("tskin.nameTheSkinName") });
   const version = String(manifest.version ?? "1.0.0").slice(0, 20);
-  if (manifest.core && cmpVersion(CORE.version, String(manifest.core)) < 0) problems.push({ file: "skin.json", msg: `이 스킨은 WIPHCore ${manifest.core} 이상이 필요해요(지금 ${CORE.version}).` });
+  if (manifest.core && cmpVersion(CORE.version, String(manifest.core)) < 0) problems.push({ file: "skin.json", msg: tt("tskin.thisSkinNeedsWiphcore", { core: manifest.core, version: CORE.version }) });
   const settings: SettingDef[] = (Array.isArray(manifest.settings) ? manifest.settings : []).slice(0, 30).filter((s) => /^[a-z][a-z0-9_]{0,31}$/.test(String(s?.key)) && ["color", "select", "text", "toggle"].includes(String(s?.type)))
     .map((s) => ({ key: s.key, label: String(s.label ?? s.key).slice(0, 40), type: s.type, default: typeof s.default === "boolean" ? s.default : String(s.default ?? "").slice(0, 200), ...(s.type === "select" ? { options: (s.options ?? []).slice(0, 20).map((o) => String(o).slice(0, 40)) } : {}) }));
-  if (!files["layout.liquid"]) problems.push({ file: "layout.liquid", msg: "공통 틀(layout.liquid)이 필요해요." });
+  if (!files["layout.liquid"]) problems.push({ file: "layout.liquid", msg: tt("tskin.theSharedFrameLayout") });
 
   const ver = `${Date.now().toString(36)}`;
   const base = `/skin-assets/${id}/${ver}/`;
@@ -132,29 +156,29 @@ export async function install(zipKey: string, byAdmin: string): Promise<{ ok: tr
   for (const [path, data] of Object.entries(files)) {
     if (path === "skin.json") continue;
     count++; total += data.length;
-    if (path.includes("..") || path.startsWith("/")) { problems.push({ file: path, msg: "파일 이름이 올바르지 않아요." }); continue; }
+    if (path.includes("..") || path.startsWith("/")) { problems.push({ file: path, msg: tt("tskin.theFileNameIsnt") }); continue; }
     if (/^([a-z]+|snippets\/[a-z0-9_-]+)\.liquid$/.test(path)) {
       const t = dec.decode(data);
-      if (data.length > LIMITS.template) problems.push({ file: path, msg: "템플릿은 200KB까지예요." });
+      if (data.length > LIMITS.template) problems.push({ file: path, msg: tt("tskin.templatesCanBeUp") });
       const nm = path.replace(/\.liquid$/, "");
-      if (!path.startsWith("snippets/") && !(TEMPLATES as readonly string[]).includes(nm)) { problems.push({ file: path, msg: `알 수 없는 화면이에요. ${TEMPLATES.join(", ")} 중 하나거나 snippets/ 안에 두세요.` }); continue; }
-      checkTemplate(path, t, problems); text[nm] = t;
+      if (!path.startsWith("snippets/") && !(TEMPLATES as readonly string[]).includes(nm)) { problems.push({ file: path, msg: tt("tskin.unknownScreenUseOne", { v: TEMPLATES.join(", ") }) }); continue; }
+      checkTemplate(tt, path, t, problems); text[nm] = t;
     } else if (path === "style.css") {
-      if (data.length > LIMITS.css) problems.push({ file: path, msg: "style.css는 300KB까지예요." });
-      text.__css = checkCss(path, dec.decode(data), base, problems);
+      if (data.length > LIMITS.css) problems.push({ file: path, msg: tt("tskin.styleCssCanBe") });
+      text.__css = checkCss(tt, path, dec.decode(data), base, problems);
     } else if (/^(assets\/[A-Za-z0-9._/-]+|preview\.(png|webp|jpg))$/.test(path) && assetType(path)) {
-      if (data.length > LIMITS.asset) { problems.push({ file: path, msg: "그림·글꼴은 한 파일에 2MB까지예요." }); continue; }
-      if (path.endsWith(".svg") && SVG_BANS.test(dec.decode(data))) { problems.push({ file: path, msg: "SVG 안에 스크립트·이벤트·바깥 주소가 있어요." }); continue; }
+      if (data.length > LIMITS.asset) { problems.push({ file: path, msg: tt("tskin.imagesAndFontsCan") }); continue; }
+      if (path.endsWith(".svg") && SVG_BANS.test(dec.decode(data))) { problems.push({ file: path, msg: tt("tskin.theSvgContainsScripts") }); continue; }
       assets.push([path, data, assetType(path)!]);
-    } else if (!/(^|\/)(readme|license)(\.(md|txt))?$/i.test(path)) problems.push({ file: path, msg: "쓸 수 없는 파일이에요(템플릿·style.css·assets/·preview만)." });
+    } else if (!/(^|\/)(readme|license)(\.(md|txt))?$/i.test(path)) problems.push({ file: path, msg: tt("tskin.thisFileIsntAllowed") });
   }
-  if (count > LIMITS.files) problems.push({ file: "zip", msg: `파일은 ${LIMITS.files}개까지예요.` });
-  if (total > LIMITS.total) problems.push({ file: "zip", msg: "스킨은 모두 합쳐 6MB까지예요." });
+  if (count > LIMITS.files) problems.push({ file: "zip", msg: tt("tskin.upToFiles", { files: LIMITS.files }) });
+  if (total > LIMITS.total) problems.push({ file: "zip", msg: tt("tskin.aSkinCanBe") });
   // Liquid 문법 검사(조각 포함)
   const engine = makeEngine(Object.fromEntries(Object.entries(text).filter(([k]) => k !== "__css").map(([k, v]) => [`${k}.liquid`, v])));
   for (const [k, v] of Object.entries(text)) {
     if (k === "__css") continue;
-    try { engine.parse(v, `${k}.liquid`); } catch (e) { const m = (e as Error).message; const ln = /line:(\d+)/.exec(m)?.[1]; problems.push({ file: `${k}.liquid`, line: ln ? Number(ln) : undefined, msg: `문법 오류: ${m.split(", line")[0].slice(0, 160)}` }); }
+    try { engine.parse(v, `${k}.liquid`); } catch (e) { const m = (e as Error).message; const ln = /line:(\d+)/.exec(m)?.[1]; problems.push({ file: `${k}.liquid`, line: ln ? Number(ln) : undefined, msg: tt("tskin.syntaxError", { v: m.split(", line")[0].slice(0, 160) }) }); }
   }
   if (problems.length) return { ok: false, problems: problems.slice(0, 40) };
 
@@ -166,7 +190,7 @@ export async function install(zipKey: string, byAdmin: string): Promise<{ ok: tr
   const prev = await getMeta(id);
   const meta: TSkinMeta = {
     id, name, version, ver, author: manifest.author ? String(manifest.author).slice(0, 60) : undefined, core: manifest.core ? String(manifest.core).slice(0, 20) : undefined,
-    description: manifest.description ? String(manifest.description).slice(0, 200) : undefined, settings,
+    description: manifest.description ? String(manifest.description).slice(0, 200) : undefined, settings, strings: cleanStrings(manifest.strings),
     templates: Object.keys(text).filter((k) => k !== "__css" && !k.startsWith("snippets/")), snippets: Object.keys(text).filter((k) => k.startsWith("snippets/")),
     hasCss: text.__css !== undefined, preview: assets.find(([p]) => p.startsWith("preview."))?.[0],
     history: [{ ver, version, at: new Date().toISOString() }, ...(prev?.history ?? [])].slice(0, 4), uploadedAt: new Date().toISOString(), size: total,
@@ -254,7 +278,10 @@ export function settingsOf(s: LoadedSkin): Record<string, string | boolean> {
 /** 템플릿 하나를 그려 HTML 문자열로. 실패하면 null(기본 화면으로 대신 그린다) */
 export async function renderTemplate(s: LoadedSkin, name: TemplateName, data: Record<string, unknown>): Promise<string | null> {
   if (!(name in s.templates)) return null;
-  try { return await s.engine.parseAndRender(s.templates[name], { ...data, settings: settingsOf(s) }); }
+  const lang = await getLang();
+  const st = s.meta.strings ?? {};
+  const __t = { ...(st.ko ?? {}), ...(st[lang] ?? {}) };
+  try { return await s.engine.parseAndRender(s.templates[name], { ...data, settings: settingsOf(s) }, { globals: { __t } }); }
   catch (e) { console.error("tskin render", s.meta.id, name, (e as Error).message); return null; }
 }
 

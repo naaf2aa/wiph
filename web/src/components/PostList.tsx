@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import type { Thumb } from "@/lib/post-meta";
 import { setStored, useStored } from "@/lib/useStored";
 import { useBrand } from "./brand-context";
+import { useT } from "@/i18n/client";
 
 export type ListItem = {
   slug: string; href?: string; notice?: boolean; title: string; excerpt: string; date: string; cat: string; src: string; w: number; h: number;
@@ -15,6 +16,7 @@ export type ListItem = {
 /* 갤러리형(사진 비율을 살린 벽돌 쌓기)과 리스트형. 카테고리마다 마지막으로 고른 방식을 기억한다.
    기본 스킨은 리스트형을 읽기 중심 피드(제목·요약·작은 사진, 사진 글은 사진 세 장 띠)로, 갤러리형을 사진 격자로 그린다. */
 export function PostList({ storeKey, defaultMode, items, head }: { storeKey: string; defaultMode: "gallery" | "list"; items: ListItem[]; head: ReactNode }) {
+  const t = useT("public");
   const skin = useBrand().skin;
   const stored = useStored(`mode-${storeKey}`, defaultMode);
   const mode = stored === "gallery" || stored === "list" ? stored : defaultMode;
@@ -26,14 +28,14 @@ export function PostList({ storeKey, defaultMode, items, head }: { storeKey: str
         <div className="list-head">
           {head}
           {items.some((p) => p.src) && (
-            <div className="ds-views" role="group" aria-label="보기 방식">
-              <button type="button" aria-pressed={mode === "list"} onClick={() => choose("list")}>목록</button>
-              <button type="button" aria-pressed={mode === "gallery"} onClick={() => choose("gallery")}>사진</button>
+            <div className="ds-views" role="group" aria-label={t("postList.view")}>
+              <button type="button" aria-pressed={mode === "list"} onClick={() => choose("list")}>{t("boardIdNo.list")}</button>
+              <button type="button" aria-pressed={mode === "gallery"} onClick={() => choose("gallery")}>{t("postList.photos")}</button>
             </div>
           )}
         </div>
         {mode === "gallery" && items.some((p) => p.src) ? <PhotoGrid items={items} /> : <Feed items={items} />}
-        {!items.length && <div className="empty"><span>아직 글이 없어요.</span></div>}
+        {!items.length && <div className="empty"><span>{t("postList.noPostsYet")}</span></div>}
       </>
     );
   }
@@ -43,9 +45,9 @@ export function PostList({ storeKey, defaultMode, items, head }: { storeKey: str
       <div className="list-head">
         {head}
         <div className="head-tools">
-          <div className="toggle" role="group" aria-label="보기 방식">
-            <button type="button" aria-pressed={mode === "gallery"} onClick={() => choose("gallery")}>갤러리</button>
-            <button type="button" aria-pressed={mode === "list"} onClick={() => choose("list")}>리스트</button>
+          <div className="toggle" role="group" aria-label={t("postList.view")}>
+            <button type="button" aria-pressed={mode === "gallery"} onClick={() => choose("gallery")}>{t("postList.gallery")}</button>
+            <button type="button" aria-pressed={mode === "list"} onClick={() => choose("list")}>{t("postList.list")}</button>
           </div>
         </div>
       </div>
@@ -54,7 +56,7 @@ export function PostList({ storeKey, defaultMode, items, head }: { storeKey: str
           {items.map((p) => (
             <Link key={p.slug} className="row" href={p.href ?? `/posts/${p.slug}`}>
               <span className="num">{p.date}</span>
-              <span><b>{p.notice && <span className="notice-chip">공지</span>}{p.title}</b><span className="ex">{p.excerpt}</span></span>
+              <span><b>{p.notice && <span className="notice-chip">{t("boardList.notice")}</span>}{p.title}</b><span className="ex">{p.excerpt}</span></span>
               <span className="cat">{p.cat}</span>
             </Link>
           ))}
@@ -69,18 +71,19 @@ export function PostList({ storeKey, defaultMode, items, head }: { storeKey: str
                   <img src={p.src} width={p.w} height={p.h} alt="" loading={i < 4 ? "eager" : "lazy"} decoding="async" />
                 ) : <div className="ph-empty" aria-hidden="true">{p.title}</div>}
               </div>
-              <div className="cap"><b>{p.notice && <span className="notice-chip">공지</span>}{p.title}</b><span className="num">{p.date.slice(5)}</span></div>
+              <div className="cap"><b>{p.notice && <span className="notice-chip">{t("boardList.notice")}</span>}{p.title}</b><span className="num">{p.date.slice(5)}</span></div>
             </Link>
           ))}
         </div>
       )}
-      {!items.length && <div className="empty"><span>아직 글이 없어요.</span></div>}
+      {!items.length && <div className="empty"><span>{t("postList.noPostsYet")}</span></div>}
     </>
   );
 }
 
 /* 사진이 세 장 이상인 글은 목록에서도 사진이 주인공(세 장 띠), 그 밖에는 오른쪽에 작은 표지 */
 function Feed({ items }: { items: ListItem[] }) {
+  const t = useT("public");
   return (
     <ol className="ds-feed">
       {items.map((p, i) => {
@@ -93,9 +96,9 @@ function Feed({ items }: { items: ListItem[] }) {
               <div className="ds-meta">
                 {p.cat && <Link href={`/category/${p.catId}`}>{p.cat}</Link>}
                 <time className="num" dateTime={p.iso}>{p.dateLong}</time>
-                {!p.notice && <span className={p.photoCount >= 3 ? undefined : "rt"}>{p.photoCount >= 3 ? `사진 ${p.photoCount}장` : `읽는 데 ${p.minutes}분`}</span>}
+                {!p.notice && <span className={p.photoCount >= 3 ? undefined : "rt"}>{p.photoCount >= 3 ? t("postList.photos2", { photoCount: p.photoCount }) : t("postList.minRead", { minutes: p.minutes })}</span>}
               </div>
-              <h2><Link href={href}>{p.notice && <span className="notice-chip">공지</span>}{p.title}</Link></h2>
+              <h2><Link href={href}>{p.notice && <span className="notice-chip">{t("boardList.notice")}</span>}{p.title}</Link></h2>
               {p.excerpt && <p>{p.excerpt}</p>}
             </div>
             {strip ? (

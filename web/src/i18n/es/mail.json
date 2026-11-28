@@ -1,0 +1,23 @@
+{
+  "confirm": {
+    "subject": "[{name}] Confirma tu suscripción",
+    "title": "Confirma tu suscripción",
+    "textLead": "Para recibir por correo las nuevas publicaciones de {name}, abre la dirección de abajo y confirma.",
+    "htmlLead": "Para recibir por correo las nuevas publicaciones de {name}, pulsa el botón de abajo.",
+    "button": "Confirmar suscripción",
+    "ignore": "Si no te suscribiste, ignora este correo. La solicitud caduca en 3 días."
+  },
+  "post": {
+    "readText": "Leer: {url}",
+    "read": "Leer la publicación",
+    "why": "Recibes este correo porque te suscribiste a las nuevas publicaciones de {name}.",
+    "unsub": "Cancelar suscripción",
+    "unsubText": "Cancelar suscripción: {url}"
+  },
+  "test": {
+    "subject": "[{name}] Correo de prueba",
+    "title": "Correo de prueba",
+    "ok": "El envío de correo funciona.",
+    "body": "El envío de correo funciona. Si este mensaje llegó a spam, revisa la verificación del dominio (DKIM)."
+  }
+}

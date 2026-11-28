@@ -73,14 +73,16 @@ export function markForPreview(draft: string, hunks: Hunk[]): string {
 }
 
 /** 변환된 HTML에서 자리표시를 누를 수 있는 요소로 바꾼다 */
-export function decoratePreview(html: string): string {
+const attr = (v: string) => v.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+/** labels: 화면 언어로 된 안내(브라우저 컴포넌트가 넘긴다) */
+export function decoratePreview(html: string, labels: { chg: string; del: string; add: string }): string {
   return html
-    .replace(/<p>@@CHS:(\d+)@@<\/p>/g, '<div class="ai-chg" data-h="$1" tabindex="0" role="button" aria-label="바뀐 부분. 눌러서 남기기, 되돌리기, 빼기 중 고르기">')
+    .replace(/<p>@@CHS:(\d+)@@<\/p>/g, `<div class="ai-chg" data-h="$1" tabindex="0" role="button" aria-label="${attr(labels.chg)}">`)
     .replace(/<p>@@CHE@@<\/p>/g, "</div>")
     .replace(/<p>@@BS:(\d+)@@<\/p>/g, '<div class="ws-blk" data-b="$1">')
     .replace(/<p>@@BE@@<\/p>/g, "</div>")
-    .replace(/<p>@@CHD:(\d+)@@<\/p>/g, '<button type="button" class="ai-del" data-h="$1">AI가 지운 문단이 있어요 · 눌러서 고르기</button>')
-    .replace(/@@AIS:(\d+)@@/g, '<mark class="ai-add" data-m="$1" tabindex="0" role="button" aria-label="AI가 덧붙인 부분. 눌러서 남기기 또는 빼기">')
+    .replace(/<p>@@CHD:(\d+)@@<\/p>/g, `<button type="button" class="ai-del" data-h="$1">${attr(labels.del)}</button>`)
+    .replace(/@@AIS:(\d+)@@/g, `<mark class="ai-add" data-m="$1" tabindex="0" role="button" aria-label="${attr(labels.add)}">`)
     .replace(/@@AIE@@/g, "</mark>");
 }
 

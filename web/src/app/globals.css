@@ -18,6 +18,10 @@
   --font-body: var(--font-display);
   --font-mono: var(--font-jetbrains), ui-monospace, Menlo, monospace;
 }
+/* 중국어·일본어 사이트: 한자·가나는 그 나라 시스템 글꼴로(한국어 글꼴의 한자 모양이 섞이지 않게). 라틴 문자는 Pretendard 그대로 */
+:root:lang(zh) { --font-display: "Pretendard Variable", Pretendard, -apple-system, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif; }
+:root:lang(ja) { --font-display: "Pretendard Variable", Pretendard, -apple-system, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", Meiryo, system-ui, sans-serif; }
+:root:lang(zh) body, :root:lang(ja) body, :root:lang(zh) .post > h1, :root:lang(ja) .post > h1, :root:lang(zh) .hb-title, :root:lang(ja) .hb-title { word-break: normal; line-break: strict; } /* keep-all은 한국어용. 중·일은 글자 사이에서 줄을 바꾼다 */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #121315; --surface: #1B1D20; --fg: #E8E9EA; --muted: #A1A4A9; --faint: #6E7277; --line: #26282C; --accent: #8FB0FF; --sheen: #8FB0FF; --danger: #FF8A7A; --hl: var(--accent);
@@ -33,6 +37,7 @@
 [hidden] { display: none !important; }
 html { scrollbar-color: var(--faint) var(--bg); accent-color: var(--accent); }
 body {
+  margin: 0; /* 브라우저 기본 8px. 템플릿 스킨마다 지우지 않게 코어에서 */
   background: var(--bg);
   color: var(--fg);
   font-family: var(--font-body);

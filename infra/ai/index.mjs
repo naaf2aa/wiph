@@ -30,7 +30,24 @@ const MODE = {
 
 const FALLBACK_MODELS = new Set(["claude-opus-5-5", "claude-opus-5", "claude-sonnet-5-5", "claude-fable-5-2", "claude-fable-5-1"]);
 
+/* 사이트 언어(작업의 lang). 지시문은 한국어로 두고, 한국어가 아닌 사이트면 결과 언어만 바꾸라고 덧붙인다.
+   한 Lambda는 작업을 하나씩 차례로 돌려서(handler의 for…await) 모듈 값으로 둬도 섞이지 않는다 */
+const LANG_NAME = { en: "English", zh: "Simplified Chinese", ja: "Japanese", fr: "French", es: "Spanish" };
+let LANG = "ko";
+const withLang = (system) => (LANG_NAME[LANG] ? `${system}\n\n[Output language] This site's language is ${LANG_NAME[LANG]}. Write every part of your output (titles, body text, comments, reasons) in ${LANG_NAME[LANG]}, even though these instructions are written in Korean. Keep literal markers that the instructions ask for (such as the "제목:" first line, "SKIP", or JSON keys) exactly as they are.` : system);
+/* 사용자에게 보이는 오류 문구 */
+const ERR = {
+  ko: { refusal: "Claude가 이 요청을 거절했어요. 요청을 바꿔 다시 시도해 주세요.", noWork: "작업을 찾지 못했어요.", keyCheck: "AI 연결을 확인하지 못했어요.", noAi: "AI 연결이 없어요. 내 정보 > AI 연결에서 서비스와 API 키를 넣어 주세요.", noCands: "후보 목록을 찾지 못했어요.", empty: "AI가 빈 결과를 돌려줬어요. 다시 시도해 주세요." },
+  zh: {"refusal": "Claude 拒绝了这个请求。请修改请求后重试。", "noWork": "找不到该任务。", "keyCheck": "无法确认 AI 连接。", "noAi": "没有 AI 连接。请在“我的账户 > AI 连接”中填写服务和 API 密钥。", "noCands": "找不到候选列表。", "empty": "AI 返回了空结果。请重试。"},
+  ja: {"refusal": "Claude がこのリクエストを断りました。内容を変えてもう一度お試しください。", "noWork": "作業が見つかりません。", "keyCheck": "AI 接続を確認できませんでした。", "noAi": "AI 接続がありません。マイページ > AI 接続でサービスと API キーを入力してください。", "noCands": "候補リストが見つかりません。", "empty": "AI から空の結果が返りました。もう一度お試しください。"},
+  fr: {"refusal": "Claude a refusé cette demande. Modifiez-la et réessayez.", "noWork": "Travail introuvable.", "keyCheck": "Impossible de vérifier la connexion IA.", "noAi": "Aucune connexion IA. Ajoutez un service et une clé API dans Mon compte > Connexion IA.", "noCands": "Liste de candidats introuvable.", "empty": "L'IA a renvoyé un résultat vide. Veuillez réessayer."},
+  es: {"refusal": "Claude rechazó esta solicitud. Cámbiala e inténtalo de nuevo.", "noWork": "No se encontró el trabajo.", "keyCheck": "No se pudo verificar la conexión de IA.", "noAi": "No hay conexión de IA. Añade un servicio y una clave API en Mi cuenta > Conexión de IA.", "noCands": "No se encontró la lista de candidatos.", "empty": "La IA devolvió un resultado vacío. Inténtalo de nuevo."},
+  en: { refusal: "Claude declined this request. Please change the request and try again.", noWork: "Couldn't find the work.", keyCheck: "Couldn't verify the AI connection.", noAi: "No AI connection. Add a service and API key in My account > AI connection.", noCands: "Couldn't find the candidate list.", empty: "The AI returned an empty result. Please try again." },
+};
+const err = (k) => new Error((ERR[LANG] ?? ERR.ko)[k]);
+
 async function callClaude(key, model, user, images = [], system = SYSTEM, opt = {}) {
+  system = withLang(system);
   const client = new Anthropic({ apiKey: key });
   // 서버 쪽 대체 모델(fallbacks)을 켜 둔다: 안전 분류기가 거절하면 같은 요청을 다른 모델이 이어 받는다(지원하는 모델만).
   const fb = FALLBACK_MODELS.has(model) ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" } : {};
@@ -40,12 +57,13 @@ async function callClaude(key, model, user, images = [], system = SYSTEM, opt = 
     messages: [{ role: "user", content: [...images.map((i) => ({ type: "image", source: { type: "base64", media_type: i.mime, data: i.data } })), { type: "text", text: user }] }],
   });
   const msg = await stream.finalMessage();
-  if (msg.stop_reason === "refusal") throw new Error("Claude가 이 요청을 거절했어요. 요청을 바꿔 다시 시도해 주세요.");
+  if (msg.stop_reason === "refusal") throw err("refusal");
   const text = msg.content.filter((b) => b.type === "text").map((b) => b.text).join("");
   return { text, truncated: msg.stop_reason === "max_tokens" };
 }
 
 async function callOpenAI(key, model, user, images = [], system = SYSTEM) {
+  system = withLang(system);
   const r = await fetch("https://api.openai.com/v1/chat/completions", {
     method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${key}` },
     body: JSON.stringify({ model, messages: [{ role: "system", content: system }, { role: "user", content: [...images.map((i) => ({ type: "image_url", image_url: { url: `data:${i.mime};base64,${i.data}` } })), { type: "text", text: user }] }] }),
@@ -56,6 +74,7 @@ async function callOpenAI(key, model, user, images = [], system = SYSTEM) {
 }
 
 async function callGemini(key, model, user, images = [], system = SYSTEM) {
+  system = withLang(system);
   const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
     method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": key },
     body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: "user", parts: [...images.map((i) => ({ inline_data: { mime_type: i.mime, data: i.data } })), { text: user }] }] }),
@@ -109,7 +128,7 @@ async function textData(id) {
 async function buildWork(job) {
   const PK = `USER#${job.by}`;
   const w = (await ddb.send(new GetCommand({ TableName: TABLE, Key: { PK, SK: `WORK#${job.work}` } }))).Item;
-  if (!w) throw new Error("작업을 찾지 못했어요.");
+  if (!w) throw err("noWork");
   const images = [], blocks = [];
   let budget = 80000; // 글 자료는 모두 합쳐 8만 자까지(요금과 모델 문맥 길이를 함께 지킨다)
   for (const r of w.refs ?? []) {
@@ -217,12 +236,13 @@ async function run(id) {
   if (!/^[0-9a-f]{24}$/.test(id)) return;
   const job = (await ddb.send(new GetCommand({ TableName: TABLE, Key: { PK: `AIJOB#${id}`, SK: "META" } }))).Item;
   if (!job || job.status !== "pending") return;
+  LANG = typeof job.lang === "string" ? job.lang : "ko";
   try {
     const keyRef = job.keyPK ? { PK: job.keyPK, SK: job.keySK } : { PK: "SITE", SK: "AI" };
     // 작업을 만든 사람의 키이거나 사이트 공용 키만 쓴다
-    if (!(keyRef.PK === "SITE" || keyRef.PK === `USER#${job.by}`) || keyRef.SK !== "AI") throw new Error("AI 연결을 확인하지 못했어요.");
+    if (!(keyRef.PK === "SITE" || keyRef.PK === `USER#${job.by}`) || keyRef.SK !== "AI") throw err("keyCheck");
     const cfg = (await ddb.send(new GetCommand({ TableName: TABLE, Key: keyRef }))).Item;
-    if (!cfg?.keyEnc || !CALL[cfg.provider]) throw new Error("AI 연결이 없어요. 내 정보 > AI 연결에서 서비스와 API 키를 넣어 주세요.");
+    if (!cfg?.keyEnc || !CALL[cfg.provider]) throw err("noAi");
     const dec = await kms.send(new DecryptCommand({ CiphertextBlob: Buffer.from(cfg.keyEnc, "base64"), EncryptionContext: { user: "ai-api-key" } }));
     const key = Buffer.from(dec.Plaintext).toString();
     if (job.mode === "bot") {
@@ -233,7 +253,7 @@ async function run(id) {
       return;
     }
     if (job.mode === "manage") {
-      if (!String(job.file ?? "").startsWith("work/manage/")) throw new Error("후보 목록을 찾지 못했어요.");
+      if (!String(job.file ?? "").startsWith("work/manage/")) throw err("noCands");
       const out = await runManage(job, key, cfg);
       await finish(id, { status: "done", text: out.text, truncated: out.truncated, doneAt: new Date().toISOString() });
       return;
@@ -241,7 +261,7 @@ async function run(id) {
     if (job.mode === "comment") {
       const out = await CALL[cfg.provider](key, cfg.model, buildComment(job), [], COMMENT_SYSTEM, { maxTokens: 2000, effort: "low" });
       const text = out.text.replace(/^```[a-z]*\n([\s\S]*)\n```\s*$/, "$1").trim();
-      if (!text) throw new Error("AI가 빈 결과를 돌려줬어요. 다시 시도해 주세요.");
+      if (!text) throw err("empty");
       await finish(id, { status: "done", text, truncated: !!out.truncated, doneAt: new Date().toISOString() });
       return;
     }
@@ -249,7 +269,7 @@ async function run(id) {
       const { user, images } = await buildPart(job);
       const out = await CALL[cfg.provider](key, cfg.model, user, images, WORK_SYSTEM.replace(/\n결과의 첫 줄은[^\n]*$/, ""));
       const text = out.text.replace(/^```(?:markdown|md)?\n([\s\S]*)\n```\s*$/, "$1").replace(/^제목:[^\n]*\n+/, "").trim();
-      if (!text) throw new Error("AI가 빈 결과를 돌려줬어요. 다시 시도해 주세요.");
+      if (!text) throw err("empty");
       await finish(id, { status: "done", text, truncated: !!out.truncated, doneAt: new Date().toISOString() });
       return;
     }
@@ -257,7 +277,7 @@ async function run(id) {
       const { w, PK, user, images } = await buildWork(job);
       const out = await CALL[cfg.provider](key, cfg.model, user, images, WORK_SYSTEM);
       let text = out.text.replace(/^```(?:markdown|md)?\n([\s\S]*)\n```\s*$/, "$1").trim();
-      if (!text) throw new Error("AI가 빈 결과를 돌려줬어요. 다시 시도해 주세요.");
+      if (!text) throw err("empty");
       const m = text.match(/^제목:\s*(.+)\n+/);
       const suggestedTitle = m ? m[1].replace(/^#+\s*/, "").trim().slice(0, 120) : undefined;
       if (m) text = text.slice(m[0].length).trim();
@@ -268,7 +288,7 @@ async function run(id) {
     const user = (MODE[job.mode] ?? MODE.draft)(job);
     const out = await CALL[cfg.provider](key, cfg.model, user);
     const text = out.text.replace(/^```(?:markdown|md)?\n([\s\S]*)\n```\s*$/, "$1").trim();
-    if (!text) throw new Error("AI가 빈 결과를 돌려줬어요. 다시 시도해 주세요.");
+    if (!text) throw err("empty");
     await finish(id, { status: "done", text, truncated: !!out.truncated, doneAt: new Date().toISOString() });
   } catch (e) {
     console.error("ai job", id, e);

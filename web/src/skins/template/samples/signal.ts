@@ -2,7 +2,7 @@
    은은한 격자와 천천히 깜빡이는 신호 점, 화면에 들어오며 나타나는 글. 스크립트 없이 data-wip 속성과 CSS만으로 만든 예시 */
 export const SIGNAL: Record<string, string> = {
   "skin.json": JSON.stringify({
-    id: "signal", name: "시그널 견본", version: "1.1.4", author: "WIPH", core: "0.10.0",
+    id: "signal", name: "시그널 견본", version: "1.1.5", author: "WIPH", core: "0.13.0",
     description: "어두운 화면에 초록 신호. 부팅 인트로와 스크롤 진행 막대 같은 움직임 예시.",
     settings: [
       { key: "signal", label: "신호 색", type: "color", default: "#3DFF7A" },
@@ -10,6 +10,15 @@ export const SIGNAL: Record<string, string> = {
       { key: "boot_text", label: "인트로 문구", type: "text", default: "SIGNAL ONLINE" },
       { key: "feature_first", label: "첫 글을 크게", type: "toggle", default: true },
     ],
+    // 화면 문구 사전: 템플릿에서 {{ "키" | t }}
+    strings: {
+      ko: { menu: "메뉴", search: "검색", "menu.open": "메뉴 열기", privacy: "개인정보처리방침", latest: "최신 기록", "series.part": "{n}화", "pn.label": "이전·다음 글", "pn.older": "이전 글", "pn.newer": "다음 글" },
+      en: { menu: "Menu", search: "Search", "menu.open": "Open menu", privacy: "Privacy policy", latest: "Latest", "series.part": "part {n}", "pn.label": "Previous and next posts", "pn.older": "Previous", "pn.newer": "Next" },
+      zh: { menu: "菜单", search: "搜索", "menu.open": "打开菜单", privacy: "隐私政策", latest: "最新记录", "series.part": "第 {n} 篇", "pn.label": "上一篇和下一篇", "pn.older": "上一篇", "pn.newer": "下一篇" },
+      ja: { menu: "メニュー", search: "検索", "menu.open": "メニューを開く", privacy: "プライバシーポリシー", latest: "最新の記録", "series.part": "第{n}話", "pn.label": "前後の記事", "pn.older": "前の記事", "pn.newer": "次の記事" },
+      fr: { menu: "Menu", search: "Recherche", "menu.open": "Ouvrir le menu", privacy: "Politique de confidentialité", latest: "Dernières entrées", "series.part": "partie {n}", "pn.label": "Articles précédent et suivant", "pn.older": "Précédent", "pn.newer": "Suivant" },
+      es: { menu: "Menú", search: "Buscar", "menu.open": "Abrir menú", privacy: "Política de privacidad", latest: "Lo último", "series.part": "parte {n}", "pn.label": "Entradas anterior y siguiente", "pn.older": "Anterior", "pn.newer": "Siguiente" },
+    },
   }, null, 2),
 
   "layout.liquid": `<div class="s-root{% if settings.feature_first %} s-feature{% endif %}" style="--sig: {{ settings.signal }}">
@@ -25,19 +34,19 @@ export const SIGNAL: Record<string, string> = {
   <div class="s-progress" data-wip="scroll" data-scope="page" aria-hidden="true"><span></span></div>
   <header class="s-head">
     <a class="s-logo" href="/">{% if site.logo.type == "image" %}<img src="{{ site.logo.src }}" alt="{{ site.name }}">{% else %}<span class="s-logo-dot" aria-hidden="true"></span>{{ site.logo.text }}{% endif %}</a>
-    <nav class="s-nav" data-wip="nav" data-wip-menu aria-label="메뉴">{% for m in menu %}<a href="{{ m.href }}">{{ m.label }}{% if m.count %}<span class="s-n">{{ m.count }}</span>{% endif %}</a>{% for k in m.children %}<a class="s-kid" href="{{ k.href }}">{{ k.label }}{% if k.count %}<span class="s-n">{{ k.count }}</span>{% endif %}</a>{% endfor %}{% endfor %}</nav>
+    <nav class="s-nav" data-wip="nav" data-wip-menu aria-label="{{ 'menu' | t }}">{% for m in menu %}<a href="{{ m.href }}">{{ m.label }}{% if m.count %}<span class="s-n">{{ m.count }}</span>{% endif %}</a>{% for k in m.children %}<a class="s-kid" href="{{ k.href }}">{{ k.label }}{% if k.count %}<span class="s-n">{{ k.count }}</span>{% endif %}</a>{% endfor %}{% endfor %}</nav>
     <div class="s-tools">
-      <a class="s-search" href="{{ site.search }}" aria-label="검색"><span aria-hidden="true"></span></a>
+      <a class="s-search" href="{{ site.search }}" aria-label="{{ 'search' | t }}"><span aria-hidden="true"></span></a>
       <button type="button" class="s-mode" data-wip="theme-toggle"><span class="s-mode-dot" aria-hidden="true"></span><span class="s-mode-t"></span></button>
       {% account %}
-      <button class="s-menu" type="button" data-wip="menu-toggle" aria-label="메뉴 열기"><span></span><span></span></button>
+      <button class="s-menu" type="button" data-wip="menu-toggle" aria-label="{{ 'menu.open' | t }}"><span></span><span></span></button>
     </div>
   </header>
   <main class="s-main">{% content %}</main>
   <footer class="s-foot">
     <span class="s-foot-name">{{ site.name }}</span>
     <span>© {{ site.since }} {{ site.operator }}</span>
-    <a href="{{ site.privacy }}">개인정보처리방침</a><a href="{{ site.rss }}">RSS</a>
+    <a href="{{ site.privacy }}">{{ 'privacy' | t }}</a><a href="{{ site.rss }}">RSS</a>
     {% for l in site.footer_links %}<a href="{{ l.href }}">{{ l.label }}</a>{% endfor %}
   </footer>
 </div>
@@ -48,12 +57,12 @@ export const SIGNAL: Record<string, string> = {
   <h1>{{ page.description | default: site.name }}</h1>
   {% if notices.pinned %}<a class="s-notice" href="{{ notices.pinned.url }}"><span>NOTICE</span>{{ notices.pinned.title }}</a>{% endif %}
 </section>
-<div class="s-sec-head"><h2>최신 기록</h2><span class="s-count">{{ page.count }}</span></div>
+<div class="s-sec-head"><h2>{{ 'latest' | t }}</h2><span class="s-count">{{ page.count }}</span></div>
 <div class="s-grid">
   {% for p in posts limit: 24 %}
   <a class="s-card" href="{{ p.url }}" data-wip="reveal">
     {% if p.cover %}<span class="s-ph"><img src="{{ p.cover.src }}" width="{{ p.cover.width }}" height="{{ p.cover.height }}" alt="" loading="lazy"></span>{% endif %}
-    <span class="s-meta"><time datetime="{{ p.iso }}">{{ p.date }}</time><span>{{ p.category }}</span>{% if p.series %}<span>{{ p.series }} {{ p.series_no }}화</span>{% endif %}</span>
+    <span class="s-meta"><time datetime="{{ p.iso }}">{{ p.date }}</time><span>{{ p.category }}</span>{% if p.series %}<span>{{ p.series }} {{ 'series.part' | t: p.series_no }}</span>{% endif %}</span>
     <b>{{ p.title }}</b>
     {% if p.excerpt != "" %}<span class="s-ex">{{ p.excerpt }}</span>{% endif %}
   </a>
@@ -69,7 +78,7 @@ export const SIGNAL: Record<string, string> = {
 {% series %}
 <div class="s-acts">{% reactions %}<span class="s-acts-r">{% save %}{% share %}</span></div>
 {% follow %}
-<nav class="s-pn" aria-label="이전·다음 글">
+<nav class="s-pn" aria-label="{{ 'pn.label' | t }}">
   {% if post.older %}<a href="{{ post.older.url }}"><small>PREV</small>{{ post.older.title }}</a>{% else %}<span></span>{% endif %}
   {% if post.newer %}<a class="next" href="{{ post.newer.url }}"><small>NEXT</small>{{ post.newer.title }}</a>{% endif %}
 </nav>

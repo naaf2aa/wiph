@@ -9,6 +9,6 @@ const Ctx = createContext<BrandView | null>(null);
 export function BrandProvider({ value, children }: { value: BrandView; children: ReactNode }) { return <Ctx.Provider value={value}>{children}</Ctx.Provider>; }
 export function useBrand(): BrandView {
   const v = useContext(Ctx);
-  if (!v) throw new Error("BrandProvider가 없어요");
+  if (!v) throw new Error("BrandProvider가 없어요"); // 개발용 i18n-ok
   return v;
 }

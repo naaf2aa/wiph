@@ -5,6 +5,7 @@ import { renderPage } from "@/skins/template/Shell";
 import { Icon } from "@/components/Icon";
 import { getPages } from "@/lib/db";
 import { fillMedia } from "@/lib/media";
+import { getT } from "@/i18n/server";
 
 // 관리 화면에서 만든 페이지: /<id>(최상단) 또는 /<상위 id>/<id>(2단계). 날짜·댓글·RSS가 없다.
 async function find(path: string[]) {
@@ -19,8 +20,9 @@ async function find(path: string[]) {
 }
 
 export async function generateMetadata({ params }: PageProps<"/[...path]">): Promise<Metadata> {
+  const t = await getT("public");
   const f = await find((await params).path);
-  return { title: f?.page.title ?? "찾는 화면이 없어요" };
+  return { title: f?.page.title ?? t("notFound.pageNotFound") };
 }
 
 export default async function SitePage({ params }: PageProps<"/[...path]">) {

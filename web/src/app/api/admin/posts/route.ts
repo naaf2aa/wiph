@@ -3,6 +3,7 @@ import { deletePost, getPostAny, savePost, SLUG_RE, type PostInput } from "@/lib
 import { adminGuard, bad } from "@/lib/auth/guard";
 import { getCategories } from "@/lib/db";
 import type { Photo, Post } from "@/lib/types";
+import { getT } from "@/i18n/server";
 
 type Body = Partial<PostInput> & { isNew?: boolean };
 
@@ -27,20 +28,21 @@ const seriesOf = (name: unknown, no: unknown) => { const s = String(name ?? "").
 
 // 블로그 글 저장(새로 쓰기·고치기)
 export async function POST(req: Request) {
+  const t = await getT("admin");
   const g = await adminGuard(); if (g.err) return g.err;
   const b = (await req.json().catch(() => ({}))) as Body;
   const slug = String(b.slug ?? "").trim();
   const title = String(b.title ?? "").trim();
-  if (!SLUG_RE.test(slug)) return bad("주소는 영문 소문자, 숫자, 하이픈으로 2~64자예요.");
-  if (!title) return bad("제목을 써 주세요.");
-  if (title.length > 120) return bad("제목은 120자까지 쓸 수 있어요.");
+  if (!SLUG_RE.test(slug)) return bad(t("apiAdminBoards.addressesAre264"));
+  if (!title) return bad(t("apiAdminPosts.pleaseWriteATitle"));
+  if (title.length > 120) return bad(t("apiAdminPosts.titlesCanBeUp"));
   const cats = await getCategories();
-  if (!cats.some((c) => c.id === b.category)) return bad("카테고리를 골라 주세요.");
+  if (!cats.some((c) => c.id === b.category)) return bad(t("apiAdminPosts.chooseACategory"));
   const status = b.status === "draft" ? "draft" : "published";
   const publishedAt = b.publishedAt && !Number.isNaN(Date.parse(b.publishedAt)) ? new Date(b.publishedAt).toISOString() : new Date().toISOString();
   const isNew = !!b.isNew;
-  if (isNew && (await getPostAny(slug))) return bad("이미 쓰고 있는 주소예요. 다른 주소를 정해 주세요.");
-  if (!isNew && !(await getPostAny(slug))) return bad("고칠 글을 찾지 못했어요.", 404);
+  if (isNew && (await getPostAny(slug))) return bad(t("apiAdminPosts.thatAddressIsAlready"));
+  if (!isNew && !(await getPostAny(slug))) return bad(t("apiAdminPosts.couldntFindThePost"), 404);
   await savePost({
     slug, title, category: String(b.category), excerpt: String(b.excerpt ?? "").trim().slice(0, 200), body: String(b.body ?? ""),
     status, publishedAt, obsidian: !!b.obsidian, photos: cleanPhotos(b.photos), cover: b.cover && okKey(b.cover.key) ? { key: b.cover.key, w: Number(b.cover.w) || 0, h: Number(b.cover.h) || 0 } : undefined, files: cleanFiles(b.files), youtube: b.youtube,
@@ -52,9 +54,10 @@ export async function POST(req: Request) {
 
 // 글 지우기(댓글도 함께)
 export async function DELETE(req: Request) {
+  const t = await getT("admin");
   const g = await adminGuard(); if (g.err) return g.err;
   const { slug } = (await req.json().catch(() => ({}))) as { slug?: string };
-  if (!slug || !(await getPostAny(slug))) return bad("글을 찾지 못했어요.", 404);
+  if (!slug || !(await getPostAny(slug))) return bad(t("apiAdminPosts.couldntFindThePost2"), 404);
   await deletePost(slug);
   return NextResponse.json({ ok: true });
 }

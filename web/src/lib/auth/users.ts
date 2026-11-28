@@ -2,6 +2,10 @@ import "server-only";
 import { DeleteCommand, GetCommand, PutCommand, TransactWriteCommand, UpdateCommand } from "@aws-sdk/lib-dynamodb";
 import { ddb, param, TABLE } from "../aws";
 import { site } from "@/site";
+import { ymd, zoneHint } from "@/lib/zone";
+import { getLang, getT } from "@/i18n/server";
+import type { Keys, Lang } from "@/i18n/core";
+import { nickCharsOk, nickOk } from "@/lib/nick";
 
 export type Grade = "admin" | "staff" | "member" | "new";
 export type User = {
@@ -27,15 +31,15 @@ export type User = {
   passkey?: boolean; // 패스키가 하나 이상(패스키 로그인은 OTP를 거친 것과 같이 본다)
 };
 
-export const GRADE_NAME: Record<Grade, string> = { admin: "관리자", staff: "운영진", member: "정회원", new: "새내기" };
 export const OTP_GRACE_DAYS = 15;
 export const OTP_REQUIRED = (g: Grade) => g === "admin" || g === "staff";
 /** 2단계 보안을 갖춘 계정: OTP 또는 패스키 */
 export const strongAuth = (u: User) => !!(u.otp || u.passkey);
 
-const kst = (d = new Date()) => new Date(d.getTime() + 9 * 3600000).toISOString().slice(0, 10);
+/** 사이트 시간대의 오늘(OTP 기한은 날짜 단위) */
+const today = () => ymd(zoneHint());
 const addDays = (ymd: string, n: number) => new Date(Date.parse(ymd) + n * 86400000).toISOString().slice(0, 10);
-export const daysLeft = (due: string) => Math.round((Date.parse(due) - Date.parse(kst())) / 86400000);
+export const daysLeft = (due: string) => Math.round((Date.parse(due) - Date.parse(today())) / 86400000);
 
 /** 닉네임을 다시 바꿀 수 있는 시각(아직 안 되면 ISO, 지금 되면 null). 관리자는 제한 없음 */
 export function renameAvailableAt(u: User): string | null {
@@ -95,7 +99,7 @@ export async function upsertFromLogin(sub: string, email: string): Promise<User>
     return existing;
   }
   const joined = new Date().toISOString();
-  const u: User = { sub, email, grade: isAdmin ? "admin" : "new", joined, otp: false, otpDue: addDays(kst(), OTP_GRACE_DAYS) };
+  const u: User = { sub, email, grade: isAdmin ? "admin" : "new", joined, otp: false, otpDue: addDays(today(), OTP_GRACE_DAYS) };
   await ddb().send(new PutCommand({ TableName: TABLE, Item: { ...key(sub), GSI1PK: "USERS", GSI1SK: joined, ...u } }));
   return u;
 }
@@ -103,7 +107,7 @@ export async function upsertFromLogin(sub: string, email: string): Promise<User>
 /** 패스키로 가입: 회원을 만들고 닉네임을 잡는다. 닉네임을 못 잡으면(그 사이 누가 씀) 회원을 지우고 문제를 돌려준다 */
 export async function createPasskeyUser(sub: string, nick: string, grade: Grade): Promise<User | string> {
   const joined = new Date().toISOString();
-  const u: User = { sub, email: "", grade, joined, otp: false, otpDue: addDays(kst(), OTP_GRACE_DAYS), passkey: true };
+  const u: User = { sub, email: "", grade, joined, otp: false, otpDue: addDays(today(), OTP_GRACE_DAYS), passkey: true };
   await ddb().send(new PutCommand({ TableName: TABLE, Item: { ...key(sub), GSI1PK: "USERS", GSI1SK: joined, ...u }, ConditionExpression: "attribute_not_exists(PK)" }));
   const p = await setNick(u, nick);
   if (p) { await ddb().send(new DeleteCommand({ TableName: TABLE, Key: key(sub) })); return p; }
@@ -111,28 +115,33 @@ export async function createPasskeyUser(sub: string, nick: string, grade: Grade)
 }
 /** 닉네임을 쓸 수 있는지(형식·예약어·이미 있음) */
 export async function nickAvailable(nick: string, admin = false): Promise<string> {
-  const p = admin ? (/^[가-힣a-zA-Z0-9_]{2,12}$/.test(nick) ? "" : "2~12자, 한글·영문·숫자·밑줄만 쓸 수 있어요.") : nickProblem(nick);
-  if (p) return p;
+  const t = await getT("public");
+  const lang = await getLang();
+  const p = admin ? (nickOk(nick, lang) ? "" : "err.nickRuleAdmin") : nickProblem(nick, lang);
+  if (p) return t(p);
   const r = await ddb().send(new GetCommand({ TableName: TABLE, Key: { PK: `NICK#${nick.toLowerCase()}`, SK: "META" } }));
-  return r.Item ? "이미 쓰고 있는 닉네임이에요." : "";
+  return r.Item ? t("err.nickTaken") : "";
 }
 
 /** @닉네임 자동 완성용 색인: 첫 글자로 나누고 소문자 닉네임으로 앞부분 찾기 */
 export const nickIndex = (lower: string) => ({ GSI1PK: `NICKIDX#${lower[0]}`, GSI1SK: lower });
 
-const RESERVED = [site.name.toLowerCase(), ...site.altNames.map((n) => n.toLowerCase()), "관리자", "운영자", "운영진", "admin"];
-export function nickProblem(v: string): string {
-  if (v.length < 2 || v.length > 12) return "2~12자로 정해 주세요.";
-  if (!/^[가-힣a-zA-Z0-9_]+$/.test(v)) return "한글, 영문, 숫자, 밑줄(_)만 쓸 수 있어요.";
-  if (RESERVED.some((r) => v.toLowerCase().includes(r))) return "운영자로 오해할 수 있는 낱말은 쓸 수 없어요.";
+const RESERVED = [site.name.toLowerCase(), ...site.altNames.map((n) => n.toLowerCase()), "관리자", "운영자", "운영진", "admin", "staff", "moderator"]; // 예약어(화면 문구 아님) i18n-ok
+/** 닉네임 형식 문제의 사전 키(없으면 "") */
+export function nickProblem(v: string, lang: Lang): Keys["public"] | "" {
+  if (v.length < 2 || v.length > 12) return "auth.nick.length";
+  if (!nickCharsOk(v, lang)) return "auth.nick.chars";
+  if (RESERVED.some((r) => v.toLowerCase().includes(r))) return "err.nickReserved";
   return "";
 }
 
 /** 닉네임 정하기·바꾸기. 같은 닉네임은 NICK# 항목으로 먼저 잡아 둔다(동시에 두 사람이 같은 이름을 못 잡게). */
 export async function setNick(u: User, nick: string): Promise<string> {
   // 관리자 계정은 예약어 검사를 하지 않는다(사이트 이름을 닉네임으로 쓸 수 있게)
-  const p = u.grade === "admin" ? (/^[가-힣a-zA-Z0-9_]{2,12}$/.test(nick) ? "" : "2~12자, 한글·영문·숫자·밑줄만 쓸 수 있어요.") : nickProblem(nick);
-  if (p) return p;
+  const t = await getT("public");
+  const lang = await getLang();
+  const p = u.grade === "admin" ? (nickOk(nick, lang) ? "" : "err.nickRuleAdmin") : nickProblem(nick, lang);
+  if (p) return t(p);
   const lower = nick.toLowerCase();
   if (u.nick?.toLowerCase() === lower) return "";
   try {
@@ -143,7 +152,7 @@ export async function setNick(u: User, nick: string): Promise<string> {
       ],
     }));
   } catch (e) {
-    if ((e as { name?: string }).name === "TransactionCanceledException") return "이미 쓰고 있는 닉네임이에요.";
+    if ((e as { name?: string }).name === "TransactionCanceledException") return t("err.nickTaken");
     throw e;
   }
   if (u.nick) await ddb().send(new DeleteCommand({ TableName: TABLE, Key: { PK: `NICK#${u.nick.toLowerCase()}`, SK: "META" } }));

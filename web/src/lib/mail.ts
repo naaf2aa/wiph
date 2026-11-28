@@ -5,6 +5,8 @@ import { DeleteCommand, GetCommand, PutCommand, QueryCommand, UpdateCommand } fr
 import { ddb, REGION, TABLE } from "./aws";
 import { SITE_URL } from "@/site";
 import { getSite } from "./brand";
+import { getLang, getT } from "@/i18n/server";
+import { LANG_TAG } from "@/i18n/core";
 
 /* 이메일 구독(새 글 알림). AWS SES로 보낸다. 관리 > 구독에서 켜야 구독 칸이 보인다.
    - 구독자: MAILSUB#<메일 해시>/META { email, status: pending|active, secret, at, confirmedAt }
@@ -66,8 +68,8 @@ async function send(to: string, subject: string, text: string, html: string, s: 
   }));
 }
 const esc = (v: string) => v.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
-function layout(inner: string, foot: string, name: string) {
-  return `<!doctype html><html lang="ko"><body style="margin:0;padding:24px 12px;background:#f4f4f5;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:#18181b">
+function layout(inner: string, foot: string, name: string, lang = "ko") {
+  return `<!doctype html><html lang="${lang}"><body style="margin:0;padding:24px 12px;background:#f4f4f5;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:#18181b">
 <div style="max-width:560px;margin:0 auto;background:#fff;border-radius:14px;padding:28px 24px;line-height:1.7">
 <div style="font-size:13px;color:#71717a;margin-bottom:18px">${esc(name)}</div>${inner}</div>
 <div style="max-width:560px;margin:14px auto 0;font-size:12px;color:#71717a;line-height:1.6;text-align:center">${foot}</div></body></html>`;
@@ -88,9 +90,10 @@ export async function requestSub(emailRaw: string): Promise<"sent" | "throttled"
   await ddb().send(new PutCommand({ TableName: TABLE, Item: { PK: `MAILSUB#${id}`, SK: "META", ...sub, ttl: Math.floor(Date.now() / 1000) + 3 * 86400 } }));
   const link = `${SITE_URL}/subscribe?c=${tokenOf(sub)}`;
   const nm = (await getSite()).name;
-  await send(email, `[${nm}] 구독을 확인해 주세요`,
-    `${nm}의 새 글을 메일로 받으려면 아래 주소를 열어 확인을 눌러 주세요.\n${link}\n\n신청하지 않았다면 이 메일을 무시하세요. 3일 뒤 신청이 사라져요.`,
-    layout(`<h1 style="font-size:20px;margin:0 0 12px">구독을 확인해 주세요</h1><p style="margin:0 0 20px">${esc(nm)}의 새 글을 메일로 받으려면 아래 버튼을 눌러 주세요.</p><p style="margin:0 0 20px"><a href="${link}" style="display:inline-block;background:#18181b;color:#fff;text-decoration:none;padding:12px 20px;border-radius:999px;font-weight:600">구독 확인하기</a></p><p style="margin:0;font-size:13px;color:#71717a">신청하지 않았다면 이 메일을 무시하세요. 3일 뒤 신청이 사라져요.</p>`, esc(SITE_URL), nm),
+  const [t, lang] = await Promise.all([getT("mail"), getLang()]);
+  await send(email, t("confirm.subject", { name: nm }),
+    `${t("confirm.textLead", { name: nm })}\n${link}\n\n${t("confirm.ignore")}`,
+    layout(`<h1 style="font-size:20px;margin:0 0 12px">${esc(t("confirm.title"))}</h1><p style="margin:0 0 20px">${esc(t("confirm.htmlLead", { name: nm }))}</p><p style="margin:0 0 20px"><a href="${link}" style="display:inline-block;background:#18181b;color:#fff;text-decoration:none;padding:12px 20px;border-radius:999px;font-weight:600">${esc(t("confirm.button"))}</a></p><p style="margin:0;font-size:13px;color:#71717a">${esc(t("confirm.ignore"))}</p>`, esc(SITE_URL), nm, LANG_TAG[lang]),
     s);
   return "sent";
 }
@@ -117,6 +120,7 @@ export async function mailPage(p: PostMail, cursor?: Record<string, unknown>): P
   const s = await getMailSettings();
   if (!s.on) return { sent: 0 };
   const nm = (await getSite()).name;
+  const [t, lang] = await Promise.all([getT("mail"), getLang()]);
   const r = await ddb().send(new QueryCommand({ TableName: TABLE, IndexName: "GSI1", KeyConditionExpression: "GSI1PK = :p", ExpressionAttributeValues: { ":p": "MAILSUBS" }, Limit: 40, ExclusiveStartKey: cursor }));
   const subs = (r.Items ?? []) as MailSub[];
   let sent = 0;
@@ -125,9 +129,9 @@ export async function mailPage(p: PostMail, cursor?: Record<string, unknown>): P
     sent += (await Promise.all(subs.slice(i, i + 8).map(async (sub) => {
       try {
         await send(sub.email, p.title,
-          `${p.title}\n\n${p.excerpt}\n\n읽기: ${p.url}\n\n--\n${nm} 새 글 알림을 신청해서 받는 메일이에요. 그만 받기: ${unsubUrl(sub)}`,
-          layout(`${p.image ? `<a href="${p.url}"><img src="${p.image}" alt="" width="512" style="display:block;width:100%;height:auto;border-radius:10px;margin:0 0 18px"></a>` : ""}<h1 style="font-size:22px;line-height:1.4;margin:0 0 10px"><a href="${p.url}" style="color:#18181b;text-decoration:none">${esc(p.title)}</a></h1>${p.excerpt ? `<p style="margin:0 0 20px;color:#3f3f46">${esc(p.excerpt)}</p>` : ""}<p style="margin:0"><a href="${p.url}" style="display:inline-block;background:#18181b;color:#fff;text-decoration:none;padding:12px 20px;border-radius:999px;font-weight:600">글 읽기</a></p>`,
-            `${esc(nm)} 새 글 알림을 신청해서 받는 메일이에요.<br><a href="${unsubUrl(sub)}" style="color:#71717a">그만 받기</a> · ${esc(SITE_URL)}`, nm),
+          `${p.title}\n\n${p.excerpt}\n\n${t("post.readText", { url: p.url })}\n\n--\n${t("post.why", { name: nm })} ${t("post.unsubText", { url: unsubUrl(sub) })}`,
+          layout(`${p.image ? `<a href="${p.url}"><img src="${p.image}" alt="" width="512" style="display:block;width:100%;height:auto;border-radius:10px;margin:0 0 18px"></a>` : ""}<h1 style="font-size:22px;line-height:1.4;margin:0 0 10px"><a href="${p.url}" style="color:#18181b;text-decoration:none">${esc(p.title)}</a></h1>${p.excerpt ? `<p style="margin:0 0 20px;color:#3f3f46">${esc(p.excerpt)}</p>` : ""}<p style="margin:0"><a href="${p.url}" style="display:inline-block;background:#18181b;color:#fff;text-decoration:none;padding:12px 20px;border-radius:999px;font-weight:600">${esc(t("post.read"))}</a></p>`,
+            `${esc(t("post.why", { name: nm }))}<br><a href="${unsubUrl(sub)}" style="color:#71717a">${esc(t("post.unsub"))}</a> · ${esc(SITE_URL)}`, nm, LANG_TAG[lang]),
           s, sub);
         return true;
       } catch (e) { console.error("mail", (e as Error).name); return false; }
@@ -142,5 +146,6 @@ export async function mailPage(p: PostMail, cursor?: Record<string, unknown>): P
 export async function sendTest(to: string): Promise<void> {
   const s = await getMailSettings();
   const nm = (await getSite()).name;
-  await send(to, `[${nm}] 시험 메일`, "메일 발송이 잘 돼요.", layout(`<h1 style="font-size:20px;margin:0 0 12px">시험 메일</h1><p style="margin:0">메일 발송이 잘 돼요. 이 메일이 스팸함에 있었다면 도메인 인증(DKIM)을 확인해 주세요.</p>`, esc(SITE_URL), nm), s);
+  const [t, lang] = await Promise.all([getT("mail"), getLang()]);
+  await send(to, t("test.subject", { name: nm }), t("test.ok"), layout(`<h1 style="font-size:20px;margin:0 0 12px">${esc(t("test.title"))}</h1><p style="margin:0">${esc(t("test.body"))}</p>`, esc(SITE_URL), nm, LANG_TAG[lang]), s);
 }

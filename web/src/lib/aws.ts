@@ -11,7 +11,7 @@ export const REGION = process.env.AWS_REGION ?? "ap-northeast-2";
 
 let _doc: DynamoDBDocumentClient | null = null;
 export function ddb(): DynamoDBDocumentClient {
-  if (!TABLE) throw new Error("TABLE_NAME이 없어요. 로그인 기능은 DynamoDB가 있어야 동작해요.");
+  if (!TABLE) throw new Error("TABLE_NAME이 없어요. 로그인 기능은 DynamoDB가 있어야 동작해요."); // 개발용 i18n-ok
   _doc ??= DynamoDBDocumentClient.from(new DynamoDBClient({ region: REGION }), { marshallOptions: { removeUndefinedValues: true } });
   return _doc;
 }

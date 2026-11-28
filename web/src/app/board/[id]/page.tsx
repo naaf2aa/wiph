@@ -5,17 +5,23 @@ import { Icon } from "@/components/Icon";
 import { BoardList } from "@/components/board/BoardList";
 import { NavCurrent } from "@/components/chrome";
 import { currentUser } from "@/lib/auth/session";
-import { GRADE_NAME, OTP_REQUIRED } from "@/lib/auth/users";
+import { OTP_REQUIRED } from "@/lib/auth/users";
 import { authors, getBoard, listBoardPosts, noticesFor, PER_PAGE, searchBoardPosts, type BPost } from "@/lib/boards";
+import { getZone } from "@/lib/zone-server";
+import { getT } from "@/i18n/server";
 
 export async function generateMetadata({ params }: PageProps<"/board/[id]">): Promise<Metadata> {
+  const t = await getT("public");
   const b = await getBoard((await params).id);
-  return { title: b?.name ?? "게시판", alternates: b ? { types: { "application/rss+xml": `/board/${b.id}/rss.xml` } } : undefined };
+  return { title: b?.name ?? t("nav.boards"), alternates: b ? { types: { "application/rss+xml": `/board/${b.id}/rss.xml` } } : undefined };
 }
 
 const nowMs = () => Date.now();
 
 export default async function BoardPage({ params, searchParams }: PageProps<"/board/[id]">) {
+  const t = await getT("public");
+  const tp = await getT("public");
+  const z = await getZone();
   const { id } = await params;
   const sp = await searchParams;
   const board = await getBoard(id);
@@ -44,24 +50,24 @@ export default async function BoardPage({ params, searchParams }: PageProps<"/bo
     <>
       <NavCurrent href={`/board/${board.id}`} />
       <div className="list-head">
-        <div><h1>{board.name}</h1><p>{board.desc} 글쓰기는 {GRADE_NAME[board.write]} 이상.</p></div>
+        <div><h1>{board.name}</h1><p>{t("boardId.postingAndAbove", { desc: board.desc, tp: tp(`grade.${board.write}`) })}</p></div>
         <div className="head-tools">
           <Link className="tool-link" href={`/board/${board.id}/rss.xml`}><Icon name="rss" />RSS</Link>
-          <Link className="btn solid" href={`/board/${board.id}/write`}><Icon name="pen" />글쓰기</Link>
+          <Link className="btn solid" href={`/board/${board.id}/write`}><Icon name="pen" />{t("boardIdNo.write")}</Link>
         </div>
       </div>
-      <BoardList boardId={board.id} posts={posts} notices={notices} who={who} hidden={hidden} now={now} page={page} pages={q ? 1 : pages} link={link} view={board.view}
-        caption={`공지는 모든 페이지 맨 위에 최대 5개까지 고정돼요. 한 페이지에 글 ${PER_PAGE}개씩 보여요.`} />
+      <BoardList z={z} boardId={board.id} posts={posts} notices={notices} who={who} hidden={hidden} now={now} page={page} pages={q ? 1 : pages} link={link} view={board.view}
+        caption={t("boardId.upTo5Notices", { PER_PAGE })} />
       {!posts.length && (
         <div className="empty">
-          <span>{q ? `"${q}"에 맞는 글이 없어요. 다른 낱말로 찾아보세요.` : "아직 글이 없어요. 첫 글을 써 보세요."}</span>
-          {q ? <Link className="btn quiet" href={`/board/${board.id}`}>검색 지우기</Link> : <Link className="btn" href={`/board/${board.id}/write`}><Icon name="pen" />글쓰기</Link>}
+          <span>{q ? t("boardId.noPostsMatchTry", { q }) : t("boardId.noPostsYetWrite")}</span>
+          {q ? <Link className="btn quiet" href={`/board/${board.id}`}>{t("boardId.clearSearch")}</Link> : <Link className="btn" href={`/board/${board.id}/write`}><Icon name="pen" />{t("boardIdNo.write")}</Link>}
         </div>
       )}
       <form className="board-search" role="search" action={`/board/${board.id}`}>
-        <select name="field" defaultValue={field} aria-label="검색 범위"><option value="title">제목</option><option value="who">글쓴이</option></select>
-        <input type="search" name="q" defaultValue={q} placeholder={`${board.name}에서 찾기`} aria-label="검색어" />
-        <button type="submit" className="btn"><Icon name="search" />찾기</button>
+        <select name="field" defaultValue={field} aria-label={t("boardId.searchIn")}><option value="title">{t("boardForm.title")}</option><option value="who">{t("boardList.author")}</option></select>
+        <input type="search" name="q" defaultValue={q} placeholder={t("boardId.search", { name: board.name })} aria-label={t("shell.searchLabel")} />
+        <button type="submit" className="btn"><Icon name="search" />{t("shell.searchGo")}</button>
       </form>
     </>
   );

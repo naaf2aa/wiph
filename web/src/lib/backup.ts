@@ -7,6 +7,7 @@ import { site } from "@/site";
 import { ddb, REGION, TABLE } from "./aws";
 import { bumpContent } from "./content-cache";
 import { renderMarkdown } from "./markdown";
+import { getT } from "@/i18n/server";
 
 /* 백업: 콘텐츠(글·댓글·카테고리·메뉴·페이지·게시판·공지·사진 정보·설정)를 JSON 하나로 내보내고 되돌린다.
    회원·세션·OTP·닉네임·알림·신고·통계는 넣지 않는다(개인정보이거나 다른 설치에서 쓸 수 없는 값).
@@ -52,12 +53,13 @@ export const restoreKey = () => `backup/restore/${Date.now()}-${randomBytes(6).t
 
 /** 복원: 백업의 항목을 덮어써 넣는다(백업에 없는 기존 항목은 지우지 않는다). */
 export async function restoreBackup(key: string): Promise<{ written: number; skipped: number }> {
-  if (!/^backup\/restore\/\d+-[0-9a-f]{12}\.json$/.test(key)) throw new Error("잘못된 파일이에요.");
+  const t = await getT("public");
+  if (!/^backup\/restore\/\d+-[0-9a-f]{12}\.json$/.test(key)) throw new Error(t("backup.invalidFile"));
   const obj = await s3.send(new GetObjectCommand({ Bucket: BUCKET, Key: key }));
   let b: Partial<Backup>;
-  try { b = JSON.parse(await obj.Body!.transformToString("utf-8")); } catch { throw new Error("JSON 파일이 아니에요."); }
+  try { b = JSON.parse(await obj.Body!.transformToString("utf-8")); } catch { throw new Error(t("backup.thisIsntAJson")); }
   finally { await s3.send(new DeleteObjectCommand({ Bucket: BUCKET, Key: key })).catch(() => {}); }
-  if (b.format !== BACKUP_FORMAT || b.version !== 1 || !Array.isArray(b.items)) throw new Error("이 사이트의 백업 파일이 아니에요.");
+  if (b.format !== BACKUP_FORMAT || b.version !== 1 || !Array.isArray(b.items)) throw new Error(t("backup.thisIsntABackup"));
   const ok = b.items.filter((i): i is Item => !!i && typeof i.PK === "string" && typeof i.SK === "string" && inBackup(i.PK, i.SK));
   // 본문 HTML은 파일에 든 값을 믿지 않고 마크다운에서 다시 만든다(정화 포함). 워드프레스에서 옮긴 글도 여기서 HTML이 생긴다.
   for (const i of ok) {
@@ -67,7 +69,7 @@ export async function restoreBackup(key: string): Promise<{ written: number; ski
   for (let i = 0; i < ok.length; i += 25) {
     let req: Record<string, unknown[]> | undefined = { [TABLE]: ok.slice(i, i + 25).map((Item) => ({ PutRequest: { Item } })) };
     for (let tries = 0; req && Object.keys(req).length; tries++) {
-      if (tries >= 6) throw new Error("저장이 밀려서 끝까지 넣지 못했어요. 잠시 뒤 다시 해 주세요(이미 넣은 항목은 그대로 둬도 돼요).");
+      if (tries >= 6) throw new Error(t("backup.savingWasThrottledAnd"));
       const r = await ddb().send(new BatchWriteCommand({ RequestItems: req as never }));
       req = r.UnprocessedItems as Record<string, unknown[]> | undefined;
       if (req && Object.keys(req).length) await new Promise((res) => setTimeout(res, 200 * (tries + 1)));

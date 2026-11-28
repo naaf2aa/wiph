@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { adminGuard, bad } from "@/lib/auth/guard";
+import { adminGuard, bad, fail } from "@/lib/auth/guard";
 import { getBrand, PREVIEW_COOKIE, saveBrand } from "@/lib/brand";
 import { getMeta, install, listSkins, presignZip, removeSkin, rollback, setValues, TSKIN_PREFIX } from "@/lib/tskin";
+import { getT } from "@/i18n/server";
 
 // 관리 > 사이트 > 템플릿 스킨(관리자만): 올리기 서명, 설치(검사), 설정 값, 되돌리기, 지우기, 미리보기
 export async function GET() {
@@ -11,17 +12,18 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
+  const t = await getT("admin");
   const g = await adminGuard({ write: true, adminOnly: true }); if (g.err) return g.err;
   const b = (await req.json().catch(() => ({}))) as { action?: string; key?: string; id?: string; ver?: string; values?: Record<string, unknown>; skin?: string | null };
   switch (b.action) {
     case "presign": return NextResponse.json(await presignZip());
     case "install": {
       const r = await install(String(b.key ?? ""), g.c!.user.sub);
-      return r.ok ? NextResponse.json({ ok: true, meta: r.meta }) : NextResponse.json({ error: "스킨을 검사하다 고칠 곳을 찾았어요.", problems: r.problems }, { status: 422 });
+      return r.ok ? NextResponse.json({ ok: true, meta: r.meta }) : NextResponse.json({ error: t("apiAdminTskins.theSkinCheckFound"), problems: r.problems }, { status: 422 });
     }
     case "values": {
       const m = await getMeta(String(b.id ?? ""));
-      if (!m) return bad("스킨을 찾지 못했어요.", 404);
+      if (!m) return bad(t("apiAdminTskins.couldntFindTheSkin"), 404);
       const v: Record<string, string | boolean> = {};
       for (const d of m.settings) {
         const x = b.values?.[d.key];
@@ -34,7 +36,7 @@ export async function POST(req: Request) {
       await setValues(m.id, v);
       return NextResponse.json({ ok: true, values: v });
     }
-    case "rollback": return (await rollback(String(b.id ?? ""), String(b.ver ?? ""))) ? NextResponse.json({ ok: true }) : bad("그 판을 찾지 못했어요.");
+    case "rollback": return (await rollback(String(b.id ?? ""), String(b.ver ?? ""))) ? NextResponse.json({ ok: true }) : bad(t("apiAdminTskins.couldntFindThatVersion"));
     case "remove": {
       const id = String(b.id ?? "");
       const brand = await getBrand();
@@ -49,5 +51,5 @@ export async function POST(req: Request) {
       return NextResponse.json({ ok: true });
     }
   }
-  return bad("알 수 없는 요청이에요.");
+  return fail("err.unknownAction");
 }

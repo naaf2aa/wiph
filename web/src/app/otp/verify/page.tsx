@@ -4,10 +4,14 @@ import { OtpVerifyForm } from "@/components/AuthForms";
 import { safeNext } from "@/lib/auth/safe-next";
 import { getSession } from "@/lib/auth/session";
 import { getUser } from "@/lib/auth/users";
+import { getT } from "@/i18n/server";
 
-export const metadata: Metadata = { title: "2단계 인증", robots: { index: false } };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getT("public"))("otpVerify.title"), robots: { index: false } };
+}
 
 export default async function OtpVerifyPage({ searchParams }: PageProps<"/otp/verify">) {
+  const t = await getT("public");
   const sp = await searchParams;
   const next = safeNext(typeof sp.next === "string" ? sp.next : "/");
   const s = await getSession();
@@ -16,10 +20,10 @@ export default async function OtpVerifyPage({ searchParams }: PageProps<"/otp/ve
   const u = await getUser(s.sub);
   return (
     <div className="auth">
-      <h1>2단계 인증</h1>
-      <p>{u?.nick} 님, 인증 앱에 뜬 6자리 숫자를 넣어 주세요.</p>
+      <h1>{t("otpVerify.title")}</h1>
+      <p>{t("otpVerify.lead", { nick: u?.nick ?? "" })}</p>
       <OtpVerifyForm next={next} />
-      <p className="hint">복구 코드도 모두 잃어버렸다면 관리자에게 OTP 초기화를 요청하세요.</p>
+      <p className="hint">{t("otpVerify.lost")}</p>
     </div>
   );
 }

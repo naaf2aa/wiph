@@ -1,31 +1,40 @@
 /* 견본 스킨 "기본": 읽기 중심의 단정한 블로그. 템플릿 스킨의 모든 자리(layout·home·list·post·page)와 기능 덩어리를 쓴다 */
 export const BASIC: Record<string, string> = {
   "skin.json": JSON.stringify({
-    id: "basic", name: "기본 견본", version: "1.0.3", author: "WIPH", core: "0.10.0",
+    id: "basic", name: "기본 견본", version: "1.0.4", author: "WIPH", core: "0.13.0",
     description: "단정한 한 단 블로그. 강조색과 첫 화면 모양을 고를 수 있어요.",
     settings: [
       { key: "accent", label: "강조색", type: "color", default: "#2554C7" },
       { key: "home_style", label: "첫 화면 모양", type: "select", options: ["목록", "카드"], default: "목록" },
       { key: "show_about", label: "첫 화면에 소개 보이기", type: "toggle", default: true },
     ],
+    // 화면 문구 사전: 템플릿에서 {{ "키" | t }}. 사이트 언어 문구가 없으면 ko를 쓴다
+    strings: {
+      ko: { "menu.open": "메뉴 열기", menu: "메뉴", "theme.mode": "화면 모드", privacy: "개인정보처리방침", "list.count": "글 {n}개", "list.empty": "아직 글이 없어요.", "series.part": "{n}화", "read.min": "읽는 데 {n}분", "pn.label": "이전·다음 글", "pn.older": "이전 글", "pn.newer": "다음 글" },
+      en: { "menu.open": "Open menu", menu: "Menu", "theme.mode": "Display mode", privacy: "Privacy policy", "list.count": "{n} posts", "list.empty": "No posts yet.", "series.part": "part {n}", "read.min": "{n} min read", "pn.label": "Previous and next posts", "pn.older": "Previous", "pn.newer": "Next" },
+      zh: { "menu.open": "打开菜单", menu: "菜单", "theme.mode": "显示模式", privacy: "隐私政策", "list.count": "{n} 篇文章", "list.empty": "还没有文章。", "series.part": "第 {n} 篇", "read.min": "阅读约 {n} 分钟", "pn.label": "上一篇和下一篇", "pn.older": "上一篇", "pn.newer": "下一篇" },
+      ja: { "menu.open": "メニューを開く", menu: "メニュー", "theme.mode": "表示モード", privacy: "プライバシーポリシー", "list.count": "{n} 件の記事", "list.empty": "まだ記事がありません。", "series.part": "第{n}話", "read.min": "約{n}分で読めます", "pn.label": "前後の記事", "pn.older": "前の記事", "pn.newer": "次の記事" },
+      fr: { "menu.open": "Ouvrir le menu", menu: "Menu", "theme.mode": "Mode d'affichage", privacy: "Politique de confidentialité", "list.count": "{n} articles", "list.empty": "Aucun article pour l'instant.", "series.part": "partie {n}", "read.min": "{n} min de lecture", "pn.label": "Articles précédent et suivant", "pn.older": "Précédent", "pn.newer": "Suivant" },
+      es: { "menu.open": "Abrir menú", menu: "Menú", "theme.mode": "Modo de pantalla", privacy: "Política de privacidad", "list.count": "{n} entradas", "list.empty": "Aún no hay entradas.", "series.part": "parte {n}", "read.min": "{n} min de lectura", "pn.label": "Entradas anterior y siguiente", "pn.older": "Anterior", "pn.newer": "Siguiente" },
+    },
   }, null, 2),
 
   "layout.liquid": `<div class="b-wrap" style="--b-accent: {{ settings.accent }}; --accent: {{ settings.accent }}; --hl: {{ settings.accent }}">
   <header class="b-head" data-wip="sticky-hide">
     <a class="b-logo" href="/">{% if site.logo.type == "image" %}<img src="{{ site.logo.src }}" alt="{{ site.name }}">{% else %}{{ site.logo.text }}{% endif %}</a>
-    <button class="b-menu-btn" type="button" data-wip="menu-toggle" aria-label="메뉴 열기"><span></span><span></span></button>
-    <nav class="b-nav" data-wip="nav" data-wip-menu aria-label="메뉴">
+    <button class="b-menu-btn" type="button" data-wip="menu-toggle" aria-label="{{ 'menu.open' | t }}"><span></span><span></span></button>
+    <nav class="b-nav" data-wip="nav" data-wip-menu aria-label="{{ 'menu' | t }}">
       {% for m in menu %}<a href="{{ m.href }}">{{ m.label }}</a>{% for k in m.children %}<a class="b-kid" href="{{ k.href }}">{{ k.label }}</a>{% endfor %}{% endfor %}
     </nav>
     <div class="b-tools">
-      <button type="button" class="b-theme" data-wip="theme-toggle" aria-label="화면 모드"></button>
+      <button type="button" class="b-theme" data-wip="theme-toggle" aria-label="{{ 'theme.mode' | t }}"></button>
       {% account %}
     </div>
   </header>
   <main class="b-main">{% content %}</main>
   <footer class="b-foot">
     <span>© {{ site.since }} {{ site.operator }}</span>
-    <a href="{{ site.privacy }}">개인정보처리방침</a>
+    <a href="{{ site.privacy }}">{{ 'privacy' | t }}</a>
     <a href="{{ site.rss }}">RSS</a>
     {% for l in site.footer_links %}<a href="{{ l.href }}">{{ l.label }}</a>{% endfor %}
   </footer>
@@ -46,17 +55,17 @@ export const BASIC: Record<string, string> = {
   "list.liquid": `<header class="b-list-head">
   {% if page.category.parent %}<a class="b-crumb" href="{{ page.category.parent.url }}">{{ page.category.parent.name }}</a>{% endif %}
   <h1>{{ page.title }}</h1>
-  <p>{% if page.description != "" %}{{ page.description }} · {% endif %}글 {{ page.count }}개</p>
+  <p>{% if page.description != "" %}{{ page.description }} · {% endif %}{{ 'list.count' | t: page.count }}</p>
 </header>
 <ul class="b-list">
-  {% for p in posts %}{% render "snippets/card", p: p %}{% else %}<li class="b-empty">아직 글이 없어요.</li>{% endfor %}
+  {% for p in posts %}{% render "snippets/card", p: p %}{% else %}<li class="b-empty">{{ 'list.empty' | t }}</li>{% endfor %}
 </ul>
 `,
 
   "snippets/card.liquid": `<li class="b-card" data-wip="reveal">
   <a href="{{ p.url }}">
     {% if p.cover %}<span class="b-ph"><img src="{{ p.cover.src }}" width="{{ p.cover.width }}" height="{{ p.cover.height }}" alt="" loading="lazy"></span>{% endif %}
-    <span class="b-meta">{{ p.category }} · <time datetime="{{ p.iso }}">{{ p.date }}</time>{% if p.series %} · {{ p.series }} {{ p.series_no }}화{% endif %}</span>
+    <span class="b-meta">{{ p.category }} · <time datetime="{{ p.iso }}">{{ p.date }}</time>{% if p.series %} · {{ p.series }} {{ 'series.part' | t: p.series_no }}{% endif %}</span>
     <b>{{ p.title }}</b>
     {% if p.excerpt != "" %}<span class="b-ex">{{ p.excerpt }}</span>{% endif %}
   </a>
@@ -64,7 +73,7 @@ export const BASIC: Record<string, string> = {
 `,
 
   "post.liquid": `<header class="b-post-head">
-  <p class="b-meta">{% if post.parent %}<a href="{{ post.parent.url }}">{{ post.parent.name }}</a> / {% endif %}{% if post.category %}<a href="{{ post.category.url }}">{{ post.category.name }}</a> · {% endif %}<time datetime="{{ post.iso }}">{{ post.date_long }}</time> · 읽는 데 {{ post.minutes }}분</p>
+  <p class="b-meta">{% if post.parent %}<a href="{{ post.parent.url }}">{{ post.parent.name }}</a> / {% endif %}{% if post.category %}<a href="{{ post.category.url }}">{{ post.category.name }}</a> · {% endif %}<time datetime="{{ post.iso }}">{{ post.date_long }}</time> · {{ 'read.min' | t: post.minutes }}</p>
   <h1>{{ post.title }}</h1>
 </header>
 <div class="b-body">{% content %}</div>
@@ -72,9 +81,9 @@ export const BASIC: Record<string, string> = {
 {% ad_end %}
 <div class="b-actions">{% reactions %}<div class="b-save">{% save %}{% share %}</div></div>
 {% follow %}
-<nav class="b-pn" aria-label="이전·다음 글">
-  {% if post.older %}<a href="{{ post.older.url }}"><small>이전 글</small>{{ post.older.title }}</a>{% else %}<span></span>{% endif %}
-  {% if post.newer %}<a class="next" href="{{ post.newer.url }}"><small>다음 글</small>{{ post.newer.title }}</a>{% endif %}
+<nav class="b-pn" aria-label="{{ 'pn.label' | t }}">
+  {% if post.older %}<a href="{{ post.older.url }}"><small>{{ 'pn.older' | t }}</small>{{ post.older.title }}</a>{% else %}<span></span>{% endif %}
+  {% if post.newer %}<a class="next" href="{{ post.newer.url }}"><small>{{ 'pn.newer' | t }}</small>{{ post.newer.title }}</a>{% endif %}
 </nav>
 {% comments %}
 `,

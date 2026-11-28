@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
+import { useT } from "@/i18n/client";
 
 /* 구글 애드센스. 관리 > 광고에서 켜면 레이아웃이 AdsLoader를 넣는다.
    관리·내 정보·로그인 화면에는 광고를 내지 않는다. 스크립트는 한 번만 넣는다.
@@ -22,7 +23,9 @@ export function AdsLoader({ client }: { client: string }) {
 }
 
 /** 직접 정한 자리의 광고 한 칸(반응형) */
-export function AdSlot({ client, slot, label = "광고" }: { client: string; slot: string; label?: string }) {
+export function AdSlot({ client, slot, label: given }: { client: string; slot: string; label?: string }) {
+  const t = useT("public");
+  const label = given ?? t("ads.ad");
   const ref = useRef<HTMLModElement>(null);
   useEffect(() => {
     if (!ref.current || ref.current.dataset.adsbygoogleStatus) return;

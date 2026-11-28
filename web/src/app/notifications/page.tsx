@@ -2,46 +2,54 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/auth/session";
-import { listNotifs, type NotifType } from "@/lib/notify";
+import { listNotifs } from "@/lib/notify";
 import { unreadDms } from "@/lib/messages";
 import { MarkRead } from "./MarkRead";
+import { getT } from "@/i18n/server";
+import { rich } from "@/i18n/rich";
+import { fmtShort, type Zone } from "@/lib/zone";
+import { getZone } from "@/lib/zone-server";
 
-export const metadata: Metadata = { title: "알림", robots: { index: false } };
+type T = Awaited<ReturnType<typeof getT<"public">>>;
 
-const WHAT: Record<NotifType, string> = { comment: "내 글에 댓글을 달았어요", reply: "내 댓글에 답글을 달았어요", mention: "댓글에서 나를 불렀어요" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT("public");
+  return { title: t("notif.title"), robots: { index: false } };
+}
 
-function when(iso: string) {
+
+function when(iso: string, t: T, z: Zone) {
   const m = Math.round((Date.now() - Date.parse(iso)) / 60000);
-  if (m < 1) return "방금";
-  if (m < 60) return `${m}분 전`;
-  if (m < 1440) return `${Math.floor(m / 60)}시간 전`;
-  const k = new Date(Date.parse(iso) + 9 * 3600000);
-  return `${k.getUTCMonth() + 1}.${k.getUTCDate()}`;
+  if (m < 1) return t("time.justNow");
+  if (m < 60) return t("time.minutesAgo", { n: m });
+  if (m < 1440) return t("time.hoursAgo", { n: Math.floor(m / 60) });
+  return fmtShort(iso, z);
 }
 
 export default async function NotificationsPage() {
   const c = await currentUser();
   if (!c) redirect("/login?next=/notifications");
+  const [t, z] = await Promise.all([getT("public"), getZone()]);
   const [list, dms] = await Promise.all([listNotifs(c.user.sub), unreadDms(c.user.sub).catch(() => 0)]);
   return (
     <article className="page notif-page">
-      <h1>알림</h1>
-      <p className="lead">내 글에 달린 댓글, 내 댓글의 답글, 나를 부른 댓글을 알려 드려요. 90일이 지난 알림은 지워져요.</p>
-      <p className="notif-dm"><Link className="btn" href="/messages">쪽지함{dms ? ` · 안 읽은 쪽지 ${dms}통` : ""}</Link></p>
+      <h1>{t("notif.title")}</h1>
+      <p className="lead">{t("notif.lead")}</p>
+      <p className="notif-dm"><Link className="btn" href="/messages">{dms ? t("notif.dmsUnread", { n: dms }) : t("shell.dms")}</Link></p>
       {list.length ? (
         <ul className="notif-list">
           {list.map((n) => (
             <li key={n.sk} className={n.read ? "" : "unread"}>
               <Link href={n.href}>
-                <span className="who"><b>{n.from}</b> 님이 {WHAT[n.type]}</span>
+                <span className="who">{rich(t(`notif.what.${n.type}`), { from: <b>{n.from}</b> })}</span>
                 <span className="what">{n.title}</span>
                 <span className="snip">{n.snippet}</span>
-                <span className="at num">{when(n.at)}</span>
+                <span className="at num">{when(n.at, t, z)}</span>
               </Link>
             </li>
           ))}
         </ul>
-      ) : <div className="empty"><span>아직 알림이 없어요.</span></div>}
+      ) : <div className="empty"><span>{t("notif.empty")}</span></div>}
       <MarkRead any={list.some((n) => !n.read)} />
     </article>
   );

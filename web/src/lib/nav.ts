@@ -6,18 +6,20 @@ import type { Board } from "./boards";
 export type NavLink = { href: string; label: string; n?: number; sub?: boolean };
 export type NavGroup = { top: NavLink; kids: NavLink[]; kidsMode: "always" | "active"; extraOn?: string[] };
 
-export function buildNav(menu: MenuItem[], cats: Category[], postsByCat: Record<string, Post[]>, pages: Page[] = [], boards: Board[] = [], boardsLabel = "게시판", boardGroups: { id: string; label: string }[] = [], latestHref = "/"): NavGroup[] {
+/** 기본 메뉴 이름(사이트 언어 사전에서): latest 최신 글, archive 아카이브, boards 게시판 */
+export type NavLabels = { latest: string; archive: string; boards: string };
+export function buildNav(menu: MenuItem[], cats: Category[], postsByCat: Record<string, Post[]>, pages: Page[], boards: Board[], boardsLabel: string | undefined, boardGroups: { id: string; label: string }[] = [], latestHref = "/", labels: NavLabels): NavGroup[] {
   const extra = new Set(boardGroups.map((g) => g.id));
   const count = (id: string) => postsByCat[id]?.length ?? 0;
   const groups: NavGroup[] = [];
   for (const m of menu.filter((x) => x.show)) {
     if (m.key === "latest") {
-      groups.push({ top: { href: latestHref, label: "최신 글", n: count("latest") }, kids: [], kidsMode: "always" }); // 첫 화면을 블록으로 꾸미면 /latest
+      groups.push({ top: { href: latestHref, label: labels.latest, n: count("latest") }, kids: [], kidsMode: "always" }); // 첫 화면을 블록으로 꾸미면 /latest
     } else if (m.key === "archive") {
       const archived = cats.filter((c) => c.archivedAt).map((c) => `/category/${c.id}`);
       const archivedKids = cats.filter((c) => c.parent && isArchived(cats, c.id)).map((c) => `/category/${c.id}`);
       if (!archived.length && !archivedKids.length) continue; // 보관한 카테고리가 없으면 메뉴에 안 보인다(게시판도 게시판이 있을 때만)
-      groups.push({ top: { href: "/archive", label: "아카이브" }, kids: [], kidsMode: "always", extraOn: [...archived, ...archivedKids] });
+      groups.push({ top: { href: "/archive", label: labels.archive }, kids: [], kidsMode: "always", extraOn: [...archived, ...archivedKids] });
     } else if (m.key.startsWith("cat-")) {
       const id = m.key.slice(4);
       const c = cats.find((x) => x.id === id);
@@ -33,7 +35,7 @@ export function buildNav(menu: MenuItem[], cats: Category[], postsByCat: Record<
       const gid = m.key === "boards" ? null : m.key.slice(7);
       if (gid && !extra.has(gid)) continue;
       const bs = boards.filter((b) => b.menu && (gid ? b.group === gid : !b.group || !extra.has(b.group)));
-      const label = gid ? boardGroups.find((g) => g.id === gid)!.label : boardsLabel || "게시판";
+      const label = gid ? boardGroups.find((g) => g.id === gid)!.label : boardsLabel || labels.boards;
       if (!bs.length) continue;
       const kids = bs.map((b) => ({ href: `/board/${b.id}`, label: b.name, sub: true }));
       // 묶음 이름을 누르면 첫 게시판으로 간다

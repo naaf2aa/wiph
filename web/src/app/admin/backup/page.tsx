@@ -1,7 +1,11 @@
 import { BackupAdmin } from "@/components/admin/BackupAdmin";
 import { getSettings } from "@/lib/settings";
+import { getT } from "@/i18n/server";
 
-export const metadata = { title: "백업" };
+export async function generateMetadata() {
+  const t = await getT("admin");
+  return { title: t("adminBackup.backup") };
+}
 
 export default async function AdminBackup() {
   const s = await getSettings();

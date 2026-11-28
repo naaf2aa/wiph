@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 import { useChrome } from "@/components/useChrome";
+import { useT } from "@/i18n/client";
 
 /* 템플릿 스킨의 동작. 스킨 제작자는 HTML에 data-wip 속성만 달고, 실제 동작은 여기서 한다(스킨은 스크립트를 넣을 수 없다).
    화면이 바뀔 때마다(pathname) 새로 붙인다. "동작 줄이기" 설정이면 움직임 값을 고정하고 인트로를 건너뛴다.
@@ -14,12 +15,13 @@ const reduced = () => typeof matchMedia === "function" && matchMedia("(prefers-r
 const store = { get: (k: string) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* 저장 불가 */ } } };
 const ms = (v: string | undefined, d: number) => { if (!v) return d; const n = parseFloat(v); return Number.isNaN(n) ? d : /ms$/.test(v) ? n : n * 1000; };
 
-function applyTheme(m: ThemeMode) {
+type Label = (m: ThemeMode) => string;
+function applyTheme(m: ThemeMode, label: Label) {
   if (m === "auto") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = m;
-  document.querySelectorAll<HTMLElement>("[data-wip~=theme-toggle]").forEach((b) => { b.dataset.mode = m; b.setAttribute("aria-label", `화면 모드: ${m === "auto" ? "자동" : m === "light" ? "라이트" : "다크"}`); });
+  document.querySelectorAll<HTMLElement>("[data-wip~=theme-toggle]").forEach((b) => { b.dataset.mode = m; b.setAttribute("aria-label", label(m)); });
 }
 
-function setup(pathname: string): () => void {
+function setup(pathname: string, label: Label): () => void {
   const off: (() => void)[] = [];
   const on = <K extends keyof WindowEventMap>(t: Window | Document | HTMLElement, ev: K | string, fn: (e: Event) => void, o?: AddEventListenerOptions) => { t.addEventListener(ev, fn, o); off.push(() => t.removeEventListener(ev, fn, o)); };
   const all = (sel: string) => Array.from(document.querySelectorAll<HTMLElement>(sel));
@@ -43,8 +45,8 @@ function setup(pathname: string): () => void {
     const t = target(); if (t) on(t, "click", (e) => { if ((e.target as HTMLElement).closest("a[href]")) set(false); });
   });
   // 화면 모드
-  applyTheme(((store.get("themeMode") as ThemeMode) || "auto"));
-  all("[data-wip~=theme-toggle]").forEach((b) => on(b, "click", () => { const m = NEXT[((store.get("themeMode") as ThemeMode) || "auto")]; store.set("themeMode", m); applyTheme(m); }));
+  applyTheme(((store.get("themeMode") as ThemeMode) || "auto"), label);
+  all("[data-wip~=theme-toggle]").forEach((b) => on(b, "click", () => { const m = NEXT[((store.get("themeMode") as ThemeMode) || "auto")]; store.set("themeMode", m); applyTheme(m, label); }));
   // 내리면 숨는 머리말
   const sticky = all("[data-wip~=sticky-hide]");
   if (sticky.length) { let last = scrollY; on(window, "scroll", () => { const y = scrollY, down = y > last + 6, up = y < last - 6; if (down && y > 80) sticky.forEach((s) => (s.dataset.hidden = "true")); else if (up || y < 40) sticky.forEach((s) => (s.dataset.hidden = "false")); if (down || up) last = y; }, { passive: true }); }
@@ -118,6 +120,7 @@ function setup(pathname: string): () => void {
 export function TemplateChrome() {
   const pathname = usePathname();
   const { nodes } = useChrome(pathname);
-  useEffect(() => setup(pathname), [pathname]);
+  const t = useT("public");
+  useEffect(() => setup(pathname, (m) => t("shell.modeNow", { now: t(`shell.mode.${m}`) })), [pathname, t]);
   return <>{nodes}</>;
 }

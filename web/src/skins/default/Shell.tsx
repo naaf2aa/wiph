@@ -10,12 +10,12 @@ import type { NavGroup } from "@/lib/nav";
 import { setStored, useStored } from "@/lib/useStored";
 import { PRODUCT_NAME, site } from "@/site";
 import { useBrand } from "@/components/brand-context";
+import { useT } from "@/i18n/client";
 
 /* 기본 스킨: 위쪽 얇은 머리(이름·메뉴·검색·화면 모드·로그인), 가운데 본문, 아래 바닥글.
    운영자의 글과 사진이 주인공이라 머리는 한 줄로 낮게 두고, 메뉴는 묶음 이름만 보인다(하위 항목은 목록 위 칩). */
 
 type ThemeMode = "auto" | "light" | "dark";
-const MODE_LABEL: Record<ThemeMode, string> = { auto: "자동(기기 설정)", light: "라이트", dark: "다크" };
 const NEXT_MODE: Record<ThemeMode, ThemeMode> = { auto: "light", light: "dark", dark: "auto" };
 function applyTheme(mode: ThemeMode) {
   if (mode === "auto") delete document.documentElement.dataset.theme;
@@ -35,6 +35,8 @@ function Wordmark() {
 
 export function DefaultShell({ groups, me, banner, children }: { groups: NavGroup[]; me: Me; banner?: ReactNode; children: ReactNode }) {
   const brand = useBrand();
+  const t = useT("public");
+  const modeLabel = (m: ThemeMode) => t(`shell.mode.${m}`);
   const pathname = usePathname();
   const router = useRouter();
   const { nodes: chrome, lbOpen, closeLb } = useChrome(pathname);
@@ -51,7 +53,7 @@ export function DefaultShell({ groups, me, banner, children }: { groups: NavGrou
   const [q, setQ] = useState("");
   const searchBtn = useRef<HTMLButtonElement>(null);
   const closeSearch = () => { setSearching(false); setQ(""); searchBtn.current?.focus(); };
-  const go = () => { const t = q.trim(); if (!t) return; router.push(`/search?q=${encodeURIComponent(t)}`); setSearching(false); setQ(""); };
+  const go = () => { const w = q.trim(); if (!w) return; router.push(`/search?q=${encodeURIComponent(w)}`); setSearching(false); setQ(""); };
 
   const [sheetOpen, setSheetOpen] = useState(false);
   const openBtn = useRef<HTMLButtonElement>(null);
@@ -81,18 +83,18 @@ export function DefaultShell({ groups, me, banner, children }: { groups: NavGrou
 
   return (
     <CurrentCtx.Provider value={setCurrent}>
-      <a className="skiplink" href="#view">본문으로 건너뛰기</a>
+      <a className="skiplink" href="#view">{t("shell.skip")}</a>
       <header className="ds-head">
         <div className="ds-in">
-          <Link className="ds-mark" href="/" aria-label={`${brand.name} 처음으로`}><Wordmark /></Link>
+          <Link className="ds-mark" href="/" aria-label={t("shell.home", { name: brand.name })}><Wordmark /></Link>
           {searching ? (
             <form className="ds-search" role="search" onSubmit={(e) => { e.preventDefault(); go(); }}>
               <Icon name="search" />
-              <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="검색어를 넣고 Enter" aria-label="검색어" maxLength={40} autoFocus enterKeyHint="search" />
-              <button type="button" className="ds-icon" aria-label="검색 닫기" onClick={closeSearch}><Icon name="x" /></button>
+              <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("shell.searchPlaceholder")} aria-label={t("shell.searchLabel")} maxLength={40} autoFocus enterKeyHint="search" />
+              <button type="button" className="ds-icon" aria-label={t("shell.searchClose")} onClick={closeSearch}><Icon name="x" /></button>
             </form>
           ) : (
-            <nav className="ds-nav" aria-label="주 메뉴">
+            <nav className="ds-nav" aria-label={t("shell.mainNav")}>
               {groups.map((g) => {
                 const on = inGroup(g, current);
                 return <Link key={g.top.href} href={g.top.href} className={on ? "on" : undefined} aria-current={current === g.top.href ? "page" : undefined}>{g.top.label}</Link>;
@@ -100,34 +102,34 @@ export function DefaultShell({ groups, me, banner, children }: { groups: NavGrou
             </nav>
           )}
           <div className="ds-tools">
-            {!searching && <button type="button" className="ds-icon" ref={searchBtn} aria-label="검색" title="검색" onClick={() => setSearching(true)}><Icon name="search" /></button>}
-            <button type="button" className="ds-icon ds-mode" aria-label={`화면 모드: ${MODE_LABEL[mode]}. 누르면 ${MODE_LABEL[NEXT_MODE[mode]]}`} title={`화면 모드: ${MODE_LABEL[mode]}`} onClick={cycleMode}><Icon name={modeIcon} /></button>
+            {!searching && <button type="button" className="ds-icon" ref={searchBtn} aria-label={t("shell.search")} title={t("shell.search")} onClick={() => setSearching(true)}><Icon name="search" /></button>}
+            <button type="button" className="ds-icon ds-mode" aria-label={t("shell.modeSwitch", { now: modeLabel(mode), next: modeLabel(NEXT_MODE[mode]) })} title={t("shell.modeNow", { now: modeLabel(mode) })} onClick={cycleMode}><Icon name={modeIcon} /></button>
             {me ? (
               <>
-                <Link href="/messages" className="ds-icon ds-bell" aria-label={me.dms > 0 ? `쪽지함, 안 읽은 쪽지 ${me.dms}통` : "쪽지함"} title="쪽지함">
+                <Link href="/messages" className="ds-icon ds-bell" aria-label={me.dms > 0 ? t("shell.dmsUnread", { n: me.dms }) : t("shell.dms")} title={t("shell.dms")}>
                   <Icon name="mail" />{me.dms > 0 && <span className="ds-badge" aria-hidden="true">{me.dms >= 50 ? "50+" : me.dms}</span>}
                 </Link>
-                <Link href="/notifications" className="ds-icon ds-bell" aria-label={me.unread > 0 ? `알림, 안 읽은 알림 ${me.unread}개` : "알림"} title="알림">
+                <Link href="/notifications" className="ds-icon ds-bell" aria-label={me.unread > 0 ? t("shell.notiUnread", { n: me.unread }) : t("shell.noti")} title={t("shell.noti")}>
                   <Icon name="bell" />{me.unread > 0 && <span className="ds-badge" aria-hidden="true">{me.unread >= 50 ? "50+" : me.unread}</span>}
                 </Link>
-                {me.admin && <Link href="/admin" className="ds-admin">관리</Link>}
-                <Link href="/me" className="ds-av" aria-label={`내 정보: ${me.nick}`} title={`${me.nick} · ${me.gradeName}`}>{me.nick[0]}</Link>
+                {me.admin && <Link href="/admin" className="ds-admin">{t("shell.admin")}</Link>}
+                <Link href="/me" className="ds-av" aria-label={t("shell.me", { nick: me.nick })} title={`${me.nick} · ${me.gradeName}`}>{me.nick[0]}</Link>
               </>
             ) : (
-              <Link href={loginHref} className="ds-login">로그인</Link>
+              <Link href={loginHref} className="ds-login">{t("shell.login")}</Link>
             )}
-            <button type="button" className="ds-icon ds-menu" ref={openBtn} aria-expanded={sheetOpen} aria-controls="ds-sheet" aria-label="메뉴 열기" onClick={() => setSheetOpen(true)}><Icon name="menu" /></button>
+            <button type="button" className="ds-icon ds-menu" ref={openBtn} aria-expanded={sheetOpen} aria-controls="ds-sheet" aria-label={t("shell.menuOpen")} onClick={() => setSheetOpen(true)}><Icon name="menu" /></button>
           </div>
         </div>
       </header>
 
-      <div className="ds-sheet" id="ds-sheet" role="dialog" aria-modal="true" aria-label="메뉴" hidden={!sheetOpen}
+      <div className="ds-sheet" id="ds-sheet" role="dialog" aria-modal="true" aria-label={t("shell.menu")} hidden={!sheetOpen}
         onClick={(e) => { if ((e.target as HTMLElement).closest("a")) setSheetOpen(false); }}>
         <div className="ds-sheet-top">
-          <Link className="ds-mark" href="/" aria-label={`${brand.name} 처음으로`}><Wordmark /></Link>
-          <button type="button" className="ds-icon" ref={closeBtn} aria-label="메뉴 닫기" onClick={closeSheet}><Icon name="x" /></button>
+          <Link className="ds-mark" href="/" aria-label={t("shell.home", { name: brand.name })}><Wordmark /></Link>
+          <button type="button" className="ds-icon" ref={closeBtn} aria-label={t("shell.menuClose")} onClick={closeSheet}><Icon name="x" /></button>
         </div>
-        <nav className="ds-sheet-nav" aria-label="전체 메뉴">
+        <nav className="ds-sheet-nav" aria-label={t("shell.allNav")}>
           {groups.map((g) => (
             <div key={g.top.href}>
               <Link href={g.top.href} aria-current={current === g.top.href ? "page" : undefined}>{g.top.label}</Link>
@@ -138,8 +140,8 @@ export function DefaultShell({ groups, me, banner, children }: { groups: NavGrou
           ))}
         </nav>
         <div className="ds-sheet-foot">
-          {me ? <Link href="/me">{me.nick} · {me.gradeName}</Link> : <Link href={loginHref}>로그인</Link>}
-          {me?.admin && <Link href="/admin">관리</Link>}
+          {me ? <Link href="/me">{me.nick} · {me.gradeName}</Link> : <Link href={loginHref}>{t("shell.login")}</Link>}
+          {me?.admin && <Link href="/admin">{t("shell.admin")}</Link>}
           <Link href="/rss">RSS</Link>
         </div>
       </div>
@@ -155,7 +157,7 @@ export function DefaultShell({ groups, me, banner, children }: { groups: NavGrou
       <footer className="ds-foot">
         <div className="ds-in">
           <span>© {brand.since} {brand.operator}</span>
-          <Link href="/privacy">개인정보처리방침</Link>
+          <Link href="/privacy">{t("shell.privacy")}</Link>
           {site.footerLinks.map((l) => <Fragment key={l.href}><Link href={l.href}>{l.label}</Link></Fragment>)}
           <Link href="/rss">RSS</Link>
           <span className="ds-made">{PRODUCT_NAME}</span>

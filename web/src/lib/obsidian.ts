@@ -26,7 +26,7 @@ export function parseNote(fileName: string, text: string): Note {
   const addImg = (name: string) => { const n = decodeURIComponent(name.split("|")[0].split("#")[0].trim()); if (IMG.test(n) && !images.includes(n)) images.push(n); return n; };
   body = body
     .replace(/%%[\s\S]*?%%/g, "")
-    .replace(/!\[\[([^\]]+)\]\]/g, (all, inner: string) => { const n = inner.split("|")[0].trim(); return IMG.test(n) ? `\n\n@@IMG:${addImg(inner)}@@\n\n` : `*(노트 「${n.replace(/\.md$/, "")}」 포함)*`; })
+    .replace(/!\[\[([^\]]+)\]\]/g, (all, inner: string) => { const n = inner.split("|")[0].trim(); return IMG.test(n) ? `\n\n@@IMG:${addImg(inner)}@@\n\n` : `*(노트 「${n.replace(/\.md$/, "")}」 포함)*`; }) // Obsidian 가져오기 i18n-ok
     .replace(/!\[[^\]]*\]\((?!https?:)([^)\s]+)(?:\s+"[^"]*")?\)/g, (all, p: string) => (IMG.test(decodeURIComponent(p)) ? `\n\n@@IMG:${addImg(p.split("/").pop()!)}@@\n\n` : all))
     .replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g, "$2")
     .replace(/\[\[([^\]]+)\]\]/g, (_, n: string) => n.split("#")[0].replace(/\.md$/, ""))

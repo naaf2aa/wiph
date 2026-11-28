@@ -36,8 +36,6 @@ export type Skin = string;
 export const PRODUCT_NAME = "Web Instrumentality Project";
 export const SITE_URL = (process.env.SITE_URL || `https://${site.domain}`).replace(/\/$/, "");
 export const SITE_HOST = new URL(SITE_URL).hostname;
-/** "2026-11-19" → "2026년 11월 19일" */
-export const krDate = (d: string) => { const [y, m, dd] = d.split("-").map(Number); return `${y}년 ${m}월 ${dd}일`; };
 
 /** 블로그 RSS. 페이지가 alternates(canonical)를 정하면 레이아웃 것을 통째로 덮으므로 페이지마다 같이 넣는다 */
 export const RSS_TYPES = { "application/rss+xml": [{ url: "/rss.xml", title: site.name }] };

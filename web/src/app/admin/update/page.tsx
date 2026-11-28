@@ -4,10 +4,15 @@ import { currentUser } from "@/lib/auth/session";
 import { CORE } from "@/core";
 import { deployState, infraState, isOneClick, stackUpdateLink } from "@/lib/deploy";
 import { checkUpdates } from "@/lib/updates";
+import { getT } from "@/i18n/server";
 
-export const metadata = { title: "업데이트" };
+export async function generateMetadata() {
+  const t = await getT("admin");
+  return { title: t("adminUpdate.update") };
+}
 
 export default async function AdminUpdate() {
+  const t = await getT("admin");
   const me = await currentUser();
   if (me?.user.grade !== "admin") redirect("/admin");
   if (!isOneClick()) redirect("/admin");
@@ -16,8 +21,8 @@ export default async function AdminUpdate() {
   const needStack = !!latest && (upd?.template ?? 0) > (infra.template ?? 0);
   return (
     <>
-      <h1>업데이트</h1>
-      <p className="lead">새 버전이 나오면 여기서 올려요. 글과 설정은 그대로이고, 데이터 변경은 새 버전이 처음 뜰 때 자동으로 실행돼요.</p>
+      <h1>{t("adminUpdate.update")}</h1>
+      <p className="lead">{t("adminUpdate.installNewVersionsHere")}</p>
       <UpdateAdmin current={CORE.version} latest={latest} releases={upd?.newer ?? []} needStack={needStack} stackLink={needStack && infra.stackId && latest ? stackUpdateLink(infra.stackId, latest) : null} init={dep} />
     </>
   );

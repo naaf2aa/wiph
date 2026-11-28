@@ -6,7 +6,7 @@ import { unreadDms } from "@/lib/messages";
 import { headers } from "next/headers";
 import { isSiteSkin, siteSkin, SkinShell } from "@/skins";
 import { currentUser } from "@/lib/auth/session";
-import { daysLeft, GRADE_NAME, otpState } from "@/lib/auth/users";
+import { daysLeft, otpState } from "@/lib/auth/users";
 import { getBoards } from "@/lib/boards";
 import { getCategories, getMenu, getPages, getPosts } from "@/lib/db";
 import { buildNav } from "@/lib/nav";
@@ -19,7 +19,7 @@ import "./globals.css";
 import "@/skins/default/skin.css";
 import { adsLive, getAds, type AdsSettings } from "@/lib/ads";
 import { AdsLoader } from "@/components/Ads";
-import { RSS_TYPES, site, SITE_URL } from "@/site";
+import { RSS_TYPES, SITE_URL } from "@/site";
 import { getSite } from "@/lib/brand";
 import { ensureMigrated } from "@/lib/migrations";
 import { getHome } from "@/lib/home";
@@ -27,6 +27,9 @@ import { BrandProvider } from "@/components/brand-context";
 import { DmPopup } from "@/components/DmPopup";
 import { ShellGuard } from "@/skins/template/ShellGuard";
 import { getSeo, type SeoSettings } from "@/lib/seo";
+import { LANG_TAG, OG_LOCALE } from "@/i18n/core";
+import { dictFor, getT } from "@/i18n/server";
+import { I18nProvider } from "@/i18n/client";
 
 // Pretendard 가변 폰트는 동적 서브셋(./pretendard.css, 92조각)으로 불러온다.
 // 브라우저가 화면에 쓰인 글자가 든 조각만 받는다. 빌드하면 _next/static/media로 해시가 붙어 나간다.
@@ -45,7 +48,7 @@ export async function generateMetadata(): Promise<Metadata> {
     description: seo.description || sv.description,
     // 관리 > 사이트에서 올린 파비콘이 있으면 그것을, 없으면 /icon.svg(사이트 스킨 아이콘 또는 사이트 이름 첫 글자)
     icons: sv.favicon ? { icon: [{ url: sv.favicon, type: "image/webp" }], apple: [{ url: sv.favicon }] } : { icon: [{ url: "/icon.svg", type: "image/svg+xml" }] },
-    openGraph: { siteName: sv.name, locale: site.locale, type: "website", ...(seo.ogImage ? { images: [{ url: `/${seo.ogImage.key}/1280.webp`, width: 1280, height: Math.round((1280 * seo.ogImage.h) / Math.max(1, seo.ogImage.w)) }] } : {}) },
+    openGraph: { siteName: sv.name, locale: OG_LOCALE[sv.lang], type: "website", ...(seo.ogImage ? { images: [{ url: `/${seo.ogImage.key}/1280.webp`, width: 1280, height: Math.round((1280 * seo.ogImage.h) / Math.max(1, seo.ogImage.w)) }] } : {}) },
     alternates: { types: RSS_TYPES },
     ...(seo.google || Object.keys(other).length ? { verification: { ...(seo.google ? { google: seo.google } : {}), ...(Object.keys(other).length ? { other } : {}) } } : {}),
     ...(seo.noindex ? { robots: { index: false, follow: false } } : {}),
@@ -85,38 +88,41 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const ops = /^\/(admin|login|otp|setup)(\/|$)/.test(path);
   const shellSkin = ops && sv.skin.startsWith("t:") ? "default" : sv.skin;
   const css = themeCss(sv.accent, sv.accentDark);
+  const t = await getT("public", sv.lang);
   const [menu, cats, pages, boards, ads] = await Promise.all([getMenu(), getCategories(), getPages(), getBoards(), getAds().catch(() => ({} as AdsSettings))]);
   const ids = ["latest", ...cats.map((c) => c.id)];
   const lists = await Promise.all(ids.map((id) => getPosts(id, cats)));
   const postsByCat = Object.fromEntries(ids.map((id, i) => [id, lists[i]]));
   const settings = await getSettings().catch(() => null);
   const home = await getHome().catch(() => ({ mode: "blog" as const, blocks: [] }));
-  const groups = buildNav(menu, cats, postsByCat, pages, boards, settings?.boardsLabel, settings?.boardGroups, home.mode === "blocks" ? "/latest" : "/");
+  const groups = buildNav(menu, cats, postsByCat, pages, boards, settings?.boardsLabel, settings?.boardGroups, home.mode === "blocks" ? "/latest" : "/", { latest: t("nav.latest"), archive: t("nav.archive"), boards: t("nav.boards") });
   const latest = postsByCat.latest?.[0];
   const c = await currentUser().catch(() => null);
   // 머리말: 알림 종(사이트 안 알림)과 쪽지(안 읽은 쪽지)를 따로 센다
   const [unread, dms] = c?.user.nick ? await Promise.all([unreadCount(c.user.sub).catch(() => 0), unreadDms(c.user.sub).catch(() => 0)]) : [0, 0];
-  const me = c?.user.nick ? { nick: c.user.nick, gradeName: GRADE_NAME[c.user.grade], admin: c.user.grade === "admin", unread, dms } : null;
+  const me = c?.user.nick ? { nick: c.user.nick, gradeName: t(`grade.${c.user.grade}`), admin: c.user.grade === "admin", unread, dms } : null;
   const st = c ? otpState(c.user) : null;
   const banner = st === "grace" ? (
-    <div className="otp-banner"><span><b>보안 설정(OTP)을 해 주세요.</b> {daysLeft(c!.user.otpDue)}일 남았어요. 기한이 지나면 새 글과 댓글을 쓸 수 없고, 쓴 글이 다른 사람에게 가려져요.</span><Link className="btn solid" href="/otp/setup">지금 설정</Link></div>
+    <div className="otp-banner"><span><b>{t("otpBanner.grace.title")}</b> {t("otpBanner.grace.body", { n: daysLeft(c!.user.otpDue) })}</span><Link className="btn solid" href="/otp/setup">{t("otpBanner.setup")}</Link></div>
   ) : st === "overdue" ? (
-    <div className="otp-banner warn"><span><b>OTP 설정 기한이 지났어요.</b> 지금은 새 글과 댓글을 쓸 수 없고, 쓴 글이 다른 사람에게 가려져 있어요. 설정하면 바로 다시 보여요.</span><Link className="btn solid" href="/otp/setup">지금 설정</Link></div>
+    <div className="otp-banner warn"><span><b>{t("otpBanner.overdue.title")}</b> {t("otpBanner.overdue.body")}</span><Link className="btn solid" href="/otp/setup">{t("otpBanner.setup")}</Link></div>
   ) : st === "required" ? (
-    <div className="otp-banner warn"><span><b>관리자·운영진은 OTP를 꼭 설정해야 해요.</b> 설정 전에는 관리 기능을 쓸 수 없어요.</span><Link className="btn solid" href="/otp/setup">지금 설정</Link></div>
+    <div className="otp-banner warn"><span><b>{t("otpBanner.required.title")}</b> {t("otpBanner.required.body")}</span><Link className="btn solid" href="/otp/setup">{t("otpBanner.setup")}</Link></div>
   ) : null;
   return (
-    <html lang="ko" className={jetbrains.variable} data-skin={shellSkin} suppressHydrationWarning>
+    <html lang={LANG_TAG[sv.lang]} className={jetbrains.variable} data-skin={shellSkin} suppressHydrationWarning>
       <head>
         <script nonce={nonce} dangerouslySetInnerHTML={{ __html: isSiteSkin(sv.skin) && siteSkin!.sunTheme ? THEME_SCRIPT : THEME_SCRIPT_SYSTEM }} />
         {css && <style dangerouslySetInnerHTML={{ __html: css }} />}
       </head>
       <body>
+        <I18nProvider lang={sv.lang} tz={sv.timeZone} bundle="public" dict={dictFor(sv.lang, "public")}>
         <BrandProvider value={{ name: sv.name, logo: sv.logo, skin: sv.skin, operator: sv.operator, since: sv.since }}>
           {sv.skin.startsWith("t:") && <ShellGuard ops={ops} />}
           <SkinShell skin={shellSkin} groups={groups} latestPostHref={latest ? `/posts/${latest.slug}` : null} me={me} banner={banner}>{children}</SkinShell>
           {me && <DmPopup />}
         </BrandProvider>
+        </I18nProvider>
         {adsLive(ads) && <AdsLoader client={ads.client!} />}
       </body>
     </html>

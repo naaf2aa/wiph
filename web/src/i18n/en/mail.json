@@ -1,0 +1,23 @@
+{
+  "confirm": {
+    "subject": "[{name}] Please confirm your subscription",
+    "title": "Please confirm your subscription",
+    "textLead": "To get new posts from {name} by email, open the address below and confirm.",
+    "htmlLead": "To get new posts from {name} by email, press the button below.",
+    "button": "Confirm subscription",
+    "ignore": "If you didn't sign up, ignore this email. The request expires in 3 days."
+  },
+  "post": {
+    "readText": "Read: {url}",
+    "read": "Read the post",
+    "why": "You're receiving this because you subscribed to new posts from {name}.",
+    "unsub": "Unsubscribe",
+    "unsubText": "Unsubscribe: {url}"
+  },
+  "test": {
+    "subject": "[{name}] Test email",
+    "title": "Test email",
+    "ok": "Email sending works.",
+    "body": "Email sending works. If this landed in spam, check the domain verification (DKIM)."
+  }
+}

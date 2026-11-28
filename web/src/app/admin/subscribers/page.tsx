@@ -5,8 +5,12 @@ import { currentUser } from "@/lib/auth/session";
 import { ddb, TABLE } from "@/lib/aws";
 import { countSubs, DOMAIN, getMailSettings, mailStatus } from "@/lib/mail";
 import { isOneClick } from "@/lib/deploy";
+import { getT } from "@/i18n/server";
 
-export const metadata = { title: "구독" };
+export async function generateMetadata() {
+  const t = await getT("admin");
+  return { title: t("adminSubscribers.subscriptions") };
+}
 
 async function pushCount(): Promise<number> {
   if (!TABLE) return 0;
@@ -19,13 +23,14 @@ async function pushCount(): Promise<number> {
 }
 
 export default async function AdminSubscribers() {
+  const t = await getT("admin");
   const me = await currentUser();
   if (me?.user.grade !== "admin") redirect("/admin");
   const [s, status, mails, pushes] = await Promise.all([getMailSettings(), mailStatus(), countSubs().catch(() => 0), pushCount().catch(() => 0)]);
   return (
     <>
-      <h1>구독</h1>
-      <p className="lead">새 블로그 글이 공개되면 5분 안에 구독자에게 알려요. 웹 푸시는 바로 쓸 수 있고, 이메일은 AWS 메일 발송 승인을 받은 뒤 켜요. 게시판 글은 보내지 않아요. 이 기능을 켜기 전에 공개된 글도 보내지 않아요.</p>
+      <h1>{t("adminSubscribers.subscriptions")}</h1>
+      <p className="lead">{t("adminSubscribers.whenANewBlog")}</p>
       <SubscribersAdmin init={{ on: !!s.on, from: s.from ?? "noreply" }} status={status} domain={DOMAIN} counts={{ mails, pushes }} adminEmail={me.user.email} oneClick={isOneClick()} />
     </>
   );

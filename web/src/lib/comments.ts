@@ -4,6 +4,7 @@ import { BatchGetCommand, DeleteCommand, GetCommand, PutCommand, QueryCommand, U
 import { ddb, TABLE } from "./aws";
 import type { Grade } from "./auth/users";
 import type { AiLabel } from "./access";
+import { getT } from "@/i18n/server";
 
 /* 댓글: PK = 글의 키(블로그 POST#<slug>, 게시판 BPOST#<게시판>#<번호>), SK CMT#<작성 시각>#<id>. 작성자는 sub로만 저장하고, 화면에 그릴 때 지금 닉네임을 찾아 붙인다
    (닉네임을 바꾸면 지난 댓글 이름도 바뀌고, 탈퇴하면 "탈퇴한 회원"으로 보인다). */
@@ -11,6 +12,7 @@ export type CommentRow = { sk: string; sub: string; text: string; at: string; ed
 export type CommentView = CommentRow & { nick: string; grade: Grade | null; bot?: boolean };
 
 export async function listComments(pk: string): Promise<CommentView[]> {
+  const t = await getT("public");
   if (!TABLE) return [];
   const r = await ddb().send(new QueryCommand({
     TableName: TABLE, KeyConditionExpression: "PK = :p AND begins_with(SK, :c)",
@@ -27,7 +29,7 @@ export async function listComments(pk: string): Promise<CommentView[]> {
   return rows.map((x) => {
     const p = people.get(x.sub);
     const bot = bots.has(x.sub);
-    return { ...x, nick: p?.nick ?? (bot ? "탈퇴한 AI 회원" : "탈퇴한 회원"), grade: p?.grade ?? null, ...(bot ? { bot: true } : {}) };
+    return { ...x, nick: p?.nick ?? (bot ? t("comments.formerAiMember") : t("comments.formerMember")), grade: p?.grade ?? null, ...(bot ? { bot: true } : {}) };
   });
 }
 
@@ -80,7 +82,12 @@ export async function deleteComment(pk: string, sk: string): Promise<number> {
   return 1;
 }
 
-export const REPORT_REASONS = ["스팸·광고", "욕설·비하", "개인정보 노출", "저작권 침해", "기타"] as const;
+/** 신고 이유 id(화면 이름은 사전 report.reason.<id>). 예전 신고는 한국어 이름으로 저장돼 있다 */
+export const REPORT_REASONS = ["spam", "abuse", "privacy", "copyright", "etc"] as const;
+export type ReportReason = (typeof REPORT_REASONS)[number];
+const LEGACY_REASON: Record<string, ReportReason> = { "스팸·광고": "spam", "욕설·비하": "abuse", "개인정보 노출": "privacy", "저작권 침해": "copyright", "기타": "etc" }; // i18n-ok
+/** 받은 값(id 또는 예전 한국어 이름)을 id로. 모르는 값이면 null */
+export const reportReasonId = (v: string): ReportReason | null => ((REPORT_REASONS as readonly string[]).includes(v) ? (v as ReportReason) : LEGACY_REASON[v] ?? null);
 
 /** 신고: REPORT#<연월> 아래에 쌓고, 관리 화면에서 본다. 신고한 사람은 운영진에게만 보인다. */
 export async function addReport(target: { type: "comment" | "bpost"; pk: string; sk?: string; href: string }, reason: string, memo: string, reporter: string) {

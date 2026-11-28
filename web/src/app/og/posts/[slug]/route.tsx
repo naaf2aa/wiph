@@ -3,9 +3,11 @@ import { ImageResponse } from "next/og";
 import { SITE_URL } from "@/lib/aws";
 import { getCategories, getPost } from "@/lib/db";
 import { photoSrc } from "@/lib/media";
-import { kstDate } from "@/lib/sun";
 import { getSite } from "@/lib/brand";
 import { isSiteSkin, siteSkin } from "@/skins";
+import { fmtYmd } from "@/lib/zone";
+import { getZone } from "@/lib/zone-server";
+import { getT } from "@/i18n/server";
 
 // 카카오톡·SNS 공유 미리보기(1200×630). 사진 글은 표지 위에 제목을 올린다.
 // 그 밖의 글: 흰 바탕에 사이트 이름과 함께(사이트 전용 스킨은 자기 모양을 쓸 수 있다).
@@ -13,9 +15,11 @@ let font: Promise<Buffer> | null = null;
 const loadFont = () => (font ??= readFile(new URL("../../../../fonts/og-bold.otf", import.meta.url)));
 
 export async function GET(_req: Request, ctx: RouteContext<"/og/posts/[slug]">) {
+  const t = await getT("public");
+  const z = await getZone();
   const { slug } = await ctx.params;
   const [p, cats] = await Promise.all([getPost(slug), getCategories()]);
-  if (!p) return new Response("없는 글이에요.", { status: 404 });
+  if (!p) return new Response(t("ogPostsSlug.noSuchPost"), { status: 404 });
   const cat = cats.find((c) => c.id === p.category);
   const root = cat?.parent ? cats.find((c) => c.id === cat.parent) : cat;
   const photoStyle = !!p.cover && (root?.view ?? "list") === "gallery";
@@ -26,7 +30,7 @@ export async function GET(_req: Request, ctx: RouteContext<"/og/posts/[slug]">) 
     const r = await fetch(url).catch(() => null);
     if (r?.ok) bg = `data:image/jpeg;base64,${Buffer.from(await r.arrayBuffer()).toString("base64")}`;
   }
-  const meta = `${cat?.parent ? `${root?.name} / ` : ""}${cat?.name ?? ""} · ${kstDate(p.publishedAt)}`;
+  const meta = `${cat?.parent ? `${root?.name} / ` : ""}${cat?.name ?? ""} · ${fmtYmd(p.publishedAt, z)}`;
   const opts = { width: 1200, height: 630, fonts: [{ name: "Pretendard", data: await loadFont(), weight: 700 as const, style: "normal" as const }], headers: { "cache-control": "public, max-age=86400, s-maxage=604800" } };
   const site = await getSite();
   // 사이트 전용 스킨이 공유 이미지 모양을 정하면 그것을 쓴다
