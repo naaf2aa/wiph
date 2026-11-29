@@ -10,7 +10,7 @@ RUN npm ci --no-audit --no-fund
 COPY web/ ./
 # 배포판과 같은 중립 설정, 사이트 전용 스킨 없음(이름·주소 등은 설치 마법사와 SITE_URL이 정한다)
 COPY infra/cfn/site.config.json ./site.config.json
-RUN rm -rf src/skins/site && mkdir -p src/skins/site && cp src/skins/none/* src/skins/site/
+RUN rm -rf src/skins/site && mkdir -p src/skins/site public && cp src/skins/none/* src/skins/site/
 ARG WIPH_COMMIT=docker
 RUN WIPH_STANDALONE=1 NEXT_PUBLIC_WIPH_DIST=1 NEXT_PUBLIC_CORE_COMMIT=${WIPH_COMMIT} NEXT_TELEMETRY_DISABLED=1 npx next build
 
