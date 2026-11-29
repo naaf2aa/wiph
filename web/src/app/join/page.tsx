@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { JoinForm } from "@/components/Passkey";
+import { DOCKER } from "@/lib/aws";
 import { safeNext } from "@/lib/auth/safe-next";
 import { currentUser } from "@/lib/auth/session";
 import { setupPending } from "@/lib/auth/setup-code";
@@ -25,7 +26,7 @@ export default async function JoinPage({ searchParams }: { searchParams: Promise
     <div className="auth">
       <h1>{setup ? t("join.setupTitle") : t("join.title")}</h1>
       <p>{setup ? t("join.setupLead", { name }) : t("join.lead", { name })}</p>
-      <JoinForm next={next} setup={setup} />
+      <JoinForm next={next} setup={setup} docker={DOCKER} />
       {!setup && <p className="hint">{rich(t("join.already"), { login: <Link href={`/login${next !== "/" ? `?next=${encodeURIComponent(next)}` : ""}`}>{t("shell.login")}</Link> })}</p>}
     </div>
   );

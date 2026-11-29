@@ -1,0 +1,19 @@
+# HTTPS와 길 나누기. WIPH_ADDRESS가 도메인(blog.example.com)이면 Let's Encrypt 인증서를 자동으로 받는다.
+{$WIPH_ADDRESS} {
+	encode zstd gzip
+	# 브라우저가 사진·파일을 저장소에 바로 올리는 길(미리 서명된 POST만). 읽기는 앱의 /media/*, /files/* 가 한다
+	@upload {
+		path /_s3/*
+		method POST
+	}
+	handle @upload {
+		uri strip_prefix /_s3
+		reverse_proxy s3.garage:3900
+	}
+	handle /_s3/* {
+		respond 405
+	}
+	handle {
+		reverse_proxy app:3000
+	}
+}

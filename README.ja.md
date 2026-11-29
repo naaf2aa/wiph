@@ -34,6 +34,8 @@ WIPH の画面の文言は韓国語で書かれています。**英語・中国�
 
 開発者であれば、このリポジトリを取得して Terraform でインストールし、自由に改造することもできます。→ [docs/install-terraform.md](docs/install-terraform.md)(韓国語)
 
+**AWS なしで自分のサーバーで動かしたいなら、Docker の実験版があります。** VPS・自宅サーバー・NAS で `docker compose` ひとつで起動し、amd64・arm64 の両方に対応しています。セキュリティパッチとバックアップは運営者が自分で管理します。→ [docs/docker.en.md](docs/docker.en.md)(英語)
+
 ## できること
 
 - **言語**:サイトの言語を韓国語・英語・中国語(簡体字)・日本語・フランス語・スペイン語から選べます。訪問者画面、管理画面、メール、AI の結果がその言語で表示され、日付はサイトのタイムゾーンに従います(プライバシーポリシーのひな形は韓国法に基づく韓国語のまま)
@@ -55,6 +57,7 @@ WIPH の画面の文言は韓国語で書かれています。**英語・中国�
 | `infra/cfn/` | ワンクリックインストールのテンプレート(CloudFormation) |
 | `infra/deployer/` | インストール・アップデート・ドメイン接続を担う関数 |
 | `infra/app/`、`infra/bootstrap/` | 開発者向けの Terraform インストール |
+| `docker/` | Docker でのインストール(実験版)：イメージ、Compose、セットアップスクリプト |
 | `infra/image/`、`infra/ai/` | 写真処理、AI 執筆の関数 |
 | `sites/` | 開発者向けインストールのサイト設定。[sites/README.md](sites/README.md) |
 | `scripts/` | 開発者向けのデプロイ・アップデート、Obsidian 同期 |

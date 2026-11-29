@@ -6,6 +6,19 @@ export type Release = { version: string; date: string; notes: string[]; en?: str
 
 export const CHANGELOG: Release[] = [
   {
+    version: "0.14.0", date: "2026-11-29",
+    notes: [
+      "도커 실험판: AWS 없이 내 서버(VPS·집 서버·NAS)에서 docker compose 하나로 설치(amd64·arm64). DB는 ExtendDB(PostgreSQL), 저장소는 Garage, HTTPS는 Caddy. 안내: docs/docker.md",
+      "도커 설치는 메일을 내 메일 서버(SMTP)로 보내고, 업데이트는 docker compose pull로 해요. 제작자에게 사용량 집계를 보내지 않아요",
+      "AWS 설치는 바뀐 동작이 없어요",
+    ],
+    en: [
+      "Experimental Docker release: install on your own server (VPS, home server, NAS) with a single docker compose, on amd64 and arm64. Database: ExtendDB (PostgreSQL), storage: Garage, HTTPS: Caddy. Guide: docs/docker.en.md",
+      "Docker installs send mail through your own mail server (SMTP) and update with docker compose pull. They don't send usage reports to the maker",
+      "No behavior changes for AWS installs",
+    ],
+  },
+  {
     version: "0.13.0", date: "2026-11-28",
     notes: [
       "다국어: 사이트 언어를 한국어·영어·중국어(간체)·일본어·프랑스어·스페인어 중에서 고르기(관리 > 사이트 > 언어와 시간대). 방문자 화면, 관리 화면, 메일, 알림, AI 결과가 그 언어로 나와요. 한국어 밖의 번역은 AI(Claude)로 만들었고 원어민 검수 전이에요",

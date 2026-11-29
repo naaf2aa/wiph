@@ -175,7 +175,8 @@
   },
   "adminSubscribers": {
     "subscriptions": "Abonnements",
-    "whenANewBlog": "Lorsqu'un nouvel article de blog devient public, les abonnés sont avertis dans les 5 minutes. Les notifications push web fonctionnent immédiatement ; activez l'e-mail une fois l'envoi approuvé par AWS. Les messages de forum ne sont pas envoyés, ni les articles publiés avant cette activation."
+    "whenANewBlog": "Lorsqu'un nouvel article de blog devient public, les abonnés sont avertis dans les 5 minutes. Les notifications push web fonctionnent immédiatement ; activez l'e-mail une fois l'envoi approuvé par AWS. Les messages de forum ne sont pas envoyés, ni les articles publiés avant cette activation.",
+    "whenANewBlogDocker": "Quand un nouvel article de blog est publié, les abonnés sont prévenus en moins de 5 minutes. Les notifications web fonctionnent tout de suite ; activez l’e-mail après avoir connecté un serveur de messagerie (SMTP). Les messages des forums ne sont pas envoyés, ni les articles publiés avant l’activation."
   },
   "adminUpdate": {
     "update": "Mise à jour",
@@ -420,7 +421,8 @@
     "thingsToDoYourself": "À faire vous-même lors de la mise à jour",
     "goToUpdate": "Aller à la mise à jour",
     "toUpdateRunIn": "Pour mettre à jour, exécutez {code} dans le dossier du dépôt sur l'ordinateur depuis lequel vous avez installé, puis {code2} et {code3} comme indiqué. Les modifications de données s'exécutent automatiquement au premier démarrage de la nouvelle version.",
-    "scriptsUpdateShSite": "scripts/update.sh <site>"
+    "scriptsUpdateShSite": "scripts/update.sh <site>",
+    "dockerHow": "Pour mettre à jour, lancez {code} dans le dossier WIPH de votre serveur. Téléchargez d’abord une sauvegarde depuis Administration > Sauvegarde. Les modifications de données s’appliquent automatiquement au premier démarrage de la nouvelle version."
   },
   "promoteForm": {
     "turnedOnOnceDays": "Activée. Dès que {days} jours se sont écoulés depuis le premier commentaire d'un nouveau membre et qu'il a au moins {comments} commentaires, il devient Membre à son prochain commentaire ou à sa prochaine connexion.",
@@ -703,7 +705,10 @@
     "savedTheEmailSubscribe": "Enregistré. L'encadré d'abonnement par e-mail apparaît désormais sous les articles.",
     "sentATestEmail": "E-mail de test envoyé à {to}. Vérifiez aussi le dossier des spams.",
     "sending": "Envoi…",
-    "sendTestEmail": "Envoyer un e-mail de test"
+    "sendTestEmail": "Envoyer un e-mail de test",
+    "smtpServer": "Connexion au serveur de messagerie (SMTP)",
+    "smtpReady": "Connecté au serveur de messagerie. Envoyez un e-mail de test pour vérifier qu’il arrive bien.",
+    "smtpHow": "Une installation Docker envoie les e-mails via votre propre serveur de messagerie (SMTP). Renseignez {code} dans le fichier .env du dossier WIPH, puis redémarrez avec {code2}. Exemple : smtps://utilisateur:motdepasse@smtp.example.com:465. Configurez SPF et DKIM pour le domaine d’envoi afin que les messages n’arrivent pas en spam."
   },
   "tSkinAdmin": {
     "couldntCompleteThat": "Impossible d'effectuer cette action.",

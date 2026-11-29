@@ -34,6 +34,8 @@ WIPH 的界面原文是韩语。**英语、简体中文、日语、法语和西�
 
 开发者也可以克隆本仓库，用 Terraform 安装并自行修改。→ [docs/install-terraform.md](docs/install-terraform.md)(韩语)
 
+**想不用 AWS、在自己的服务器上运行？有 Docker 实验版。** 在 VPS、家用服务器或 NAS 上用一条 `docker compose` 即可启动，支持 amd64 和 arm64。安全补丁和备份需要你自己负责。→ [docs/docker.en.md](docs/docker.en.md)(英语)
+
 ## 功能
 
 - **语言**：站点语言可选韩语、英语、简体中文、日语、法语或西班牙语。访客页面、管理页面、邮件和 AI 结果都会使用该语言，日期按站点时区显示(隐私政策模板仍为依据韩国法律的韩语)
@@ -55,6 +57,7 @@ WIPH 的界面原文是韩语。**英语、简体中文、日语、法语和西�
 | `infra/cfn/` | 一键安装模板(CloudFormation) |
 | `infra/deployer/` | 负责安装、更新和域名连接的函数 |
 | `infra/app/`、`infra/bootstrap/` | 面向开发者的 Terraform 安装 |
+| `docker/` | Docker 安装(实验版)：镜像、Compose、安装脚本 |
 | `infra/image/`、`infra/ai/` | 照片处理和 AI 写作函数 |
 | `sites/` | 开发者安装的站点设置。[sites/README.md](sites/README.md) |
 | `scripts/` | 开发者部署与更新脚本、Obsidian 同步 |

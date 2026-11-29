@@ -85,7 +85,7 @@ export function PasskeyLogin({ next, primary }: { next: string; primary: boolean
 }
 
 /** 가입: 닉네임 + 동의 (+ 설치 코드) → 패스키 만들기 → 복구 코드 */
-export function JoinForm({ next, setup }: { next: string; setup: boolean }) {
+export function JoinForm({ next, setup, docker = false }: { next: string; setup: boolean; docker?: boolean }) {
   const t = useT("public");
   const router = useRouter();
   const [nick, setNick] = useState("");
@@ -111,7 +111,7 @@ export function JoinForm({ next, setup }: { next: string; setup: boolean }) {
     }}>
       {setup && (
         <label className="field"><span>{t("passkey.setupCode")}</span>
-          <input type="text" maxLength={20} autoComplete="off" className="num" placeholder={t("passkey.setupCodeWhere")} value={code} onChange={(e) => setCode(e.target.value)} autoFocus />
+          <input type="text" maxLength={20} autoComplete="off" className="num" placeholder={t(docker ? "passkey.setupCodeWhereDocker" : "passkey.setupCodeWhere")} value={code} onChange={(e) => setCode(e.target.value)} autoFocus />
           <small className="hint">{t("passkey.setupCodeHint")}</small>
         </label>
       )}

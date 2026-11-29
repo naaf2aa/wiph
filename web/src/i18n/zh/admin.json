@@ -175,7 +175,8 @@
   },
   "adminSubscribers": {
     "subscriptions": "订阅",
-    "whenANewBlog": "新博客文章公开后，会在 5 分钟内通知订阅者。网页推送可以立即使用；邮件需在 AWS 批准发信后再开启。版块帖子不会发送，开启此功能之前已公开的文章也不会发送。"
+    "whenANewBlog": "新博客文章公开后，会在 5 分钟内通知订阅者。网页推送可以立即使用；邮件需在 AWS 批准发信后再开启。版块帖子不会发送，开启此功能之前已公开的文章也不会发送。",
+    "whenANewBlogDocker": "新的博客文章公开后，会在 5 分钟内通知订阅者。网页推送可以直接使用；邮件需要先连接邮件服务器（SMTP）再开启。版块帖子不会发送，开启此功能之前公开的文章也不会发送。"
   },
   "adminUpdate": {
     "update": "更新",
@@ -417,7 +418,8 @@
     "thingsToDoYourself": "更新时需要手动完成的事项",
     "goToUpdate": "前往更新",
     "toUpdateRunIn": "更新方法：在安装所用电脑的仓库文件夹中运行 {code}，然后按提示执行 {code2} 和 {code3}。数据变更会在新版本首次启动时自动执行。",
-    "scriptsUpdateShSite": "scripts/update.sh <站点>"
+    "scriptsUpdateShSite": "scripts/update.sh <站点>",
+    "dockerHow": "更新方法：在服务器的 WIPH 文件夹中运行 {code}。运行前请先在“管理 > 备份”中下载备份。数据变更会在新版本首次启动时自动执行。"
   },
   "promoteForm": {
     "turnedOnOnceDays": "已开启。新成员首次评论满 {days} 天且评论数达到 {comments} 条以上后，会在下次评论或登录时升为正式会员。",
@@ -700,7 +702,10 @@
     "savedTheEmailSubscribe": "已保存。文章下方会显示邮件订阅框。",
     "sentATestEmail": "已向 {to} 发送测试邮件。也请检查垃圾邮件文件夹。",
     "sending": "正在发送…",
-    "sendTestEmail": "发送测试邮件"
+    "sendTestEmail": "发送测试邮件",
+    "smtpServer": "邮件服务器（SMTP）连接",
+    "smtpReady": "已连接邮件服务器。请发送测试邮件，确认能否真正收到。",
+    "smtpHow": "Docker 安装通过你自己的邮件服务器（SMTP）发送。在 WIPH 文件夹的 .env 中填写 {code}，然后用 {code2} 重新启动。例如：smtps://用户名:密码@smtp.example.com:465。请为发件域名设置 SPF 和 DKIM，以免邮件进入垃圾箱。"
   },
   "tSkinAdmin": {
     "couldntCompleteThat": "处理失败。",

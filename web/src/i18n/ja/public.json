@@ -151,7 +151,8 @@
     "remove": "削除",
     "none": "まだパスキーがありません。作成すると、この端末の指紋・顔・画面ロックでログインできます。",
     "creatingShort": "作成中…",
-    "createHere": "この端末でパスキーを作成"
+    "createHere": "この端末でパスキーを作成",
+    "setupCodeWhereDocker": "サーバーで docker compose logs app を実行すると表示されます"
   },
   "login": {
     "joiner": "・",

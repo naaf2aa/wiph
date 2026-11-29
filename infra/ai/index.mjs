@@ -8,12 +8,24 @@ import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import { DynamoDBDocumentClient, GetCommand, UpdateCommand } from "@aws-sdk/lib-dynamodb";
 import { DecryptCommand, KMSClient } from "@aws-sdk/client-kms";
 import { GetObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { createDecipheriv } from "node:crypto";
 
 const TABLE = process.env.TABLE_NAME;
 const BUCKET = process.env.MEDIA_BUCKET;
 const s3 = new S3Client({});
 const ddb = DynamoDBDocumentClient.from(new DynamoDBClient({}));
 const kms = new KMSClient({});
+// 도커 설치: 앱(web/src/lib/aws.ts)이 WIPH_SECRET_KEY로 만든 "lk1:" 값. AWS는 KMS 값이다.
+async function decryptKey(enc) {
+  if (enc.startsWith("lk1:")) {
+    const b = Buffer.from(enc.slice(4), "base64");
+    const d = createDecipheriv("aes-256-gcm", Buffer.from(process.env.WIPH_SECRET_KEY ?? "", "base64"), b.subarray(0, 12));
+    d.setAAD(Buffer.from("ai-api-key")); d.setAuthTag(b.subarray(12, 28));
+    return Buffer.concat([d.update(b.subarray(28)), d.final()]).toString("utf8");
+  }
+  const dec = await kms.send(new DecryptCommand({ CiphertextBlob: Buffer.from(enc, "base64"), EncryptionContext: { user: "ai-api-key" } }));
+  return Buffer.from(dec.Plaintext).toString();
+}
 
 const SYSTEM = [
   "당신은 한국어 블로그 글쓰기를 돕는 편집자입니다.",
@@ -243,8 +255,7 @@ async function run(id) {
     if (!(keyRef.PK === "SITE" || keyRef.PK === `USER#${job.by}`) || keyRef.SK !== "AI") throw err("keyCheck");
     const cfg = (await ddb.send(new GetCommand({ TableName: TABLE, Key: keyRef }))).Item;
     if (!cfg?.keyEnc || !CALL[cfg.provider]) throw err("noAi");
-    const dec = await kms.send(new DecryptCommand({ CiphertextBlob: Buffer.from(cfg.keyEnc, "base64"), EncryptionContext: { user: "ai-api-key" } }));
-    const key = Buffer.from(dec.Plaintext).toString();
+    const key = await decryptKey(cfg.keyEnc);
     if (job.mode === "bot") {
       const sys = [...BOT_BASE, PERSONA[job.kind] ?? PERSONA.positive].join("\n");
       const out = await CALL[cfg.provider](key, cfg.model, `${job.context}\n\n위 글에 당신의 성향대로 댓글 하나를 쓰거나, 쓸 말이 없으면 SKIP이라고만 쓰세요.`, [], sys, { maxTokens: 1500, effort: "low" });

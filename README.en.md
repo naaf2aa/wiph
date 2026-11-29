@@ -34,6 +34,8 @@ WIPH's interface was written in Korean. **The English, Simplified Chinese, Japan
 
 Developers can also clone this repository and install it with Terraform to customize it. → [docs/install-terraform.md](docs/install-terraform.md) (Korean)
 
+**Want to run it on your own server without AWS? There's an experimental Docker release.** It starts with a single `docker compose` on a VPS, home server or NAS, on amd64 and arm64. You take care of security patches and backups yourself. → [docs/docker.en.md](docs/docker.en.md)
+
 ## Features
 
 - **Languages**: choose Korean, English, Simplified Chinese, Japanese, French or Spanish as the site language. Visitor screens, admin screens, emails and AI results follow it, and dates follow the site time zone (the privacy policy template is still Korean, based on Korean law)
@@ -55,6 +57,7 @@ Developers can also clone this repository and install it with Terraform to custo
 | `infra/cfn/` | One-click install template (CloudFormation) |
 | `infra/deployer/` | Function that handles install, updates and domain connection |
 | `infra/app/`, `infra/bootstrap/` | Terraform install for developers |
+| `docker/` | Docker install (experimental): image, Compose, setup script |
 | `infra/image/`, `infra/ai/` | Photo processing and AI writing functions |
 | `sites/` | Site settings for developer installs. [sites/README.md](sites/README.md) |
 | `scripts/` | Developer deploy and update scripts, Obsidian sync |

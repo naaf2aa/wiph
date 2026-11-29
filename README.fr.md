@@ -34,6 +34,8 @@ L'interface de WIPH a été écrite en coréen. **Les traductions anglaise, chin
 
 Les développeurs peuvent aussi cloner ce dépôt et l'installer avec Terraform pour l'adapter. → [docs/install-terraform.md](docs/install-terraform.md) (en coréen)
 
+**Vous voulez le faire tourner sur votre propre serveur, sans AWS ? Il existe une version Docker expérimentale.** Elle se lance avec un seul `docker compose` sur un VPS, un serveur maison ou un NAS, en amd64 comme en arm64. Les correctifs de sécurité et les sauvegardes sont à votre charge. → [docs/docker.en.md](docs/docker.en.md) (en anglais)
+
 ## Fonctionnalités
 
 - **Langues** : choisissez la langue du site parmi le coréen, l'anglais, le chinois simplifié, le japonais, le français et l'espagnol. Les pages visiteurs, l'administration, les e-mails et les résultats de l'IA suivent cette langue, et les dates suivent le fuseau horaire du site (le modèle de politique de confidentialité reste en coréen, selon la loi coréenne)
@@ -55,6 +57,7 @@ Les développeurs peuvent aussi cloner ce dépôt et l'installer avec Terraform 
 | `infra/cfn/` | Modèle d'installation en un clic (CloudFormation) |
 | `infra/deployer/` | Fonction qui gère l'installation, les mises à jour et la connexion du domaine |
 | `infra/app/`, `infra/bootstrap/` | Installation Terraform pour les développeurs |
+| `docker/` | Installation Docker (expérimentale) : image, Compose, script d'installation |
 | `infra/image/`, `infra/ai/` | Fonctions de traitement des photos et d'écriture IA |
 | `sites/` | Réglages des sites pour les installations développeur. [sites/README.md](sites/README.md) |
 | `scripts/` | Scripts de déploiement et de mise à jour pour développeurs, synchronisation Obsidian |

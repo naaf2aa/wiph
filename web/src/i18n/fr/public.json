@@ -172,7 +172,8 @@
     "remove": "Supprimer",
     "none": "Aucune clé d'accès pour l'instant. Créez-en une pour vous connecter avec l'empreinte digitale, le visage ou le verrouillage d'écran de cet appareil.",
     "creatingShort": "Création…",
-    "createHere": "Créer une clé d'accès sur cet appareil"
+    "createHere": "Créer une clé d'accès sur cet appareil",
+    "setupCodeWhereDocker": "Lancez docker compose logs app sur le serveur pour l’afficher"
   },
   "login": {
     "joiner": ", ",

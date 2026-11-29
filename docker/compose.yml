@@ -1,0 +1,150 @@
+# WIPH 도커 설치(실험판). 처음에는 ./setup.sh 가 .env 를 만들고 이 파일로 띄운다.
+#   업데이트: docker compose pull && docker compose up -d   (먼저 관리 > 백업에서 백업을 받아 두세요)
+# 데이터는 이름 붙은 볼륨(pg, extenddb, garage-meta, garage-data, caddy-data)에 남는다. "docker compose down -v"는 모두 지운다.
+name: wiph
+
+x-extenddb: &extenddb
+  image: extenddb/extenddb-postgres:0.1.14
+  read_only: true
+  tmpfs: ["/tmp:rw,noexec,nosuid,size=16m"]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  volumes: ["extenddb:/var/lib/extenddb"]
+
+services:
+  postgres:
+    image: postgres:16.10-bookworm
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${PG_PASSWORD:?run ./setup.sh first}
+      POSTGRES_DB: postgres
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d postgres"]
+      interval: 3s
+      retries: 30
+    volumes: ["pg:/var/lib/postgresql/data"]
+    restart: unless-stopped
+
+  # DynamoDB와 같은 API를 PostgreSQL 위에서 내는 서버(ExtendDB, Apache 2.0)
+  extenddb-volume:
+    <<: *extenddb
+    user: "0:0"
+    cap_add: [CHOWN]
+    entrypoint: ["/bin/sh", "-ec", "chown -R 10001:10001 /var/lib/extenddb"]
+    restart: "no"
+  extenddb-init:
+    <<: *extenddb
+    depends_on:
+      postgres: { condition: service_healthy }
+      extenddb-volume: { condition: service_completed_successfully }
+    environment:
+      EXTENDDB_PG_PASSWORD: ${PG_PASSWORD}
+      EXTENDDB_APP_PASSWORD: ${EXTENDDB_APP_PASSWORD}
+      EXTENDDB_ADMIN_USER: admin
+      EXTENDDB_ADMIN_PASSWORD: ${EXTENDDB_ADMIN_PASSWORD}
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        C=/var/lib/extenddb/extenddb.toml
+        if [ -f "$$C" ]; then exec extenddb migrate --config "$$C" --yes --pg-user postgres; fi
+        exec extenddb init --config "$$C" --backend postgres --pg-host postgres --pg-port 5432 --pg-user postgres --extenddb-user extenddb_app --bind-addr 0.0.0.0 --tls-san extenddb
+    restart: "no"
+  extenddb:
+    <<: *extenddb
+    depends_on:
+      extenddb-init: { condition: service_completed_successfully }
+    restart: unless-stopped
+  # 앱이 쓸 계정·접근 키를 넣는다(이미 있으면 그대로)
+  extenddb-keys:
+    <<: *extenddb
+    depends_on:
+      extenddb: { condition: service_healthy }
+    environment:
+      EXTENDDB_PASSWORD: ${EXTENDDB_ADMIN_PASSWORD}
+      KEY_ID: ${AWS_ACCESS_KEY_ID}
+      KEY_SECRET: ${AWS_SECRET_ACCESS_KEY}
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        M="extenddb manage --config /var/lib/extenddb/extenddb.toml --endpoint https://extenddb:18443 --user admin"
+        $$M list-accounts | grep -q 111111111111 || $$M create-account --account-id 111111111111 --account-name wiph
+        $$M list-users --account-id 111111111111 | grep -q '"app"' || $$M create-user --account-id 111111111111 --user-name app
+        $$M put-user-policy --account-id 111111111111 --user-name app --policy-name app --policy-document '{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Action":"dynamodb:*","Resource":"*"}]}'
+        $$M list-access-keys --account-id 111111111111 --user-name app | grep -q "$$KEY_ID" || $$M import-access-key --account-id 111111111111 --user-name app --access-key-id "$$KEY_ID" --secret-access-key "$$KEY_SECRET" --yes
+        echo "extenddb keys ready"
+    restart: "no"
+
+  # 사진·파일 저장소(S3와 같은 API, Garage)
+  garage:
+    image: dxflrs/garage:v2.5.0
+    environment:
+      GARAGE_RPC_SECRET: ${GARAGE_RPC_SECRET}
+      GARAGE_ADMIN_TOKEN: ${GARAGE_ADMIN_TOKEN}
+    volumes:
+      - ./garage.toml:/etc/garage.toml:ro
+      - garage-meta:/var/lib/garage/meta
+      - garage-data:/var/lib/garage/data
+    networks:
+      default:
+        aliases: [s3.garage, "${MEDIA_BUCKET:-wiph-media}.s3.garage"]
+    restart: unless-stopped
+
+  app:
+    image: ${WIPH_IMAGE:-ghcr.io/naaf2aa/wiph}:${WIPH_VERSION:-latest}
+    depends_on:
+      extenddb-keys: { condition: service_completed_successfully }
+      garage: { condition: service_started }
+    environment:
+      # 앱이 쓰는 것만 넘긴다(DB 관리자 비밀번호는 넘기지 않는다)
+      SITE_URL: ${SITE_URL:?run ./setup.sh first}
+      CRON_KEY: ${CRON_KEY}
+      WIPH_SECRET_KEY: ${WIPH_SECRET_KEY}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
+      GARAGE_ADMIN_TOKEN: ${GARAGE_ADMIN_TOKEN}
+      SMTP_URL: ${SMTP_URL:-}
+      ADMIN_EMAILS: ${ADMIN_EMAILS:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      KAKAO_CLIENT_ID: ${KAKAO_CLIENT_ID:-}
+      KAKAO_CLIENT_SECRET: ${KAKAO_CLIENT_SECRET:-}
+      NAVER_CLIENT_ID: ${NAVER_CLIENT_ID:-}
+      NAVER_CLIENT_SECRET: ${NAVER_CLIENT_SECRET:-}
+      TZ: ${TZ:-UTC}
+      WIPH_RUNTIME: docker
+      TABLE_NAME: wiph
+      MEDIA_BUCKET: ${MEDIA_BUCKET:-wiph-media}
+      AWS_REGION: us-east-1
+      AWS_ENDPOINT_URL_DYNAMODB: https://extenddb:18443
+      AWS_ENDPOINT_URL_S3: http://s3.garage:3900
+      GARAGE_ADMIN_URL: http://s3.garage:3903
+      NODE_EXTRA_CA_CERTS: /extenddb/.extenddb/tls/cert.pem
+      GOOGLE_SECRET_PARAM: env:GOOGLE_CLIENT_SECRET
+      KAKAO_SECRET_PARAM: env:KAKAO_CLIENT_SECRET
+      NAVER_SECRET_PARAM: env:NAVER_CLIENT_SECRET
+      ADMIN_EMAILS_PARAM: env:ADMIN_EMAILS
+    volumes: ["extenddb:/extenddb:ro"]
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2.10.2-alpine
+    depends_on: [app]
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+      - "${HTTPS_PORT:-443}:443/udp"
+    environment:
+      WIPH_ADDRESS: ${WIPH_ADDRESS}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    restart: unless-stopped
+
+volumes:
+  pg:
+  extenddb:
+  garage-meta:
+  garage-data:
+  caddy-data:
+  caddy-config:

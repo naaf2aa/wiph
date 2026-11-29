@@ -2,7 +2,8 @@ import "server-only";
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { GetAccountCommand, GetEmailIdentityCommand, SESv2Client, SendEmailCommand } from "@aws-sdk/client-sesv2";
 import { DeleteCommand, GetCommand, PutCommand, QueryCommand, UpdateCommand } from "@aws-sdk/lib-dynamodb";
-import { ddb, REGION, TABLE } from "./aws";
+import { createTransport, type Transporter } from "nodemailer";
+import { DOCKER, ddb, REGION, TABLE } from "./aws";
 import { SITE_URL } from "@/site";
 import { getSite } from "./brand";
 import { getLang, getT } from "@/i18n/server";
@@ -34,6 +35,12 @@ const fromAddr = (s: MailSettings, name: string) => `"${name.replace(/"/g, "")}"
 
 /** 발송 상태: SES 승인(샌드박스 여부), 도메인 인증, 하루 한도 */
 export async function mailStatus(): Promise<{ production: boolean; verified: boolean; dkim: string; quota?: number; sent24?: number; error?: string }> {
+  if (DOCKER) {
+    // 도커: SES 대신 운영자가 .env에 넣은 SMTP 서버(SMTP_URL)로 보낸다. 연결만 확인한다(5초 제한).
+    if (!process.env.SMTP_URL) return { production: false, verified: false, dkim: "SMTP" };
+    try { await Promise.race([smtp().verify(), new Promise((_, no) => setTimeout(() => no(new Error("timeout")), 5000))]); return { production: true, verified: true, dkim: "SMTP" }; }
+    catch (e) { return { production: false, verified: false, dkim: "SMTP", error: (e as Error).message.slice(0, 120) }; }
+  }
   try {
     const [a, i] = await Promise.all([ses.send(new GetAccountCommand({})), ses.send(new GetEmailIdentityCommand({ EmailIdentity: DOMAIN }))]);
     return { production: !!a.ProductionAccessEnabled, verified: !!i.VerifiedForSendingStatus, dkim: i.DkimAttributes?.Status ?? "NOT_STARTED", quota: a.SendQuota?.Max24HourSend, sent24: a.SendQuota?.SentLast24Hours };
@@ -57,7 +64,16 @@ const tokenOf = (s: MailSub) => `${s.id}.${s.secret}`;
 const unsubUrl = (s: MailSub) => `${SITE_URL}/subscribe?u=${tokenOf(s)}`;
 const oneClickUrl = (s: MailSub) => `${SITE_URL}/api/subscribe?unsub=${tokenOf(s)}`;
 
+let _smtp: Transporter | null = null;
+const smtp = () => (_smtp ??= createTransport(process.env.SMTP_URL));
 async function send(to: string, subject: string, text: string, html: string, s: MailSettings, sub?: MailSub) {
+  if (DOCKER) {
+    await smtp().sendMail({
+      from: fromAddr(s, (await getSite()).name), to, subject, text, html,
+      ...(sub ? { headers: { "List-Unsubscribe": `<${oneClickUrl(sub)}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" } } : {}),
+    });
+    return;
+  }
   await ses.send(new SendEmailCommand({
     FromEmailAddress: fromAddr(s, (await getSite()).name), Destination: { ToAddresses: [to] },
     Content: { Simple: {

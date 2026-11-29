@@ -1,0 +1,15 @@
+# Garage(사진·파일 저장소) 설정. 비밀값은 .env(GARAGE_RPC_SECRET, GARAGE_ADMIN_TOKEN)에서 들어온다.
+metadata_dir = "/var/lib/garage/meta"
+data_dir = "/var/lib/garage/data"
+db_engine = "sqlite"
+replication_factor = 1
+rpc_bind_addr = "[::]:3901"
+
+[s3_api]
+s3_region = "us-east-1"
+api_bind_addr = "[::]:3900"
+# 앱의 AWS SDK는 버킷 이름을 주소 앞에 붙인다(wiph-media.s3.garage). compose.yml이 그 이름을 이 컨테이너에 붙여 준다.
+root_domain = ".s3.garage"
+
+[admin]
+api_bind_addr = "[::]:3903"

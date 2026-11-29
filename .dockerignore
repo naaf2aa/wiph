@@ -1,0 +1,20 @@
+# 도커 이미지에 넣지 않는 것(docker/Dockerfile)
+**/node_modules
+**/.next
+**/.open-next
+web/site.config.json
+web/src/skins/site
+web/tsconfig.tsbuildinfo
+sites
+dist
+design
+drafts
+landing
+docs
+tools
+**/.terraform
+**/*.tfstate*
+**/*.tfplan
+**/.env*
+**/.DS_Store
+*.png

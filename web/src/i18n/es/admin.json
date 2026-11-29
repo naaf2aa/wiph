@@ -175,7 +175,8 @@
   },
   "adminSubscribers": {
     "subscriptions": "Suscripciones",
-    "whenANewBlog": "Cuando una entrada nueva del blog se hace pública, se avisa a los suscriptores en menos de 5 minutos. Las notificaciones push web funcionan de inmediato; activa el correo cuando AWS apruebe el envío. No se envían publicaciones de foros ni entradas publicadas antes de activarlo."
+    "whenANewBlog": "Cuando una entrada nueva del blog se hace pública, se avisa a los suscriptores en menos de 5 minutos. Las notificaciones push web funcionan de inmediato; activa el correo cuando AWS apruebe el envío. No se envían publicaciones de foros ni entradas publicadas antes de activarlo.",
+    "whenANewBlogDocker": "Cuando se publica una nueva entrada del blog, se avisa a los suscriptores en menos de 5 minutos. Las notificaciones web funcionan enseguida; activa el correo después de conectar un servidor de correo (SMTP). No se envían las publicaciones de los foros ni las entradas publicadas antes de activar esta función."
   },
   "adminUpdate": {
     "update": "Actualizar",
@@ -420,7 +421,8 @@
     "thingsToDoYourself": "Lo que debes hacer tú al actualizar",
     "goToUpdate": "Ir a actualizar",
     "toUpdateRunIn": "Para actualizar, ejecuta {code} en la carpeta del repositorio del equipo desde el que instalaste, y después {code2} y {code3} como se indica. Los cambios de datos se ejecutan automáticamente cuando la nueva versión arranca por primera vez.",
-    "scriptsUpdateShSite": "scripts/update.sh <site>"
+    "scriptsUpdateShSite": "scripts/update.sh <site>",
+    "dockerHow": "Para actualizar, ejecuta {code} en la carpeta de WIPH de tu servidor. Antes, descarga una copia de seguridad en Administración > Copia de seguridad. Los cambios de datos se aplican automáticamente cuando la nueva versión arranca por primera vez."
   },
   "promoteForm": {
     "turnedOnOnceDays": "Activado. Cuando hayan pasado {days} días desde el primer comentario de un miembro nuevo y tenga {comments} comentarios o más, pasará a Miembro en su siguiente comentario o inicio de sesión.",
@@ -703,7 +705,10 @@
     "savedTheEmailSubscribe": "Guardado. El cuadro de suscripción por correo ya aparece bajo las entradas.",
     "sentATestEmail": "Se envió un correo de prueba a {to}. Revisa también la carpeta de spam.",
     "sending": "Enviando…",
-    "sendTestEmail": "Enviar correo de prueba"
+    "sendTestEmail": "Enviar correo de prueba",
+    "smtpServer": "Conexión con el servidor de correo (SMTP)",
+    "smtpReady": "Conectado al servidor de correo. Envía un correo de prueba para comprobar que llega de verdad.",
+    "smtpHow": "Las instalaciones con Docker envían el correo a través de tu propio servidor (SMTP). Escribe {code} en el archivo .env de la carpeta de WIPH y reinicia con {code2}. Ejemplo: smtps://usuario:contraseña@smtp.example.com:465. Configura SPF y DKIM para el dominio de envío para que los correos no acaben en spam."
   },
   "tSkinAdmin": {
     "couldntCompleteThat": "No se pudo completar.",

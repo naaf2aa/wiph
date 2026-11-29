@@ -5,7 +5,7 @@ import { unzipSync } from "fflate";
 import { Liquid, Tag, type Context, type Emitter, type TagToken, type TopLevelToken } from "liquidjs";
 import { cmpVersion } from "@/changelog";
 import { CORE } from "@/core";
-import { ddb, REGION, TABLE } from "./aws";
+import { ddb, publicUploadUrl, REGION, TABLE } from "./aws";
 import { bumpContent, memo } from "./content-cache";
 import { getLang, getT } from "@/i18n/server";
 
@@ -291,7 +291,7 @@ export async function presignZip(): Promise<{ key: string; url: string; fields: 
   const { randomBytes } = await import("node:crypto");
   const key = `skins/incoming/${randomBytes(8).toString("hex")}.zip`;
   const p = await createPresignedPost(s3, { Bucket: BUCKET, Key: key, Expires: 600, Conditions: [["content-length-range", 1, 20 * 1024 * 1024]] });
-  return { key, url: p.url, fields: p.fields };
+  return { key, url: publicUploadUrl(p.url, BUCKET), fields: p.fields };
 }
 
 /** 스킨 파일 내주기(그림·글꼴·style.css). 없는 파일은 null */

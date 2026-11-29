@@ -163,7 +163,8 @@
     "remove": "Remove",
     "none": "No passkeys yet. Create one to log in with this device's fingerprint, face or screen lock.",
     "creatingShort": "Creating…",
-    "createHere": "Create a passkey on this device"
+    "createHere": "Create a passkey on this device",
+    "setupCodeWhereDocker": "Run docker compose logs app on the server to see it"
   },
   "login": {
     "joiner": ", ",

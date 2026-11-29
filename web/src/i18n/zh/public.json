@@ -151,7 +151,8 @@
     "remove": "删除",
     "none": "还没有通行密钥。创建后即可用此设备的指纹、面容或屏幕锁登录。",
     "creatingShort": "正在创建…",
-    "createHere": "在此设备上创建通行密钥"
+    "createHere": "在此设备上创建通行密钥",
+    "setupCodeWhereDocker": "在服务器上运行 docker compose logs app 即可看到"
   },
   "login": {
     "joiner": "、",

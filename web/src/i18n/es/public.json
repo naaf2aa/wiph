@@ -163,7 +163,8 @@
     "remove": "Eliminar",
     "none": "Aún no tienes llaves de acceso. Crea una para iniciar sesión con la huella, el rostro o el bloqueo de pantalla de este dispositivo.",
     "creatingShort": "Creando…",
-    "createHere": "Crear una llave de acceso en este dispositivo"
+    "createHere": "Crear una llave de acceso en este dispositivo",
+    "setupCodeWhereDocker": "Ejecuta docker compose logs app en el servidor para verlo"
   },
   "login": {
     "joiner": ", ",

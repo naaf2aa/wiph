@@ -1,7 +1,7 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
 import { DeleteCommand, GetCommand, PutCommand, UpdateCommand } from "@aws-sdk/lib-dynamodb";
-import { ddb, decryptFor, encryptFor, TABLE } from "./aws";
+import { ddb, decryptFor, encryptFor, kickWorker, TABLE } from "./aws";
 import type { Grade } from "./auth/users";
 import { getLang, getT } from "@/i18n/server";
 
@@ -78,6 +78,7 @@ export async function createAiJob(by: string, ref: Ref, j: { mode: AiMode; promp
   const id = randomBytes(12).toString("hex");
   const lang = await getLang(); // AI 함수가 결과를 사이트 언어로 쓴다
   await ddb().send(new PutCommand({ TableName: TABLE, Item: { PK: `AIJOB#${id}`, SK: "META", status: "pending", by, keyPK: ref.PK, keySK: ref.SK, lang, ...j, at: new Date(now).toISOString(), ttl: Math.floor(now / 1000) + 86400 } }));
+  await kickWorker("ai", { id }); // 도커: 스트림 대신 작업 도우미에게 바로 맡긴다
   return id;
 }
 

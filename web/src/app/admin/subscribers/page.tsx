@@ -5,6 +5,7 @@ import { currentUser } from "@/lib/auth/session";
 import { ddb, TABLE } from "@/lib/aws";
 import { countSubs, DOMAIN, getMailSettings, mailStatus } from "@/lib/mail";
 import { isOneClick } from "@/lib/deploy";
+import { DOCKER } from "@/lib/aws";
 import { getT } from "@/i18n/server";
 
 export async function generateMetadata() {
@@ -30,8 +31,8 @@ export default async function AdminSubscribers() {
   return (
     <>
       <h1>{t("adminSubscribers.subscriptions")}</h1>
-      <p className="lead">{t("adminSubscribers.whenANewBlog")}</p>
-      <SubscribersAdmin init={{ on: !!s.on, from: s.from ?? "noreply" }} status={status} domain={DOMAIN} counts={{ mails, pushes }} adminEmail={me.user.email} oneClick={isOneClick()} />
+      <p className="lead">{t(DOCKER ? "adminSubscribers.whenANewBlogDocker" : "adminSubscribers.whenANewBlog")}</p>
+      <SubscribersAdmin init={{ on: !!s.on, from: s.from ?? "noreply" }} status={status} domain={DOMAIN} counts={{ mails, pushes }} adminEmail={me.user.email} oneClick={isOneClick()} docker={DOCKER} />
     </>
   );
 }

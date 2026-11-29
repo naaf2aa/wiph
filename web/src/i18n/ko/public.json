@@ -151,7 +151,8 @@
     "remove": "지우기",
     "none": "아직 패스키가 없어요. 만들어 두면 이 기기의 지문·얼굴·화면 잠금으로 로그인할 수 있어요.",
     "creatingShort": "만드는 중…",
-    "createHere": "이 기기에 패스키 만들기"
+    "createHere": "이 기기에 패스키 만들기",
+    "setupCodeWhereDocker": "서버에서 docker compose logs app 를 실행하면 나와요"
   },
   "login": {
     "joiner": "·",

@@ -175,7 +175,8 @@
   },
   "adminSubscribers": {
     "subscriptions": "Subscriptions",
-    "whenANewBlog": "When a new blog post goes public, subscribers are notified within 5 minutes. Web push works right away; turn on email after AWS approves sending. Board posts aren't sent, nor are posts published before this was turned on."
+    "whenANewBlog": "When a new blog post goes public, subscribers are notified within 5 minutes. Web push works right away; turn on email after AWS approves sending. Board posts aren't sent, nor are posts published before this was turned on.",
+    "whenANewBlogDocker": "When a new blog post goes public, subscribers are notified within 5 minutes. Web push works right away; turn on email after connecting a mail server (SMTP). Board posts aren’t sent, nor are posts published before this was turned on."
   },
   "adminUpdate": {
     "update": "Update",
@@ -420,7 +421,8 @@
     "thingsToDoYourself": "Things to do yourself when updating",
     "goToUpdate": "Go to update",
     "toUpdateRunIn": "To update, run {code} in the repository folder on the computer you installed from, then do {code2} and {code3} as shown. Data changes run automatically when the new version first starts.",
-    "scriptsUpdateShSite": "scripts/update.sh <site>"
+    "scriptsUpdateShSite": "scripts/update.sh <site>",
+    "dockerHow": "To update, run {code} in the WIPH folder on your server. Download a backup from Admin > Backup first. Data changes run automatically when the new version first starts."
   },
   "promoteForm": {
     "turnedOnOnceDays": "Turned on. Once {days} days have passed since a newcomer's first comment and they have {comments} or more comments, they become a Member at their next comment or login.",
@@ -703,7 +705,10 @@
     "savedTheEmailSubscribe": "Saved. The email subscribe box now appears under posts.",
     "sentATestEmail": "Sent a test email to {to}. Check the spam folder too.",
     "sending": "Sending…",
-    "sendTestEmail": "Send test email"
+    "sendTestEmail": "Send test email",
+    "smtpServer": "Mail server (SMTP) connection",
+    "smtpReady": "Connected to the mail server. Send a test email to check that it actually arrives.",
+    "smtpHow": "Docker installs send through your own mail server (SMTP). Put {code} in the .env file in the WIPH folder and restart with {code2}. Example: smtps://user:password@smtp.example.com:465. Set up SPF and DKIM for the sending domain so mail doesn’t land in spam."
   },
   "tSkinAdmin": {
     "couldntCompleteThat": "Couldn't complete that.",

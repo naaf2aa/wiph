@@ -175,7 +175,8 @@
   },
   "adminSubscribers": {
     "subscriptions": "購読",
-    "whenANewBlog": "新しいブログ記事が公開されると、5分以内に購読者へ通知されます。Web プッシュはすぐに使え、メールは AWS が送信を承認してからオンにしてください。掲示板の投稿や、この機能をオンにする前に公開された記事は送信されません。"
+    "whenANewBlog": "新しいブログ記事が公開されると、5分以内に購読者へ通知されます。Web プッシュはすぐに使え、メールは AWS が送信を承認してからオンにしてください。掲示板の投稿や、この機能をオンにする前に公開された記事は送信されません。",
+    "whenANewBlogDocker": "新しいブログ記事が公開されると、5 分以内に購読者へお知らせします。Web プッシュはすぐに使え、メールはメールサーバー（SMTP）を接続してからオンにします。掲示板の投稿は送りません。この機能をオンにする前に公開した記事も送りません。"
   },
   "adminUpdate": {
     "update": "アップデート",
@@ -417,7 +418,8 @@
     "thingsToDoYourself": "アップデート時に自分で行うこと",
     "goToUpdate": "アップデートへ",
     "toUpdateRunIn": "アップデートするには、インストールしたコンピューターのリポジトリフォルダで {code} を実行し、表示に従って {code2} と {code3} を行ってください。データの変更は新しいバージョンの初回起動時に自動で行われます。",
-    "scriptsUpdateShSite": "scripts/update.sh <site>"
+    "scriptsUpdateShSite": "scripts/update.sh <site>",
+    "dockerHow": "アップデート：サーバーの WIPH フォルダーで {code} を実行します。実行前に「管理 > バックアップ」でバックアップを取ってください。データの変更は新しいバージョンの初回起動時に自動で行われます。"
   },
   "promoteForm": {
     "turnedOnOnceDays": "オンにしました。新規メンバーの初コメントから{days}日が過ぎ、コメントが{comments}件以上になると、次のコメントまたはログイン時に正会員になります。",
@@ -700,7 +702,10 @@
     "savedTheEmailSubscribe": "保存しました。記事の下にメール購読欄が表示されます。",
     "sentATestEmail": "{to} にテストメールを送信しました。迷惑メールフォルダも確認してください。",
     "sending": "送信中…",
-    "sendTestEmail": "テストメールを送信"
+    "sendTestEmail": "テストメールを送信",
+    "smtpServer": "メールサーバー（SMTP）の接続",
+    "smtpReady": "メールサーバーに接続しました。テストメールで実際に届くか確認してください。",
+    "smtpHow": "Docker でのインストールは、自分のメールサーバー（SMTP）から送ります。WIPH フォルダーの .env に {code} を書き、{code2} で起動し直してください。例：smtps://ユーザー名:パスワード@smtp.example.com:465。迷惑メールにならないよう、送信元ドメインに SPF と DKIM を設定してください。"
   },
   "tSkinAdmin": {
     "couldntCompleteThat": "処理できませんでした。",

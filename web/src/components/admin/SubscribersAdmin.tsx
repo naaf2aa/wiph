@@ -9,7 +9,7 @@ import { rich } from "@/i18n/rich";
 type Status = { production: boolean; verified: boolean; dkim: string; quota?: number; sent24?: number; error?: string };
 
 /* 관리 > 구독: 구독자 수, 이메일 발송 준비 상태(도메인 인증, AWS 승인), 켜기, 시험 메일 */
-export function SubscribersAdmin({ init, status, domain, counts, adminEmail, oneClick = false }: { init: { on: boolean; from: string }; status: Status; domain: string; counts: { mails: number; pushes: number }; adminEmail: string; oneClick?: boolean }) {
+export function SubscribersAdmin({ init, status, domain, counts, adminEmail, oneClick = false, docker = false }: { init: { on: boolean; from: string }; status: Status; domain: string; counts: { mails: number; pushes: number }; adminEmail: string; oneClick?: boolean; docker?: boolean }) {
   const t = useT("admin");
   const router = useRouter();
   const [s, setS] = useState(init);
@@ -43,11 +43,14 @@ export function SubscribersAdmin({ init, status, domain, counts, adminEmail, one
         <h2 id="mailSteps">{t("subscribersAdmin.emailSendingSetup")}</h2>
         {oneClick ? <MailSetup adminEmail={adminEmail} /> : <>
         {status.error && <p className="err">{t("subscribersAdmin.couldntReadTheSending", { error: status.error })}</p>}
-        <ol className="mail-steps">
+        {docker ? <ol className="mail-steps">
+          {step(status.verified, t("subscribersAdmin.smtpServer"), status.verified ? t("subscribersAdmin.smtpReady") : rich(t("subscribersAdmin.smtpHow"), { code: <code>SMTP_URL</code>, code2: <code>docker compose up -d</code> }))}
+          {step(s.on && ready, t("subscribersAdmin.turnOnEmailSubscriptions"), t("subscribersAdmin.whenOnAnEmail"))}
+        </ol> : <ol className="mail-steps">
           {step(status.verified, t("subscribersAdmin.domainVerificationDkim"), status.verified ? t("subscribersAdmin.youCanSendAs", { domain }) : <>{rich(t("subscribersAdmin.theDomainNeeds3", { dkim: status.dkim }), { code: <code>terraform output mail_dkim_records</code> })}</>)}
           {step(status.production, t("subscribersAdmin.awsSendingApproval"), status.production ? t("subscribersAdmin.approvedYouCanSend", { v: status.quota?.toLocaleString("ko-KR") ?? "-", v2: status.sent24 ?? 0 }) : <>{rich(t("subscribersAdmin.atFirstItsA"), { b: <b>{t("subscribersAdmin.productionAccessRequest")}</b> })}</>)}
           {step(s.on && ready, t("subscribersAdmin.turnOnEmailSubscriptions"), t("subscribersAdmin.whenOnAnEmail"))}
-        </ol></>}
+        </ol>}</>}
       </section>
 
       <section className="seo-sec" aria-labelledby="mailSet">

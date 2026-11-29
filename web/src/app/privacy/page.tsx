@@ -6,6 +6,7 @@ import { getSite } from "@/lib/brand";
 import { fmtLongDay } from "@/lib/zone";
 import { getZone } from "@/lib/zone-server";
 import { getT } from "@/i18n/server";
+import { DOCKER } from "@/lib/aws";
 
 export const metadata: Metadata = { title: "개인정보처리방침" };
 
@@ -57,12 +58,15 @@ export default async function PrivacyPage() {
         <p>회원의 개인정보를 다른 회사나 사람에게 주지 않아요. 법령에 따라 수사기관이 요청하는 경우만 예외예요.</p>
         <h2>5. 처리를 맡기는 곳</h2>
         <ul>
-          <li>Amazon Web Services({(process.env.AWS_REGION ?? "ap-northeast-2") === "ap-northeast-2" ? "서울 리전" : process.env.AWS_REGION}): 회원 정보, 글, 사진과 파일 저장, 사이트 전송, 구독 메일 발송(Amazon SES)</li>
+          {DOCKER ? <>
+            <li>사이트를 올린 서버(운영자가 고른 호스팅 업체 또는 운영자의 장비): 회원 정보, 글, 사진과 파일 저장, 사이트 전송</li>
+            <li>메일 발송 업체(구독 메일을 켠 경우, 운영자가 연결한 메일 서버): 구독 확인·새 글 알림 메일 발송</li>
+          </> : <li>Amazon Web Services({(process.env.AWS_REGION ?? "ap-northeast-2") === "ap-northeast-2" ? "서울 리전" : process.env.AWS_REGION}): 회원 정보, 글, 사진과 파일 저장, 사이트 전송, 구독 메일 발송(Amazon SES)</li>}
           <li>브라우저 회사의 알림 서버(Google, Apple, Mozilla, Microsoft 등 구독한 브라우저에 따라): 브라우저 알림 전달. 알림 내용(글 제목, 댓글 앞부분)만 거쳐 가요.</li>
           {ads && <li>Google(애드센스): 광고 표시</li>}
         </ul>
-        <p>회원 정보와 글, 사진은 모두 이 리전에 저장해요. 사이트를 빠르게 보여 주려고 공개된 글과 사진만 해외 전송망(CloudFront)에 잠시 복사될 수 있어요.</p>
-        <p>AI 글쓰기를 쓰면, 쓰는 사람이 고른 글·자료·요청이 그 사람이 연결한 AI 서비스(Anthropic, OpenAI, Google 중 하나)로 보내져요. 댓글 AI(추천 받기, AI로 쓰기)를 쓰면 그 글과 이미 공개된 댓글(닉네임 포함)도 함께 보내져요. 비밀글은 보내지 않아요. 운영자가 AI 회원(늘 &lsquo;AI 회원&rsquo; 표시가 붙는 댓글 회원)을 켜면, 그 회원이 댓글을 쓰려고 공개된 글과 댓글(닉네임 포함)을 운영자가 연결한 AI 서비스로 보내요. 운영자가 콘텐츠 정리(AI 정리)를 쓰면 공개된 글과 댓글의 요약(닉네임 포함)이 운영자가 연결한 AI 서비스로 보내지고, 쪽지와 비밀글은 보내지 않아요. 이 전송은 쓰는 사람의 API 키로, 그 사람의 요청에 따라 이루어져요. 운영자의 관리 화면에서 쓰는 자료는 비공개 저장소(위 AWS 리전)에 두고, 지우면 함께 지워요.</p>
+        <p>{DOCKER ? "회원 정보와 글, 사진은 모두 이 서버에 저장해요. 해외 전송망(CDN)에 복사하지 않아요." : "회원 정보와 글, 사진은 모두 이 리전에 저장해요. 사이트를 빠르게 보여 주려고 공개된 글과 사진만 해외 전송망(CloudFront)에 잠시 복사될 수 있어요."}</p>
+        <p>AI 글쓰기를 쓰면, 쓰는 사람이 고른 글·자료·요청이 그 사람이 연결한 AI 서비스(Anthropic, OpenAI, Google 중 하나)로 보내져요. 댓글 AI(추천 받기, AI로 쓰기)를 쓰면 그 글과 이미 공개된 댓글(닉네임 포함)도 함께 보내져요. 비밀글은 보내지 않아요. 운영자가 AI 회원(늘 &lsquo;AI 회원&rsquo; 표시가 붙는 댓글 회원)을 켜면, 그 회원이 댓글을 쓰려고 공개된 글과 댓글(닉네임 포함)을 운영자가 연결한 AI 서비스로 보내요. 운영자가 콘텐츠 정리(AI 정리)를 쓰면 공개된 글과 댓글의 요약(닉네임 포함)이 운영자가 연결한 AI 서비스로 보내지고, 쪽지와 비밀글은 보내지 않아요. 이 전송은 쓰는 사람의 API 키로, 그 사람의 요청에 따라 이루어져요. 운영자의 관리 화면에서 쓰는 자료는 비공개 저장소({DOCKER ? "이 서버" : "위 AWS 리전"})에 두고, 지우면 함께 지워요.</p>
         {ads && <>
           <h2>광고와 쿠키</h2>
           <p>이 사이트는 Google 애드센스로 광고를 보여 줘요. Google과 광고 파트너는 쿠키를 써서 이 사이트와 다른 사이트 방문 기록을 바탕으로 광고를 고를 수 있어요. 맞춤 광고는 <a href="https://adssettings.google.com/" rel="noopener" target="_blank">Google 광고 설정</a>에서 끌 수 있어요. Google이 정보를 쓰는 방법은 <a href="https://policies.google.com/technologies/partner-sites" rel="noopener" target="_blank">Google 파트너 사이트 정책</a>에서 볼 수 있어요. 관리·내 정보·로그인 화면에는 광고를 넣지 않아요.</p>

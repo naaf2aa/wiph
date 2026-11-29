@@ -175,7 +175,8 @@
   },
   "adminSubscribers": {
     "subscriptions": "구독",
-    "whenANewBlog": "새 블로그 글이 공개되면 5분 안에 구독자에게 알려요. 웹 푸시는 바로 쓸 수 있고, 이메일은 AWS 메일 발송 승인을 받은 뒤 켜요. 게시판 글은 보내지 않아요. 이 기능을 켜기 전에 공개된 글도 보내지 않아요."
+    "whenANewBlog": "새 블로그 글이 공개되면 5분 안에 구독자에게 알려요. 웹 푸시는 바로 쓸 수 있고, 이메일은 AWS 메일 발송 승인을 받은 뒤 켜요. 게시판 글은 보내지 않아요. 이 기능을 켜기 전에 공개된 글도 보내지 않아요.",
+    "whenANewBlogDocker": "새 블로그 글이 공개되면 5분 안에 구독자에게 알려요. 웹 푸시는 바로 쓸 수 있고, 이메일은 메일 서버(SMTP)를 연결한 뒤 켜요. 게시판 글은 보내지 않아요. 이 기능을 켜기 전에 공개된 글도 보내지 않아요."
   },
   "adminUpdate": {
     "update": "업데이트",
@@ -417,7 +418,8 @@
     "thingsToDoYourself": "업데이트할 때 직접 할 일",
     "goToUpdate": "업데이트하러 가기",
     "toUpdateRunIn": "업데이트: 설치한 컴퓨터의 저장소 폴더에서 {code}를 실행하고, 안내에 나오는 {code2}와 {code3}까지 하면 돼요. 데이터 변경은 새 버전이 처음 뜰 때 자동으로 실행돼요.",
-    "scriptsUpdateShSite": "scripts/update.sh <사이트>"
+    "scriptsUpdateShSite": "scripts/update.sh <사이트>",
+    "dockerHow": "업데이트: 설치한 서버의 WIPH 폴더에서 {code}를 실행하면 돼요. 실행하기 전에 관리 > 백업에서 백업을 받아 두세요. 데이터 변경은 새 버전이 처음 뜰 때 자동으로 실행돼요."
   },
   "promoteForm": {
     "turnedOnOnceDays": "켰어요. 첫 댓글로부터 {days}일이 지나고 댓글이 {comments}개 이상이면, 다음 댓글이나 로그인 때 정회원이 돼요.",
@@ -700,7 +702,10 @@
     "savedTheEmailSubscribe": "저장했어요. 글 아래에 메일 구독 칸이 보여요.",
     "sentATestEmail": "{to}로 시험 메일을 보냈어요. 스팸함도 확인해 주세요.",
     "sending": "보내는 중…",
-    "sendTestEmail": "시험 메일 보내기"
+    "sendTestEmail": "시험 메일 보내기",
+    "smtpServer": "메일 서버(SMTP) 연결",
+    "smtpReady": "메일 서버에 연결했어요. 시험 메일로 실제로 도착하는지 확인해 보세요.",
+    "smtpHow": "도커 설치는 내 메일 서버(SMTP)로 보내요. WIPH 폴더의 .env에 {code}를 넣고 {code2}로 다시 띄우세요. 예: smtps://아이디:비밀번호@smtp.example.com:465. 보내는 주소의 도메인에 SPF·DKIM을 설정해야 스팸함에 빠지지 않아요."
   },
   "tSkinAdmin": {
     "couldntCompleteThat": "처리하지 못했어요.",

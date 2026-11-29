@@ -33,6 +33,8 @@ WIPH의 화면 문구는 한국어로 쓰고, **영어·중국어(간체)·일�
 
 개발자라면 이 저장소를 받아 Terraform으로 설치하고 고쳐 쓸 수도 있어요. → [docs/install-terraform.md](docs/install-terraform.md)
 
+**AWS 없이 내 서버에서 돌리고 싶다면 도커 실험판이 있어요.** VPS·집 서버·NAS에서 `docker compose` 하나로 뜨고, amd64·arm64 둘 다 돼요. 보안 패치와 백업은 운영자가 직접 챙겨야 해요. → [docs/docker.md](docs/docker.md)
+
 ## 할 수 있는 것
 
 - **언어**: 사이트 언어를 한국어·영어·중국어(간체)·일본어·프랑스어·스페인어 중에서 골라요. 방문자 화면, 관리 화면, 메일, AI 결과가 그 언어로 나오고, 날짜는 사이트 시간대를 따라요(개인정보처리방침 틀은 아직 한국 법 기준 한국어)
@@ -54,6 +56,7 @@ WIPH의 화면 문구는 한국어로 쓰고, **영어·중국어(간체)·일�
 | `infra/cfn/` | 원클릭 설치 틀(CloudFormation) |
 | `infra/deployer/` | 설치·업데이트·도메인 연결을 맡는 함수 |
 | `infra/app/`, `infra/bootstrap/` | 개발자용 Terraform 설치 |
+| `docker/` | 도커 설치(실험판): 이미지, Compose, 설치 스크립트 |
 | `infra/image/`, `infra/ai/` | 사진 처리, AI 글쓰기 함수 |
 | `sites/` | 개발자용 설치의 사이트 설정. [sites/README.md](sites/README.md) |
 | `scripts/` | 개발자용 배포·업데이트, Obsidian 동기화 |
@@ -110,6 +113,8 @@ WIPH's interface was written in Korean. **The English, Simplified Chinese, Japan
 
 Developers can also clone this repository and install it with Terraform to customize it. → [docs/install-terraform.md](docs/install-terraform.md) (Korean)
 
+**Want to run it on your own server without AWS? There's an experimental Docker release.** It starts with a single `docker compose` on a VPS, home server or NAS, on amd64 and arm64. You take care of security patches and backups yourself. → [docs/docker.en.md](docs/docker.en.md)
+
 ### Features
 
 - **Languages**: choose Korean, English, Simplified Chinese, Japanese, French or Spanish as the site language. Visitor screens, admin screens, emails and AI results follow it, and dates follow the site time zone (the privacy policy template is still Korean, based on Korean law)
@@ -131,6 +136,7 @@ Developers can also clone this repository and install it with Terraform to custo
 | `infra/cfn/` | One-click install template (CloudFormation) |
 | `infra/deployer/` | Function that handles install, updates and domain connection |
 | `infra/app/`, `infra/bootstrap/` | Terraform install for developers |
+| `docker/` | Docker install (experimental): image, Compose, setup script |
 | `infra/image/`, `infra/ai/` | Photo processing and AI writing functions |
 | `sites/` | Site settings for developer installs. [sites/README.md](sites/README.md) |
 | `scripts/` | Developer deploy and update scripts, Obsidian sync |

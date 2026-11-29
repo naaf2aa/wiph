@@ -3,11 +3,11 @@ import { NextResponse } from "next/server";
 import { S3Client } from "@aws-sdk/client-s3";
 import { createPresignedPost } from "@aws-sdk/s3-presigned-post";
 import { GetCommand, PutCommand } from "@aws-sdk/lib-dynamodb";
-import { ddb, TABLE } from "@/lib/aws";
+import { ddb, kickWorker, TABLE } from "@/lib/aws";
 import { bad, fail } from "@/lib/auth/guard";
 import { currentUser, requireStaff, sameOrigin } from "@/lib/auth/session";
 import { canWrite, getBoard } from "@/lib/boards";
-import { REGION } from "@/lib/aws";
+import { publicUploadUrl, REGION } from "@/lib/aws";
 import { getT } from "@/i18n/server";
 
 const s3 = new S3Client({ region: REGION });
@@ -46,7 +46,7 @@ export async function POST(req: Request) {
     const key = `originals/${id}/${safe(name)}`;
     await ddb().send(new PutCommand({ TableName: TABLE, Item: { PK: `MEDIA#${id}`, SK: "META", status: "uploading", name, original: key, createdAt: new Date().toISOString(), by: g.sub } }));
     const post = await createPresignedPost(s3, { Bucket: BUCKET, Key: key, Expires: 600, Conditions: [["content-length-range", 1, PHOTO_LIMIT], ["eq", "$Content-Type", String(b.type)]], Fields: { "Content-Type": String(b.type) } });
-    return NextResponse.json({ id, url: post.url, fields: post.fields });
+    return NextResponse.json({ id, url: publicUploadUrl(post.url, BUCKET), fields: post.fields });
   }
   if (b.kind === "file") {
     if (!size || size > FILE_LIMIT) return bad(t("apiAdminUploads.filesCanBeUp", { v: FILE_LIMIT / 1048576 }));
@@ -62,7 +62,7 @@ export async function POST(req: Request) {
       Fields: { "Content-Type": type, "Content-Disposition": disp },
     });
     // 공개 주소는 /files/<id>/<이름>(CloudFront가 web/를 붙여 찾는다)
-    return NextResponse.json({ id, url: post.url, fields: post.fields, key: key.replace(/^web\//, "") });
+    return NextResponse.json({ id, url: publicUploadUrl(post.url, BUCKET), fields: post.fields, key: key.replace(/^web\//, "") });
   }
   return bad(t("apiAdminUploads.unknownUploadType"));
 }
@@ -76,5 +76,7 @@ export async function GET(req: Request) {
   if (!/^[a-f0-9]{16}$/.test(id)) return fail("err.badRequest");
   const r = await ddb().send(new GetCommand({ TableName: TABLE, Key: { PK: `MEDIA#${id}`, SK: "META" } }));
   if (!r.Item || (r.Item.by !== c.user.sub && !(await requireStaff()))) return bad(t("apiAdminUploads.notFound"), 404);
+  // 도커: S3 알림이 없으니 브라우저가 상태를 물을 때 작업 도우미에게 변환을 맡긴다(도우미가 원본이 다 올라왔는지 확인하고, 같은 사진은 한 번만 한다)
+  if (r.Item.status === "uploading") await kickWorker("image", { key: r.Item.original });
   return NextResponse.json({ status: r.Item.status, w: r.Item.w, h: r.Item.h, exif: r.Item.exif ?? "", error: r.Item.error });
 }

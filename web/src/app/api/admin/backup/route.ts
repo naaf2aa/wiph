@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { S3Client } from "@aws-sdk/client-s3";
 import { createPresignedPost } from "@aws-sdk/s3-presigned-post";
-import { REGION } from "@/lib/aws";
+import { publicUploadUrl, REGION } from "@/lib/aws";
 import { adminGuard, bad, fail } from "@/lib/auth/guard";
 import { exportBackup, restoreBackup, restoreKey } from "@/lib/backup";
 import { getT } from "@/i18n/server";
@@ -35,7 +35,7 @@ export async function POST(req: Request) {
     if (!(size > 0 && size <= RESTORE_MAX)) return bad(t("apiAdminBackup.backupFilesCanBe"));
     const key = restoreKey();
     const post = await createPresignedPost(s3, { Bucket: BUCKET, Key: key, Expires: 600, Conditions: [["content-length-range", 1, RESTORE_MAX], ["eq", "$Content-Type", "application/json"]], Fields: { "Content-Type": "application/json" } });
-    return NextResponse.json({ key, url: post.url, fields: post.fields });
+    return NextResponse.json({ key, url: publicUploadUrl(post.url, BUCKET), fields: post.fields });
   }
   if (b.action === "restore") {
     try { return NextResponse.json(await restoreBackup(String(b.key ?? ""))); }
